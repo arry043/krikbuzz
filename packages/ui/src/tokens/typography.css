@@ -1,0 +1,105 @@
+:root {
+  --kb-font-display: "Barlow Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  --kb-font-body: "Source Sans 3", "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
+  --kb-font-hindi: "Noto Sans Devanagari", "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+}
+
+.kb-tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.kb-type-score {
+  font-family: var(--kb-font-display);
+  font-weight: 700;
+  font-size: 4rem;
+  line-height: 1;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+@media (min-width: 1024px) {
+  .kb-type-score {
+    font-size: 5.5rem;
+  }
+}
+
+.kb-type-over {
+  font-family: var(--kb-font-body);
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1.625rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+@media (min-width: 1024px) {
+  .kb-type-over {
+    font-size: 1.625rem;
+    line-height: 2rem;
+  }
+}
+
+.kb-type-team {
+  font-family: var(--kb-font-body);
+  font-weight: 700;
+  font-size: 1.375rem;
+  line-height: 1.625rem;
+}
+
+@media (min-width: 1024px) {
+  .kb-type-team {
+    font-size: 1.75rem;
+    line-height: 2rem;
+  }
+}
+
+.kb-type-section {
+  font-family: var(--kb-font-display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.75rem;
+}
+
+@media (min-width: 1024px) {
+  .kb-type-section {
+    font-size: 1.875rem;
+    line-height: 2.125rem;
+  }
+}
+
+.kb-type-commentary {
+  font-family: var(--kb-font-body);
+  font-weight: 400;
+  font-size: 1.0625rem;
+  line-height: 1.5625rem;
+}
+
+@media (min-width: 1024px) {
+  .kb-type-commentary {
+    font-size: 1.125rem;
+    line-height: 1.6875rem;
+  }
+}
+
+.kb-type-label {
+  font-family: var(--kb-font-body);
+  font-weight: 700;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 1024px) {
+  .kb-type-label {
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+  }
+}
+
+:lang(hi),
+.kb-hindi {
+  font-family: var(--kb-font-hindi);
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.65;
+}

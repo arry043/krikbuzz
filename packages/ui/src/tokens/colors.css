@@ -1,0 +1,31 @@
+:root {
+  /* Core Editorial Palette — DESIGN.md V2.0 */
+  --kb-paper: #faf9f5;
+  --kb-sheet: #ffffff;
+  --kb-ink: #15231f;
+  --kb-secondary: #51605a;
+
+  /* Brand & Scoreboard */
+  --kb-pitch: #073c32;
+  --kb-pitch-hover: #105344;
+  --kb-primary: #073c32;
+  --kb-on-pitch: #ffffff;
+  --kb-on-pitch-muted: #cde5d9;
+
+  /* Rules & Boundaries */
+  --kb-rule: #d6ddd6;
+  --kb-control: #697b72;
+
+  /* Markers & Semantic States */
+  --kb-marker: #ff9e42;
+  --kb-amber-ink: #884100;
+  --kb-live: #b31e33;
+  --kb-lamp: #ff7882;
+  --kb-link: #14569c;
+  --kb-wash: #e4f1e9;
+  --kb-alert-wash: #fce9e9;
+
+  /* Focus Rings */
+  --kb-focus-paper: #14569c;
+  --kb-focus-pitch: #ff9e42;
+}

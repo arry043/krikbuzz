@@ -1,0 +1,9 @@
+:root {
+  --kb-z-surface: 0;
+  --kb-z-sticky-table: 10;
+  --kb-z-score-strip: 20;
+  --kb-z-bottom-nav: 30;
+  --kb-z-backdrop: 40;
+  --kb-z-sheet: 41;
+  --kb-z-toast: 50;
+}

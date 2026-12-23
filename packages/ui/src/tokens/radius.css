@@ -1,0 +1,7 @@
+:root {
+  --kb-radius-square: 0px;
+  --kb-radius-tag: 2px;
+  --kb-radius-control: 6px;
+  --kb-radius-dialog: 12px;
+  --kb-radius-full: 9999px;
+}

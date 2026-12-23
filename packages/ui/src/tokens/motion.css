@@ -1,0 +1,103 @@
+:root {
+  --kb-motion-score: 160ms;
+  --kb-motion-boundary: 220ms;
+  --kb-motion-wicket: 280ms;
+  --kb-motion-panel: 180ms;
+}
+
+.live-lamp[data-state="live"] {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--kb-lamp);
+  box-shadow:
+    0 0 0 3px rgb(255 120 130 / 14%),
+    0 0 10px rgb(255 120 130 / 28%);
+}
+
+.live-lamp[data-state="inactive"] {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--kb-on-pitch-muted);
+  box-shadow: none;
+}
+
+.live-lamp[data-state="offline"] {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--kb-control);
+  box-shadow: none;
+}
+
+@keyframes kb-score-fade {
+  from {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes kb-boundary-pop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.kb-animate-score {
+  animation: kb-score-fade var(--kb-motion-score) ease-out;
+}
+
+.kb-animate-boundary {
+  animation: kb-boundary-pop var(--kb-motion-boundary) ease-out;
+}
+
+.kb-animate-wicket {
+  transition:
+    background-color var(--kb-motion-wicket) ease-out,
+    border-color var(--kb-motion-wicket) ease-out;
+}
+
+.kb-animate-panel {
+  transition:
+    opacity var(--kb-motion-panel) ease-out,
+    transform var(--kb-motion-panel) ease-out;
+}
+
+[data-saver="true"] .live-lamp,
+[data-motion="reduced"] .live-lamp {
+  box-shadow: none;
+}
+
+[data-saver="true"] .kb-animate-score,
+[data-saver="true"] .kb-animate-boundary,
+[data-motion="reduced"] .kb-animate-score,
+[data-motion="reduced"] .kb-animate-boundary {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-lamp[data-state="live"] {
+    box-shadow: none;
+  }
+
+  .kb-animate-score,
+  .kb-animate-boundary,
+  .kb-animate-wicket,
+  .kb-animate-panel {
+    animation: none !important;
+    transition: none !important;
+  }
+}
