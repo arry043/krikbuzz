@@ -1,0 +1,16 @@
+{
+  "name": "@krikbuzz/eslint-config",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "dependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint-config-prettier": "10.2.0",
+    "globals": "17.15.1",
+    "typescript-eslint": "8.77.0"
+  }
+}
