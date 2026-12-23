@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Format, Lint, Typecheck, Test, Build & Compose Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NODE_ENV: test
+      CI: "true"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.10
+
+      - name: Get pnpm store directory
+        id: pnpm-cache
+        shell: bash
+        run: echo "STORE_PATH=$(pnpm store path)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-cache.outputs.STORE_PATH }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
+
+      - name: Install dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Check formatting
+        run: pnpm format:check
+
+      - name: Run ESLint
+        run: pnpm lint
+
+      - name: Build workspace packages & apps
+        run: pnpm build
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Run unit tests
+        run: pnpm test:unit
+
+      - name: Run contract tests
+        run: pnpm test:contract
+
+      - name: Validate Docker Compose configurations
+        run: |
+          POSTGRES_PASSWORD=ci_placeholder_only JWT_ACCESS_SECRET=ci_placeholder_access_secret_32_chars_min JWT_REFRESH_SECRET=ci_placeholder_refresh_secret_32_chars_min \
+            docker compose -f compose.yaml config --quiet
+          POSTGRES_PASSWORD=ci_placeholder_only JWT_ACCESS_SECRET=ci_placeholder_access_secret_32_chars_min JWT_REFRESH_SECRET=ci_placeholder_refresh_secret_32_chars_min \
+            docker compose -f compose.yaml -f compose.dev.yaml config --quiet
+          docker compose -f compose.test.yaml config --quiet
