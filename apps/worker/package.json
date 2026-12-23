@@ -1,0 +1,24 @@
+{
+  "name": "@krikbuzz/worker",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev:worker": "tsx watch src/main.ts",
+    "dev:relay": "tsx watch src/relay.ts",
+    "start:worker": "node dist/main.js",
+    "start:relay": "node dist/relay.js",
+    "typecheck": "tsc --noEmit",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\""
+  },
+  "dependencies": {
+    "@krikbuzz/config": "workspace:*",
+    "@krikbuzz/logger": "workspace:*"
+  },
+  "devDependencies": {
+    "@krikbuzz/typescript-config": "workspace:*",
+    "@types/node": "22.20.8",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3"
+  }
+}
