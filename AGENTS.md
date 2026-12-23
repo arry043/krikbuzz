@@ -1,6 +1,6 @@
 # Krikbuzz Live — Repository instructions
 
-Applies to Codex, Antigravity, Claude and human contributors across this repository. Keep this file at the repository root beside the six specifications. If a tool does not automatically load AGENTS.md, include it explicitly in that tool’s task context.
+Applies to Codex, Antigravity, Claude and human contributors across this repository. Keep this file at the repository root beside the nine specifications. If a tool does not automatically load AGENTS.md, include it explicitly in that tool’s task context.
 
 **Submission deadline** — 27 December 2026 at 18:00 IST, working assumption. Target handoff at 17:00 IST. The objective is full coverage of the 100 core points and all 30 available bonus points. Only the evaluator awards marks.
 
@@ -17,8 +17,10 @@ Applies to Codex, Antigravity, Claude and human contributors across this reposit
 | Service ownership, sequencing, recovery and trade-offs | [ARCHITECTURE.md](./ARCHITECTURE.md) |
 | Prisma models, supplemental SQL, migrations and transactions | [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md) |
 | HTTP, WebSocket, error and event shapes | [API_CONTRACT.md](./API_CONTRACT.md) |
+| Visual design system, colors, typography and component tokens | [DESIGN.md](./DESIGN.md) |
 | Routes, responsive states, accessibility and motion | [UI_UX_SPECIFICATION.md](./UI_UX_SPECIFICATION.md) |
 | Test IDs, expected outcomes and release gates | [TESTING_STRATEGY.md](./TESTING_STRATEGY.md) |
+| Phase-by-phase build order and exit criteria | [IMPLEMENTATION.md](./IMPLEMENTATION.md) |
 
 The original evaluator brief and explicit owner decisions govern project requirements. For internal discrepancies use the relevant domain reference above, preserve existing public compatibility and document the resolution. If required external tool names appear in the evaluation portal, copy them verbatim into contracts and tests. No separate tool-name list was provided with these specifications. Do not invent one.
 

@@ -188,7 +188,7 @@ Document actual device, browser, permissions and limitations. Test core browsing
 
 ## 10. M7 · Design and product surfaces
 
-**Identity.** Krikbuzz Live · Every Ball. Every Moment. Live. Use an original sports broadcast style. Make the score the first readable element. Design tokens are midnight #08111F, surface #101D30, action #B7F34A, positive #16C784, secondary #4DA3FF, prediction #FFB547, live #FF4757, text #F8FAFC and muted #94A3B8. Use dark text on bright actions, Space Grotesk headings, Inter body and tabular score numerals. Verify contrast on final combinations.
+**Identity.** Krikbuzz Live · Every Ball. Every Moment. Live. Use an original sports editorial cricket identity defined in [DESIGN.md](./DESIGN.md) (V2.0, superseding the earlier PHASE-00 navy/lime shell). Make the score the first readable element inside one deep pitch-green band (`#073C32`) over a warm paper reading surface (`#FAF9F5`) with ink (`#15231F`), restrained orange current-over/six markers (`#FF9E42`), live red (`#B31E33` / `#FF7882` lamp), and evidence link blue (`#14569C`). Use self-hosted Barlow Condensed 700 display/score headings, Source Sans 3 body/tables with tabular lining figures, and Noto Sans Devanagari for Hindi. Verify contrast on final combinations.
 
 **Phone layout.** Header with brand, account and connection state, simulated-live label, fixture, batting side, large score, overs, rates, target, batters and bowler, recent attempts, prediction card, tabbed content, accessible Ask shortcut and safe-area bottom navigation. Keep compact score visible on scroll. Do not cover chat composer, focused controls or last row with floating actions. Wide and no-ball chips expand the row beyond six attempts.
 
