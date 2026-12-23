@@ -1,60 +1,26 @@
-import { z } from "zod";
-
-/**
- * Exact contract for GET /api/health
- * Must match {"status":"ok"} with no additional fields or wrapper.
- */
-export const healthResponseSchema = z
-  .object({
-    status: z.literal("ok"),
-  })
-  .strict();
-
-export type HealthResponse = z.infer<typeof healthResponseSchema>;
-
-/**
- * Operational readiness response for GET /api/health/ready
- */
-export const readinessResponseSchema = z
-  .object({
-    status: z.literal("ready"),
-  })
-  .strict();
-
-export type ReadinessResponse = z.infer<typeof readinessResponseSchema>;
-
-export const dependencyStatusSchema = z.enum(["ok", "unavailable", "skipped"]);
-export type DependencyStatus = z.infer<typeof dependencyStatusSchema>;
-
-export const readinessErrorResponseSchema = z
-  .object({
-    status: z.literal("not_ready"),
-    checks: z.object({
-      postgres: dependencyStatusSchema,
-      redis: dependencyStatusSchema,
-    }),
-  })
-  .strict();
-
-export type ReadinessErrorResponse = z.infer<typeof readinessErrorResponseSchema>;
-
-/**
- * Standardized error shape defined in API_CONTRACT.md Section 8
- */
-export const apiErrorResponseSchema = z.object({
-  statusCode: z.number().int().min(400).max(599),
-  code: z.string().min(1),
-  message: z.string().min(1),
-  requestId: z.string().min(1),
-  details: z.record(z.unknown()).optional(),
-});
-
-export type ApiErrorResponse = z.infer<typeof apiErrorResponseSchema>;
+export * from "./common/primitives";
+export * from "./errors/error-codes";
+export * from "./errors/error-response";
+export * from "./health/health";
+export * from "./auth/auth.contracts";
+export * from "./cricket/score";
+export * from "./cricket/ball";
+export * from "./cricket/scorecard";
+export * from "./matches/matches.contracts";
+export * from "./predictions/predictions.contracts";
+export * from "./leaderboard/leaderboard.contracts";
+export * from "./chat/chat.contracts";
+export * from "./ask/ask.contracts";
+export * from "./commentary/commentary.contracts";
+export * from "./notifications/notifications.contracts";
+export * from "./admin/admin.contracts";
+export * from "./websocket/events";
+export * from "./websocket/protocol";
 
 export const APP_CONSTANTS = {
   APP_NAME: "Krikbuzz Live",
   TAGLINE: "Every Ball. Every Moment. Live.",
-  CURRENT_PHASE: "PHASE-00",
+  CURRENT_PHASE: "PHASE-01",
   DEFAULT_REQUEST_ID_HEADER: "x-request-id",
   HEALTH_PATH: "/api/health",
   READINESS_PATH: "/api/health/ready",

@@ -10,7 +10,7 @@ import {
 import { CRICKET_ENGINE_STATUS } from "../../packages/cricket-engine/src/index";
 import { createLogger } from "../../packages/logger/src/index";
 import { REALTIME_STATUS } from "../../packages/realtime/src/index";
-import { cn, DESIGN_TOKENS } from "../../packages/ui/src/index";
+import { EDITORIAL_COLORS, cn } from "../../packages/ui/src/index";
 
 describe("Monorepo shared package exports", () => {
   it("validates exact health contract strictly", () => {
@@ -20,9 +20,9 @@ describe("Monorepo shared package exports", () => {
     expect(APP_CONSTANTS.APP_NAME).toBe("Krikbuzz Live");
   });
 
-  it("exposes approved design tokens and cn helper", () => {
-    expect(DESIGN_TOKENS.background).toBe("#08111F");
-    expect(DESIGN_TOKENS.primary).toBe("#B7F34A");
+  it("exposes approved editorial design tokens and cn helper", () => {
+    expect(EDITORIAL_COLORS.paper).toBe("#FAF9F5");
+    expect(EDITORIAL_COLORS.pitch).toBe("#073C32");
     expect(cn("px-2", "px-4", "text-white")).toBe("px-4 text-white");
   });
 
