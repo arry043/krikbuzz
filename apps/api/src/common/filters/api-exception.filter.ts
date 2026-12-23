@@ -8,21 +8,22 @@ import {
 } from "@nestjs/common";
 import type { Response } from "express";
 
-import type { ApiErrorResponse } from "@krikbuzz/contracts";
+import { ERROR_CODES, type ApiErrorResponse } from "@krikbuzz/contracts";
 import type { Logger } from "@krikbuzz/logger";
 
 import { LOGGER_TOKEN } from "../../config/app-config.tokens";
+import { AppApiException } from "../exceptions/api.exception";
 import type { RequestWithId } from "../middleware/request-id.middleware";
 
 const STATUS_CODE_MAP: Partial<Record<number, string>> = {
-  [HttpStatus.BAD_REQUEST]: "INVALID_BODY",
-  [HttpStatus.UNAUTHORIZED]: "AUTH_REQUIRED",
-  [HttpStatus.FORBIDDEN]: "FORBIDDEN",
-  [HttpStatus.NOT_FOUND]: "RESOURCE_NOT_FOUND",
+  [HttpStatus.BAD_REQUEST]: ERROR_CODES.INVALID_BODY,
+  [HttpStatus.UNAUTHORIZED]: ERROR_CODES.AUTH_REQUIRED,
+  [HttpStatus.FORBIDDEN]: ERROR_CODES.FORBIDDEN,
+  [HttpStatus.NOT_FOUND]: ERROR_CODES.RESOURCE_NOT_FOUND,
   [HttpStatus.CONFLICT]: "CONFLICT",
-  [HttpStatus.UNPROCESSABLE_ENTITY]: "UNPROCESSABLE_ENTITY",
-  [HttpStatus.TOO_MANY_REQUESTS]: "RATE_LIMITED",
-  [HttpStatus.SERVICE_UNAVAILABLE]: "SERVICE_UNAVAILABLE",
+  [HttpStatus.UNPROCESSABLE_ENTITY]: ERROR_CODES.MESSAGE_BLOCKED,
+  [HttpStatus.TOO_MANY_REQUESTS]: ERROR_CODES.RATE_LIMITED,
+  [HttpStatus.SERVICE_UNAVAILABLE]: ERROR_CODES.SERVICE_UNAVAILABLE,
 };
 
 @Catch()
@@ -51,8 +52,12 @@ export class ApiExceptionFilter implements ExceptionFilter {
       }
 
       let message = exception.message;
-      let code = STATUS_CODE_MAP[statusCode] ?? "HTTP_ERROR";
-      let details: Record<string, unknown> | undefined;
+      let code =
+        exception instanceof AppApiException
+          ? exception.code
+          : (STATUS_CODE_MAP[statusCode] ?? "HTTP_ERROR");
+      let details: Record<string, unknown> | undefined =
+        exception instanceof AppApiException ? exception.details : undefined;
 
       if (typeof raw === "object" && raw !== null) {
         const record = raw as Record<string, unknown>;
@@ -65,6 +70,19 @@ export class ApiExceptionFilter implements ExceptionFilter {
           message = "Request validation failed";
           details = { errors: record.message };
         }
+        if (typeof record.details === "object" && record.details !== null) {
+          details = record.details as Record<string, unknown>;
+        }
+      }
+
+      if (statusCode >= 500) {
+        this.logger.warn("Server HTTP exception", {
+          requestId,
+          statusCode,
+          code,
+          method: request.method,
+          path: request.path,
+        });
       }
 
       const body: ApiErrorResponse = {
