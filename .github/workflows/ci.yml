@@ -165,6 +165,35 @@ jobs:
       - name: Build packages & apps
         run: pnpm build
 
+      - name: Verify dev-only preview routes are excluded in production server
+        run: |
+          set -e
+          NODE_ENV=production PORT=3001 HOSTNAME=127.0.0.1 \
+            node apps/web/.next/standalone/apps/web/server.js > /tmp/ci-web-prod.log 2>&1 &
+          PROD_PID=$!
+          trap "kill $PROD_PID 2>/dev/null || true" EXIT
+
+          READY=0
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3001/ >/dev/null 2>&1; then
+              READY=1
+              break
+            fi
+            sleep 1
+          done
+
+          if [ "$READY" != "1" ]; then
+            cat /tmp/ci-web-prod.log || true
+            exit 1
+          fi
+
+          CODE_DS=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3001/dev/design-system)
+          CODE_MP=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3001/dev/match-preview)
+          echo "Prod /dev/design-system HTTP: $CODE_DS"
+          echo "Prod /dev/match-preview HTTP: $CODE_MP"
+          test "$CODE_DS" = "404"
+          test "$CODE_MP" = "404"
+
       - name: Install Playwright Chromium
         run: pnpm exec playwright install chromium --with-deps
 
@@ -197,27 +226,6 @@ jobs:
           done
 
           PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 pnpm test:e2e
-
-      - name: Verify dev-only preview routes are excluded in production server
-        run: |
-          set -e
-          NODE_ENV=production PORT=3001 pnpm --filter @krikbuzz/web exec next start --hostname 127.0.0.1 --port 3001 > /tmp/ci-web-prod.log 2>&1 &
-          PROD_PID=$!
-          trap "kill $PROD_PID 2>/dev/null || true" EXIT
-
-          for i in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:3001/ >/dev/null 2>&1; then
-              break
-            fi
-            sleep 1
-          done
-
-          CODE_DS=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3001/dev/design-system)
-          CODE_MP=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3001/dev/match-preview)
-          echo "Prod /dev/design-system HTTP: $CODE_DS"
-          echo "Prod /dev/match-preview HTTP: $CODE_MP"
-          test "$CODE_DS" = "404"
-          test "$CODE_MP" = "404"
 
       - name: Upload Playwright report on failure
         if: failure()
