@@ -1,0 +1,33 @@
+{
+  "name": "@krikbuzz/api",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "build": "nest build",
+    "dev": "nest start --watch",
+    "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\""
+  },
+  "dependencies": {
+    "@krikbuzz/config": "workspace:*",
+    "@krikbuzz/contracts": "workspace:*",
+    "@krikbuzz/database": "workspace:*",
+    "@krikbuzz/logger": "workspace:*",
+    "@krikbuzz/redis": "workspace:*",
+    "@nestjs/common": "11.2.15",
+    "@nestjs/core": "11.2.15",
+    "@nestjs/platform-express": "11.2.15",
+    "helmet": "9.0.0",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2"
+  },
+  "devDependencies": {
+    "@krikbuzz/typescript-config": "workspace:*",
+    "@nestjs/cli": "11.0.24",
+    "@nestjs/testing": "11.2.15",
+    "@types/express": "5.0.6",
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3"
+  }
+}
