@@ -1,122 +1,89 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Activity, AlertTriangle, CheckCircle2, Loader2, RefreshCw, XCircle } from "lucide-react";
+import { RefreshCw } from "lucide-react";
+import { Button, SectionHeader, StatusIndicator } from "@krikbuzz/ui";
 
-import { StatusBadge } from "@/components/ui/status-badge";
-import { SurfacePanel } from "@/components/ui/surface-panel";
+import { queryKeys } from "@/services/api/query-keys";
 import { fetchSystemConnectivity } from "@/services/health.service";
 
 export function ConnectivityPanel() {
   const { data, isPending, isFetching, refetch } = useQuery({
-    queryKey: ["system-connectivity"],
-    queryFn: fetchSystemConnectivity,
+    queryKey: queryKeys.health.connectivity(),
+    queryFn: ({ signal }) => fetchSystemConnectivity(signal),
     refetchInterval: 30_000,
   });
 
-  const renderBadge = () => {
-    if (isPending) {
-      return (
-        <StatusBadge tone="info">
-          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-          Checking API
-        </StatusBadge>
-      );
-    }
-
-    if (data?.state === "connected") {
-      return (
-        <StatusBadge tone="success">
-          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-          Connected
-        </StatusBadge>
-      );
-    }
-
-    if (data?.state === "degraded") {
-      return (
-        <StatusBadge tone="warning">
-          <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
-          API Alive · Degraded
-        </StatusBadge>
-      );
-    }
-
-    return (
-      <StatusBadge tone="danger">
-        <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-        Unavailable
-      </StatusBadge>
-    );
-  };
+  const indicator = isPending ? (
+    <StatusIndicator tone="neutral" label="Checking API" />
+  ) : data?.state === "connected" ? (
+    <StatusIndicator tone="positive" label="Connected" detail={`${data.latencyMs} ms`} />
+  ) : data?.state === "degraded" ? (
+    <StatusIndicator tone="warning" label="API Alive · Degraded" />
+  ) : (
+    <StatusIndicator tone="danger" label="Unavailable" />
+  );
 
   return (
-    <SurfacePanel className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <Activity className="h-5 w-5 text-kb-secondary" aria-hidden="true" />
-          <h2 className="font-display text-lg font-bold tracking-tight text-kb-text">
-            API Connectivity
-          </h2>
-        </div>
-        <div className="flex items-center gap-2">
-          {renderBadge()}
-          <button
-            type="button"
-            onClick={() => {
-              void refetch();
-            }}
-            disabled={isFetching}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-kb-border bg-kb-surface-elevated px-3.5 text-sm font-medium text-kb-text transition-colors hover:border-kb-secondary disabled:opacity-60"
-            aria-label="Recheck API connectivity"
-          >
-            <RefreshCw
-              className={isFetching ? "h-4 w-4 animate-spin" : "h-4 w-4"}
-              aria-hidden="true"
-            />
-            <span>Recheck</span>
-          </button>
-        </div>
-      </div>
+    <section aria-label="API connectivity" className="space-y-4">
+      <SectionHeader
+        title="API Connectivity"
+        subtitle="Live verification against GET /api/health and GET /api/health/ready"
+        accentRule
+        action={
+          <div className="flex flex-wrap items-center gap-2">
+            {indicator}
+            <Button
+              variant="secondary"
+              loading={isFetching && !isPending}
+              loadingLabel="Checking…"
+              onClick={() => {
+                void refetch();
+              }}
+              aria-label="Recheck API connectivity"
+              className="min-h-[44px] px-3 text-sm"
+            >
+              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              <span>Recheck</span>
+            </Button>
+          </div>
+        }
+      />
 
-      <p className="text-sm text-kb-muted" role="status" aria-live="polite">
+      <p className="text-sm text-[var(--kb-secondary)]" role="status" aria-live="polite">
         {isPending
-          ? "Sending live request to GET /api/health..."
+          ? "Sending live request to GET /api/health…"
           : (data?.message ?? "Connectivity state unknown.")}
       </p>
 
-      <div className="grid grid-cols-1 gap-3 border-t border-kb-border pt-4 sm:grid-cols-3">
-        <div className="rounded-lg bg-kb-canvas/60 px-3.5 py-2.5">
-          <p className="text-xs font-medium uppercase tracking-wider text-kb-muted">
-            GET /api/health
-          </p>
-          <p className="mt-1 font-mono text-sm font-semibold text-kb-text">
-            {isPending ? "Checking..." : data?.livenessOk ? '{"status":"ok"}' : "Unreachable"}
-          </p>
+      <dl className="grid grid-cols-1 divide-y divide-[var(--kb-rule)] border-y border-[var(--kb-rule)] bg-[var(--kb-sheet)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="px-4 py-3">
+          <dt className="kb-type-label text-[var(--kb-secondary)]">GET /api/health</dt>
+          <dd className="mt-1 font-mono text-sm font-semibold text-[var(--kb-ink)]">
+            {isPending ? "Checking…" : data?.livenessOk ? '{"status":"ok"}' : "Unreachable"}
+          </dd>
         </div>
 
-        <div className="rounded-lg bg-kb-canvas/60 px-3.5 py-2.5">
-          <p className="text-xs font-medium uppercase tracking-wider text-kb-muted">
-            GET /api/health/ready
-          </p>
-          <p className="mt-1 font-mono text-sm font-semibold text-kb-text">
+        <div className="px-4 py-3">
+          <dt className="kb-type-label text-[var(--kb-secondary)]">GET /api/health/ready</dt>
+          <dd className="mt-1 font-mono text-sm font-semibold text-[var(--kb-ink)]">
             {isPending
-              ? "Checking..."
+              ? "Checking…"
               : data?.readinessOk
                 ? '{"status":"ready"}'
                 : data?.livenessOk
                   ? "503 Not Ready"
                   : "Unreachable"}
-          </p>
+          </dd>
         </div>
 
-        <div className="rounded-lg bg-kb-canvas/60 px-3.5 py-2.5">
-          <p className="text-xs font-medium uppercase tracking-wider text-kb-muted">Round-Trip</p>
-          <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-kb-text">
+        <div className="px-4 py-3">
+          <dt className="kb-type-label text-[var(--kb-secondary)]">Round-Trip</dt>
+          <dd className="kb-tabular mt-1 font-mono text-sm font-semibold text-[var(--kb-ink)]">
             {isPending || !data ? "—" : `${data.latencyMs} ms`}
-          </p>
+          </dd>
         </div>
-      </div>
-    </SurfacePanel>
+      </dl>
+    </section>
   );
 }

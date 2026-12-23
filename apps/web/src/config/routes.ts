@@ -1,0 +1,231 @@
+export interface AppRouteDefinition {
+  id: string;
+  path: string;
+  label: string;
+  section: "match" | "account" | "admin" | "dev";
+  phase: string;
+  enabledInPhase01: boolean;
+}
+
+/**
+ * Typed registry for all 23 routes in UI_UX_SPECIFICATION.md Section 4
+ * plus development-only preview routes (/dev/*).
+ */
+export const APP_ROUTES = {
+  home: "/",
+  matches: "/matches",
+  matchLive: (id = "demo") => `/matches/${id}`,
+  matchScorecard: (id = "demo") => `/matches/${id}/scorecard`,
+  matchCommentary: (id = "demo") => `/matches/${id}/commentary`,
+  matchPredictions: (id = "demo") => `/matches/${id}/predictions`,
+  matchLeaderboard: (id = "demo") => `/matches/${id}/leaderboard`,
+  matchChat: (id = "demo") => `/matches/${id}/chat`,
+  matchAsk: (id = "demo") => `/matches/${id}/ask`,
+  matchInsights: (id = "demo") => `/matches/${id}/insights`,
+  login: "/login",
+  signup: "/signup",
+  profile: "/profile",
+  profilePredictions: "/profile/predictions",
+  profileAchievements: "/profile/achievements",
+  settings: "/settings",
+  settingsNotifications: "/settings/notifications",
+  admin: "/admin",
+  adminMatches: "/admin/matches",
+  adminSimulator: "/admin/simulator",
+  adminModeration: "/admin/moderation",
+  adminUsers: "/admin/users",
+  adminSystem: "/admin/system",
+  devDesignSystem: "/dev/design-system",
+  devMatchPreview: "/dev/match-preview",
+} as const;
+
+export const PLANNED_APPLICATION_ROUTES: AppRouteDefinition[] = [
+  {
+    id: "home",
+    path: "/",
+    label: "Live Home",
+    section: "match",
+    phase: "PHASE-01",
+    enabledInPhase01: true,
+  },
+  {
+    id: "matches",
+    path: "/matches",
+    label: "Matches",
+    section: "match",
+    phase: "PHASE-03",
+    enabledInPhase01: false,
+  },
+  {
+    id: "matchLive",
+    path: "/matches/demo",
+    label: "Live Hub",
+    section: "match",
+    phase: "PHASE-03",
+    enabledInPhase01: false,
+  },
+  {
+    id: "matchScorecard",
+    path: "/matches/demo/scorecard",
+    label: "Scorecard",
+    section: "match",
+    phase: "PHASE-06",
+    enabledInPhase01: false,
+  },
+  {
+    id: "matchCommentary",
+    path: "/matches/demo/commentary",
+    label: "Commentary",
+    section: "match",
+    phase: "PHASE-06",
+    enabledInPhase01: false,
+  },
+  {
+    id: "matchPredictions",
+    path: "/matches/demo/predictions",
+    label: "Predict",
+    section: "match",
+    phase: "PHASE-07",
+    enabledInPhase01: false,
+  },
+  {
+    id: "matchLeaderboard",
+    path: "/matches/demo/leaderboard",
+    label: "Leaderboard",
+    section: "match",
+    phase: "PHASE-07",
+    enabledInPhase01: false,
+  },
+  {
+    id: "matchChat",
+    path: "/matches/demo/chat",
+    label: "Chat",
+    section: "match",
+    phase: "PHASE-09",
+    enabledInPhase01: false,
+  },
+  {
+    id: "matchAsk",
+    path: "/matches/demo/ask",
+    label: "Ask",
+    section: "match",
+    phase: "PHASE-11",
+    enabledInPhase01: false,
+  },
+  {
+    id: "matchInsights",
+    path: "/matches/demo/insights",
+    label: "Insights",
+    section: "match",
+    phase: "PHASE-13",
+    enabledInPhase01: false,
+  },
+  {
+    id: "login",
+    path: "/login",
+    label: "Log in",
+    section: "account",
+    phase: "PHASE-02",
+    enabledInPhase01: false,
+  },
+  {
+    id: "signup",
+    path: "/signup",
+    label: "Sign up",
+    section: "account",
+    phase: "PHASE-02",
+    enabledInPhase01: false,
+  },
+  {
+    id: "profile",
+    path: "/profile",
+    label: "Profile",
+    section: "account",
+    phase: "PHASE-14",
+    enabledInPhase01: false,
+  },
+  {
+    id: "profilePredictions",
+    path: "/profile/predictions",
+    label: "My Picks",
+    section: "account",
+    phase: "PHASE-14",
+    enabledInPhase01: false,
+  },
+  {
+    id: "profileAchievements",
+    path: "/profile/achievements",
+    label: "Achievements",
+    section: "account",
+    phase: "PHASE-14",
+    enabledInPhase01: false,
+  },
+  {
+    id: "settings",
+    path: "/settings",
+    label: "Settings",
+    section: "account",
+    phase: "PHASE-14",
+    enabledInPhase01: false,
+  },
+  {
+    id: "settingsNotifications",
+    path: "/settings/notifications",
+    label: "Wicket Alerts",
+    section: "account",
+    phase: "PHASE-12",
+    enabledInPhase01: false,
+  },
+  {
+    id: "admin",
+    path: "/admin",
+    label: "Admin Overview",
+    section: "admin",
+    phase: "PHASE-14",
+    enabledInPhase01: false,
+  },
+  {
+    id: "adminMatches",
+    path: "/admin/matches",
+    label: "Admin Matches",
+    section: "admin",
+    phase: "PHASE-14",
+    enabledInPhase01: false,
+  },
+  {
+    id: "adminSimulator",
+    path: "/admin/simulator",
+    label: "Simulator Control",
+    section: "admin",
+    phase: "PHASE-03",
+    enabledInPhase01: false,
+  },
+  {
+    id: "adminModeration",
+    path: "/admin/moderation",
+    label: "Moderation Queue",
+    section: "admin",
+    phase: "PHASE-14",
+    enabledInPhase01: false,
+  },
+  {
+    id: "adminUsers",
+    path: "/admin/users",
+    label: "User Restrictions",
+    section: "admin",
+    phase: "PHASE-14",
+    enabledInPhase01: false,
+  },
+  {
+    id: "adminSystem",
+    path: "/admin/system",
+    label: "System Diagnostics",
+    section: "admin",
+    phase: "PHASE-14",
+    enabledInPhase01: false,
+  },
+];
+
+export function isDevPreviewEnabled(): boolean {
+  return process.env.NODE_ENV !== "production";
+}

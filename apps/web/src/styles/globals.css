@@ -1,46 +1,30 @@
+@import "@fontsource/barlow-condensed/700.css";
+@import "@fontsource/source-sans-3/400.css";
+@import "@fontsource/source-sans-3/600.css";
+@import "@fontsource/source-sans-3/700.css";
+@import "@fontsource/noto-sans-devanagari/400.css";
+@import "@fontsource/noto-sans-devanagari/700.css";
 @import "tailwindcss";
+@import "@krikbuzz/ui/styles.css";
 
-@theme inline {
-  --color-kb-canvas: #08111f;
-  --color-kb-surface: #101d30;
-  --color-kb-surface-elevated: #15253d;
-  --color-kb-border: #1e314d;
-  --color-kb-primary: #b7f34a;
-  --color-kb-success: #16c784;
-  --color-kb-secondary: #4da3ff;
-  --color-kb-prediction: #ffb547;
-  --color-kb-live: #ff4757;
-  --color-kb-text: #f8fafc;
-  --color-kb-muted: #94a3b8;
-
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
-}
+@source "../../../../packages/ui/src";
 
 :root {
-  color-scheme: dark;
-  --kb-canvas: #08111f;
-  --kb-surface: #101d30;
-  --kb-primary: #b7f34a;
-  --kb-success: #16c784;
-  --kb-secondary: #4da3ff;
-  --kb-prediction: #ffb547;
-  --kb-live: #ff4757;
-  --kb-text: #f8fafc;
-  --kb-muted: #94a3b8;
+  color-scheme: light;
 }
 
 html,
 body {
-  background-color: var(--kb-canvas);
-  color: var(--kb-text);
+  background-color: var(--kb-paper);
+  color: var(--kb-ink);
+  font-family: var(--kb-font-body);
   min-height: 100%;
   overflow-x: hidden;
 }
 
 *:focus-visible {
-  outline: 2px solid var(--kb-secondary);
-  outline-offset: 2px;
+  outline: 3px solid var(--kb-focus-paper);
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
