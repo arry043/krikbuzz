@@ -107,14 +107,14 @@ services:
       target: runner
       args:
         NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:8080}
-        NEXT_PUBLIC_APP_PHASE: ${NEXT_PUBLIC_APP_PHASE:-PHASE-00}
+        NEXT_PUBLIC_APP_PHASE: ${NEXT_PUBLIC_APP_PHASE:-PHASE-01}
     restart: unless-stopped
     environment:
       NODE_ENV: production
       PORT: 3000
       HOSTNAME: 0.0.0.0
       NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:8080}
-      NEXT_PUBLIC_APP_PHASE: ${NEXT_PUBLIC_APP_PHASE:-PHASE-00}
+      NEXT_PUBLIC_APP_PHASE: ${NEXT_PUBLIC_APP_PHASE:-PHASE-01}
     depends_on:
       api-a:
         condition: service_healthy

@@ -14,8 +14,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  quality:
-    name: Format, Lint, Typecheck, Test, Build & Compose Check
+  quality-and-tests:
+    name: Format, Lint, Build, Typecheck, Unit, Contract, UI & Security
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -24,15 +24,15 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: ".nvmrc"
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10.34.10
 
@@ -42,7 +42,7 @@ jobs:
         run: echo "STORE_PATH=$(pnpm store path)" >> "$GITHUB_OUTPUT"
 
       - name: Cache pnpm store
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ steps.pnpm-cache.outputs.STORE_PATH }}
           key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
@@ -67,8 +67,20 @@ jobs:
       - name: Run unit tests
         run: pnpm test:unit
 
-      - name: Run contract tests
+      - name: Run shared runtime schema tests (contracts)
+        run: pnpm test:contracts
+
+      - name: Run API endpoint contract tests (contract)
         run: pnpm test:contract
+
+      - name: Run frontend API client tests
+        run: pnpm test:api-client
+
+      - name: Run UI component tests
+        run: pnpm test:components
+
+      - name: Verify design system & accessibility
+        run: pnpm verify:design
 
       - name: Validate Docker Compose configurations
         run: |
@@ -77,3 +89,140 @@ jobs:
           POSTGRES_PASSWORD=ci_placeholder_only JWT_ACCESS_SECRET=ci_placeholder_access_secret_32_chars_min JWT_REFRESH_SECRET=ci_placeholder_refresh_secret_32_chars_min \
             docker compose -f compose.yaml -f compose.dev.yaml config --quiet
           docker compose -f compose.test.yaml config --quiet
+
+      - name: Scan tracked files for secrets or forbidden .env files
+        run: |
+          if git ls-files | grep -qiE '(^\.env$|\.env\.(local|development|production|test|docker)|\.pem$|\.key$|\.p12$|credentials\.json|service-account.*\.json)'; then
+            echo "Forbidden sensitive file tracked in Git!"
+            exit 1
+          fi
+          if git grep -nE '(AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|gsk_[0-9A-Za-z]{20,}|-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----|ghp_[0-9A-Za-z]{36}|github_pat_[0-9A-Za-z_]{20,})' -- ':!*.md'; then
+            echo "Potential secret pattern found in tracked files!"
+            exit 1
+          fi
+
+  e2e-browser:
+    name: Playwright Browser & Accessibility Smoke Tests
+    needs: quality-and-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17.5-alpine
+        env:
+          POSTGRES_USER: krikbuzz
+          POSTGRES_PASSWORD: ci_placeholder_only
+          POSTGRES_DB: krikbuzz_live
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U krikbuzz -d krikbuzz_live"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      CI: "true"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 10.34.10
+
+      - name: Get pnpm store directory
+        id: pnpm-cache
+        shell: bash
+        run: echo "STORE_PATH=$(pnpm store path)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.pnpm-cache.outputs.STORE_PATH }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
+
+      - name: Install dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages & apps
+        run: pnpm build
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install chromium --with-deps
+
+      - name: Start API and Web (dev mode) and run Playwright suite
+        run: |
+          set -e
+          NODE_ENV=development \
+          API_PORT=4000 \
+          WEB_PORT=3000 \
+          DATABASE_URL=postgresql://krikbuzz:ci_placeholder_only@127.0.0.1:5432/krikbuzz_live?schema=public \
+          REDIS_URL=redis://127.0.0.1:6379 \
+          node apps/api/dist/main.js > /tmp/ci-api.log 2>&1 &
+          API_PID=$!
+
+          NODE_ENV=development \
+          API_INTERNAL_URL=http://127.0.0.1:4000 \
+          pnpm --filter @krikbuzz/web exec next dev --hostname 127.0.0.1 --port 3000 > /tmp/ci-web.log 2>&1 &
+          WEB_PID=$!
+
+          cleanup() {
+            kill $API_PID $WEB_PID 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:4000/api/health >/dev/null 2>&1 && curl -fsS http://127.0.0.1:3000/ >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+
+          PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 pnpm test:e2e
+
+      - name: Verify dev-only preview routes are excluded in production server
+        run: |
+          set -e
+          NODE_ENV=production PORT=3001 pnpm --filter @krikbuzz/web exec next start --hostname 127.0.0.1 --port 3001 > /tmp/ci-web-prod.log 2>&1 &
+          PROD_PID=$!
+          trap "kill $PROD_PID 2>/dev/null || true" EXIT
+
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3001/ >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+
+          CODE_DS=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3001/dev/design-system)
+          CODE_MP=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3001/dev/match-preview)
+          echo "Prod /dev/design-system HTTP: $CODE_DS"
+          echo "Prod /dev/match-preview HTTP: $CODE_MP"
+          test "$CODE_DS" = "404"
+          test "$CODE_MP" = "404"
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7

@@ -14,6 +14,7 @@ services:
     volumes:
       - ./apps/api/src:/app/apps/api/src
       - ./packages/contracts/src:/app/packages/contracts/src
+      - ./packages/contracts/dist:/app/packages/contracts/dist
       - ./packages/config/src:/app/packages/config/src
       - ./packages/logger/src:/app/packages/logger/src
       - ./packages/database/src:/app/packages/database/src
@@ -33,7 +34,9 @@ services:
       - ./apps/web/src:/app/apps/web/src
       - ./apps/web/public:/app/apps/web/public
       - ./packages/contracts/src:/app/packages/contracts/src
+      - ./packages/contracts/dist:/app/packages/contracts/dist
       - ./packages/ui/src:/app/packages/ui/src
+      - ./packages/ui/dist:/app/packages/ui/dist
     command:
       [
         "pnpm",
