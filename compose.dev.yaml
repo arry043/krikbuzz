@@ -1,0 +1,91 @@
+# Krikbuzz Live — Full Docker Development override (hot reload enabled)
+# Usage: npm run docker:dev
+# Mounts source folders ONLY — container node_modules remain isolated.
+
+services:
+  api-a:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: dev
+    environment:
+      NODE_ENV: development
+      LOG_LEVEL: debug
+    volumes:
+      - ./apps/api/src:/app/apps/api/src
+      - ./packages/contracts/src:/app/packages/contracts/src
+      - ./packages/config/src:/app/packages/config/src
+      - ./packages/logger/src:/app/packages/logger/src
+      - ./packages/database/src:/app/packages/database/src
+      - ./packages/redis/src:/app/packages/redis/src
+    command: ["pnpm", "--filter", "@krikbuzz/api", "dev"]
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: dev
+    environment:
+      NODE_ENV: development
+      WATCHPACK_POLLING: "true"
+      API_INTERNAL_URL: http://api-a:4000
+    volumes:
+      - ./apps/web/src:/app/apps/web/src
+      - ./apps/web/public:/app/apps/web/public
+      - ./packages/contracts/src:/app/packages/contracts/src
+      - ./packages/ui/src:/app/packages/ui/src
+    command:
+      [
+        "pnpm",
+        "--filter",
+        "@krikbuzz/web",
+        "exec",
+        "next",
+        "dev",
+        "--hostname",
+        "0.0.0.0",
+        "--port",
+        "3000",
+      ]
+
+  simulator:
+    build:
+      context: .
+      dockerfile: apps/simulator/Dockerfile
+      target: dev
+    environment:
+      NODE_ENV: development
+      LOG_LEVEL: debug
+    volumes:
+      - ./apps/simulator/src:/app/apps/simulator/src
+      - ./packages/config/src:/app/packages/config/src
+      - ./packages/logger/src:/app/packages/logger/src
+    command: ["pnpm", "--filter", "@krikbuzz/simulator", "dev"]
+
+  worker:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+      target: dev
+    environment:
+      NODE_ENV: development
+      LOG_LEVEL: debug
+    volumes:
+      - ./apps/worker/src:/app/apps/worker/src
+      - ./packages/config/src:/app/packages/config/src
+      - ./packages/logger/src:/app/packages/logger/src
+    command: ["pnpm", "--filter", "@krikbuzz/worker", "dev:worker"]
+
+  relay:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+      target: dev
+    environment:
+      NODE_ENV: development
+      LOG_LEVEL: debug
+    volumes:
+      - ./apps/worker/src:/app/apps/worker/src
+      - ./packages/config/src:/app/packages/config/src
+      - ./packages/logger/src:/app/packages/logger/src
+    command: ["pnpm", "--filter", "@krikbuzz/worker", "dev:relay"]

@@ -1,0 +1,58 @@
+name: krikbuzz-test
+
+# Isolated disposable Compose project for integration & persistence tests.
+# Never shares volumes or ports with development containers.
+
+services:
+  postgres-test:
+    image: postgres:17.5-alpine
+    environment:
+      POSTGRES_USER: krikbuzz_test
+      POSTGRES_PASSWORD: krikbuzz_test_local_only
+      POSTGRES_DB: krikbuzz_test
+    ports:
+      - "127.0.0.1:${TEST_POSTGRES_PORT:-55432}:5432"
+    volumes:
+      - pgdata_test:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U krikbuzz_test -d krikbuzz_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    networks:
+      - krikbuzz_test_net
+
+  redis-test:
+    image: redis:7.4-alpine
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - always
+      - --maxmemory-policy
+      - noeviction
+      - --save
+      - "1 1"
+    ports:
+      - "127.0.0.1:${TEST_REDIS_PORT:-56379}:6379"
+    volumes:
+      - redisdata_test:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    networks:
+      - krikbuzz_test_net
+
+volumes:
+  pgdata_test:
+    name: krikbuzz_test_pgdata
+  redisdata_test:
+    name: krikbuzz_test_redisdata
+
+networks:
+  krikbuzz_test_net:
+    name: krikbuzz_test_net
+    driver: bridge

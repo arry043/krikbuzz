@@ -1,0 +1,228 @@
+name: krikbuzz-live
+
+# Krikbuzz Live — Base Compose topology (production-equivalent local build)
+# Future services (not started in PHASE-00):
+#   - migrate (PHASE-02): one-shot Prisma migrate deploy before API startup
+#   - api-b   (PHASE-05): second NestJS API + WebSocket hub instance
+
+x-common-env: &common-env
+  NODE_ENV: production
+  APP_NAME: ${APP_NAME:-Krikbuzz Live}
+  APP_PHASE: ${APP_PHASE:-PHASE-00}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  DATABASE_URL: postgresql://${POSTGRES_USER:-krikbuzz}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-krikbuzz_live}?schema=public
+  REDIS_URL: redis://redis:6379
+
+services:
+  postgres:
+    image: postgres:17.5-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-krikbuzz}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-krikbuzz_live}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+    networks:
+      - krikbuzz_net
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      - --maxmemory-policy
+      - noeviction
+      - --save
+      - "60 1"
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 3s
+    networks:
+      - krikbuzz_net
+
+  api-a:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: runner
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      API_PORT: 4000
+      WEB_PORT: 3000
+      APP_URL: ${APP_URL:-http://localhost:8080}
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:8080,http://localhost:3000}
+      INSTANCE_ID: api-a
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4000/api/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    stop_grace_period: 15s
+    networks:
+      - krikbuzz_net
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: runner
+      args:
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:8080}
+        NEXT_PUBLIC_APP_PHASE: ${NEXT_PUBLIC_APP_PHASE:-PHASE-00}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:8080}
+      NEXT_PUBLIC_APP_PHASE: ${NEXT_PUBLIC_APP_PHASE:-PHASE-00}
+    depends_on:
+      api-a:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    stop_grace_period: 15s
+    networks:
+      - krikbuzz_net
+
+  simulator:
+    build:
+      context: .
+      dockerfile: apps/simulator/Dockerfile
+      target: runner
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      INSTANCE_ID: simulator-1
+      SIMULATOR_ENABLED: ${SIMULATOR_ENABLED:-false}
+      SIMULATOR_INTERVAL_MS: ${SIMULATOR_INTERVAL_MS:-2500}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    stop_grace_period: 10s
+    networks:
+      - krikbuzz_net
+
+  worker:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+      target: runner
+    command: ["node", "dist/main.js"]
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      INSTANCE_ID: worker-1
+      AI_PROVIDER: ${AI_PROVIDER:-gemini}
+      AI_MODEL: ${AI_MODEL:-gemini-2.5-flash}
+      AI_TIMEOUT_MS: ${AI_TIMEOUT_MS:-8000}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    stop_grace_period: 10s
+    networks:
+      - krikbuzz_net
+
+  relay:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+      target: runner
+    command: ["node", "dist/relay.js"]
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      INSTANCE_ID: relay-1
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    stop_grace_period: 10s
+    networks:
+      - krikbuzz_net
+
+  proxy:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PROXY_PORT:-8080}:80"
+    volumes:
+      - ./infrastructure/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      api-a:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", 'wget -q -O - http://127.0.0.1/api/health | grep -q ''"status":"ok"''']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5s
+    networks:
+      - krikbuzz_net
+
+volumes:
+  pgdata:
+    name: krikbuzz_pgdata
+  redisdata:
+    name: krikbuzz_redisdata
+
+networks:
+  krikbuzz_net:
+    name: krikbuzz_net
+    driver: bridge
