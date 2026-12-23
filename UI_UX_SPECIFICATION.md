@@ -1,8 +1,10 @@
 # Krikbuzz Live — UI and UX specification
 
-**Version 1.0 · 23 December 2026 · Design handoff for the 27 December build**
+**Version 2.0 · 23 December 2026 · Design handoff for the 27 December build**
 
 [Product requirements](./PRD.md) · [API contract](./API_CONTRACT.md) · [Architecture](./ARCHITECTURE.md) · [Database](./DATABASE_SCHEMA.md)
+
+**Visual revision.** [DESIGN.md](./DESIGN.md) defines the visual system. This revision supersedes the navy and lime palette in PRD §10 and the Phase 00 shell for future UI work. Keep the product scope, test IDs and wire contract. The visual reference is [getdesign.md’s Al Jazeera editorial study](https://getdesign.md/aljazeera/design-md). Use the original Krikbuzz identity defined here.
 
 ## 1. Product experience
 
@@ -12,55 +14,49 @@ A fan opening the link should immediately recognize the batting side, score, ove
 
 **Design fixture.** Use the API example of India 142/3 at 14.4 against Australia. Show Kohli on strike, Sharma at the other end, Starc bowling, CRR 9.68 and the latest four. Offer over 16. A six now makes 148/3 at 14.5. A subsequent wide makes 149/3 at 14.5. Each attempt adds a chip. These are design fixtures only. Production components must render supplied data and must never invent missing player statistics.
 
-## 2. Visual system
+## 2. Art direction and reading order
 
-Use a compact dark broadcast layout. Reserve the largest type for the score, lime for primary actions and amber for the prediction prompt. Prefer one continuous score surface with dividers. Avoid a separate card for every statistic.
+Treat the match like a sports desk covering one developing story. The score is the headline. Follow it with the last delivery, the current contest between batter and bowler, then the next action. Use one continuous editorial page. Once connected, hide technical setup details behind the connection indicator.
 
-| Token | Value | Usage |
-|---|---|---|
-| canvas | #08111F | Page, dark ink on bright buttons |
-| surface | #101D30 | Score panel, sheets and navigation |
-| text | #F8FAFC | Headings, score and body |
-| muted | #94A3B8 | Secondary labels and timestamps |
-| action | #B7F34A | Primary fill and selected outline |
-| positive | #16C784 | Confirmed, connected and correct |
-| link | #4DA3FF | Links, four chip and keyboard focus on dark surfaces |
-| prediction | #FFB547 | Upcoming window and close pick |
-| live | #FF4757 | Live dot, wicket and error icon |
+**First five seconds.** A returning fan should see “Simulated · Live”, “India 142/3”, “14.4 overs” and “4 · Kohli hits four” without scrolling on a 375 × 812 screen. During a chase replace the generic fixture subtitle with the actual runs and balls required. The latest outcome appears immediately even if commentary arrives late. A compact score remains accessible when the headline scrolls away.
 
-Use canvas ink over every bright fill. Pair icons with text, including status and validation. Selected states include a checkmark or underline. On bright surfaces use a dark inner focus edge and an outer light outline. Keep secondary text opaque.
-
-| Type | Phone size / line height | Desktop size / line height |
-|---|---|---|
-| Score, Inter 800 tabular | 48 / 52 | 64 / 68 |
-| Section title, Space Grotesk 700 | 20 / 26 | 24 / 30 |
-| Key number, Inter 600 tabular | 18 / 24 | 20 / 26 |
-| Body and inputs, Inter 400 | 16 / 24 | 16 / 24 |
-| Table label, Inter 500 | 14 / 20 | 14 / 20 |
-| Metadata, Inter 500 | 12 / 18 | 13 / 18 |
-
-All dimensions are CSS pixels at default zoom. Implement type in rem. Use a Devanagari-capable fallback such as Noto Sans Devanagari. Let Hindi copy wrap. Keep runs and wickets together. Use spacing steps 4, 8, 12, 16, 20, 24, 32 and 48. Radii are 8 for inputs, 12 for panels and full for chips. Use 20–24 px Lucide icons inside targets at least 44 × 44. A noninteractive ball chip may be 32 px. Buttons have a minimum height of 48.
+**Visual language.** Use the exact semantic tokens and sizes in DESIGN.md. Deep green anchors the scoreboard, warm white carries the reading surface, an orange rule identifies the current over and red signals live or wicket information with explicit text. Use a single small stadium-light glow beside Live. Preserve the cricket-ball seam mark, right-aligned figures, restrained rules and large unboxed headlines across views. Avoid decorative gradients, glass and repeated dashboard tiles.
 
 ## 3. Responsive composition
 
-| Viewport | Layout and behavior |
+| Width | Composition |
 |---|---|
-| 320–359 | 12 px gutters, one column, 40 px score if needed, stacked secondary metrics, wrap bucket options if text expands |
-| 360–767 | 16 px gutters, 12 px gaps, full-width score and next-over card, bottom navigation |
-| 768–1023 | 24 px gutters, score and main content with a collapsible secondary panel. Use a drawer for chat if either column would drop below 320 px. |
-| 1024–1279 | 24 px gutters, main column plus 320 px right rail with 20 px gap. Match selector moves into header. |
-| 1280+ | Centre a maximum 1440 px shell. Use 216 px left rail, flexible centre, 336 px right rail and 24 px gaps. Left rail holds fixture, navigation and personal stats. Right rail holds next pick, ranks and chat or Ask. |
+| 320–359 | 12 px gutters. Keep score and wicket count together. Move run rate to the next line if needed. Reflow the over and predictor. |
+| 360–767 | 16 px gutters. Full-width score band, flat commentary and prediction rows, persistent five-item navigation. |
+| 768–1023 | 24 px gutters. Use 1fr plus a 300 px rail with 24 px gap when main remains at least 420 px. Otherwise collapse into phone navigation. |
+| 1024–1279 | 32 px gutters. Full-span scoreboard, then a flexible centre column and a 328 px rail separated by 32 px. Fixture list opens from the masthead. |
+| 1280+ | Max 1440 px content width with 32 px outer margins or more. Use 200 px fixture rail, flexible centre and 336 px right rail, two 32 px gaps. The scoreboard spans centre and right. |
 
 ### Phone anatomy at 375 × 812
 
-1. A 52 px header holds brand, labelled connection indicator and account action.
-2. Show “India vs Australia · Simulated”, batting team, score and over, then CRR and chase metrics. Reserve roughly 160 px. No target placeholder in innings one.
-3. Show both batters with runs and balls, strike indicator and bowler figures in compact rows. Keep their names readable and align figures on the right.
-4. Label the current over and render attempts chronologically. Use 0, 1, 2, 3, 4, 6, W, Wd, Nb, B and Lb with accessible full descriptions. Show compound outcomes such as Nb+4 and Wd+W. Wrap excess attempts and reserve no artificial seventh-ball limit.
-5. Show the prediction question, three choices and confirmation. Follow with the active content and secondary match navigation. On short screens prioritize score and latest attempt over fitting the whole card above the fold.
-6. Fix a 64 px bottom bar plus safe-area inset with Live, Scorecard, Predict, Chat and Ask. Keep Commentary, Insights and Leaderboard accessible from the match header. Use the Ask destination as the phone shortcut. No duplicate floating control.
+The following are reference heights at default text size. Use content-driven heights and allow growth at zoom.
 
-On scroll, replace the expanded header with a compact score strip showing team, score, overs and freshness. Reserve matching scroll padding. In landscape with less than 480 px height, collapse the header and allow normal document scrolling. When the software keyboard opens, hide bottom navigation and anchor the composer above the visual viewport. Restore it on blur. Never cover the last message, focus ring or action.
+| Vertical range | Content |
+|---|---|
+| 0–52 | Paper masthead with seam mark, Krikbuzz Live, match switcher and account control |
+| 52–220 | Green scoreboard. Fixture and simulation status, batting side, oversized score and overs, run rate or chase line |
+| 220–316 | Three compact ruled rows for batters and bowler. Give the striker a small bat marker and accessible label. |
+| 316–372 | Over 15, chronological attempt chips and over total. Wrap when necessary. |
+| 372–448 | Latest delivery. Narrow outcome column, bold single line, optional AI attribution. Expand if the line wraps. |
+| 448–604 | Predict over 16. Three equal options, lock rule and explicit confirmation. Saved pick becomes a compact receipt. |
+| 604–748 | Secondary view links and latest commentary. Avoid repeating the pinned latest delivery in the immediately following list. |
+| Bottom 64 + safe inset | Live, Scorecard, Predict, Chat and Ask. Reserve equal content padding. |
+
+**Desktop reading path.** Left rail contains active match and completed results. Centre starts with pair, bowler and over strip then the timeline. Right starts with the next prediction, personal rank and a Chat / Ask switch. When a rail destination becomes the main route, move its content once and use the freed space for a complementary panel. Do not create a second composer or duplicate socket.
+
+**Scroll and input.** When the large score leaves view, pin a 48 px strip showing team, score, overs and freshness. Keep content anchors below it. In landscape below 480 px height collapse the masthead. With the keyboard open hide the bottom bar, place the composer above the visual viewport and restore navigation on blur. Avoid horizontal page overflow.
+
+### Cricket-specific interactions
+
+- Use the over number on the strip and score.overs for the completed state. Example: the fourth legal ball of over 15 reads 14.4. Wides and no-balls share that legal count and remain separate attempts keyed by seq.
+- Show 0, 1, 2, 3, 4, 6, W, Wd, Nb, B and Lb with descriptive accessible labels. Preserve compound outcomes such as Nb+4 and Wd+W. Never force exactly six chips.
+- Use a 3 px orange marker on the current over header. Earlier completed overs use an ink rule and a right-aligned total. Filters update the list alone and preserve the headline score.
+- At 320 px or increased font size, keep team, score and last attempt first. Let the next pick move below the fold. A tap on Predict jumps directly to it.
 
 ## 4. Navigation and screen contracts
 
@@ -186,6 +182,11 @@ Keep incomplete controls hidden in production and record their status in README.
 
 ## 12. Acceptance checklist
 
+- [ ] Compare the shell, connected match, full scorecard, prediction receipt and offline cold start against DESIGN.md. Replace any Phase 00 navy/lime tokens still rendered by shared components.
+- [ ] At 375 × 812 verify the fixture, simulation status, score, overs and latest delivery appear before scrolling. At 1440 px confirm one score band and one composer.
+- [ ] Check the 145/4 at 15.5 → wide → six sequence. The overs stay 15.5 on the wide, then move to 16.0 with 152/4. Replayed balls never pulse.
+- [ ] Verify no duplicate latest entry, focus loss, layout jump on late AI text or glow in reduced-motion and data-saver modes.
+
 - [ ] Capture phone layouts at 320, 375 and 430 px, tablet at 768 px and desktop at 1024 and 1440 px. Check landscape, 200% zoom, increased text spacing, long names and Hindi. No page-level horizontal scrolling.
 - [ ] Verify sticky score, virtual keyboard, safe areas, wrapped illegal deliveries, last chat message and visible focused controls.
 - [ ] Test keyboard-only navigation, screen reader score announcement, pause, reduced motion, contrast, chart alternatives and error recovery.
@@ -194,3 +195,4 @@ Keep incomplete controls hidden in production and record their status in README.
 - [ ] Exercise moderation, sixth-message limit, AI refusal, delayed commentary, exactly three highlights and permissions denied.
 - [ ] Verify actual background wicket push, cold offline scorecard and spoken question on supported devices. Test logout, fan denial and admin timeout.
 - [ ] Record browser, device, viewport, build SHA, screenshots and pass/fail per scenario. This document specifies expected behavior. UI implementation and device verification remain outstanding.
+
