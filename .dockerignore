@@ -1,0 +1,52 @@
+# Git and metadata
+.git
+.gitignore
+.github
+.husky
+.vscode
+
+# Dependencies and caches
+node_modules
+**/node_modules
+.pnpm-store
+.turbo
+**/.turbo
+.next
+**/.next
+dist
+**/dist
+build
+**/build
+coverage
+**/coverage
+*.tsbuildinfo
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+credentials.json
+service-account*.json
+
+# Local data, logs and temp
+data
+pgdata
+redisdata
+logs
+*.log
+tmp
+temp
+.pids
+.DS_Store
+
+# Documentation and tests not needed in container build contexts
+tests
+playwright-report
+test-results
+docs
+*.md
+!packages/**/README.md
+!apps/**/README.md
