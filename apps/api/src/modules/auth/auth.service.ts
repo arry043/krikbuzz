@@ -61,6 +61,15 @@ export class AuthService {
     } catch {
       // Ignore malformed APP_URL fallback
     }
+    if (env.NODE_ENV !== "production") {
+      for (const o of Array.from(origins)) {
+        if (o.includes("://localhost")) {
+          origins.add(o.replace("://localhost", "://127.0.0.1"));
+        } else if (o.includes("://127.0.0.1")) {
+          origins.add(o.replace("://127.0.0.1", "://localhost"));
+        }
+      }
+    }
     this.allowedOrigins = origins;
   }
 

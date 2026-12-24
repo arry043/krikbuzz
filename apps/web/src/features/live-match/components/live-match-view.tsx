@@ -183,9 +183,7 @@ function LiveMatchContent({
 
       <PageContainer>
         <main id="main-content" tabIndex={-1} className="space-y-6 py-6 focus:outline-none">
-          <h1 className="sr-only">
-            {match ? `${match.title} — Live Match Centre` : "Krikbuzz Live Match Centre"}
-          </h1>
+          <h1 className="sr-only">Krikbuzz Live Match Centre</h1>
           <ConnectionBanner
             feedStatus={feedStatus}
             lastUpdatedAt={lastUpdatedAt}
