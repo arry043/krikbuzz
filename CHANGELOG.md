@@ -2,6 +2,25 @@
 
 All notable changes to Krikbuzz Live are documented in this file.
 
+## [0.4.0] — 2026-12-24 (PHASE-04)
+
+### Added
+
+- Expanded `@krikbuzz/cricket-engine` into a complete deterministic T20 scoring & generation engine: seeded `mulberry32` PRNG, realistic outcome weighting, wides/no-balls, free-hit rules, dismissals (`bowled`, `caught`, `lbw`, `run_out`, `stumped`), strike rotation, 4-over bowler quota & rotation, innings transitions, run-chase termination, and automatic cycle rollover (`cycleId` increment with strictly monotonic `seq`).
+- Added `GET /api/matches/:id/scorecard`, `GET /api/matches/:id/partnerships`, and `GET /api/matches/:id/statistics` endpoints backed by consistent PostgreSQL snapshot queries.
+- Added comprehensive Vitest suites (`engine`, `engine-golden` including the `145/4 at 15.5 -> wide -> six -> 152/4 at 16.0` fixture, `engine-property` over 25 full matches, `simulation` concurrent writers & 2-cycle rollovers, `match-api-ws`), 1,000-match engine benchmark (`npm run simulator:benchmark`), match reconciliation (`npm run db:verify:match`), simulator status (`npm run simulator:status`), and local 50-client WS fan-out baseline (`npm run test:ws:50`).
+- Added [SIMULATOR.md](./docs/setup/SIMULATOR.md), [WEBSOCKET.md](./docs/setup/WEBSOCKET.md), [CRICKET_RULES.md](./docs/CRICKET_RULES.md), [ADR-005](./docs/decisions/ADR-005-CRICKET-ENGINE.md) through [ADR-008](./docs/decisions/ADR-008-CONTINUOUS-MATCH-LIFECYCLE.md), and [PHASE-04-REPORT.md](./docs/reports/PHASE-04-REPORT.md).
+
+## [0.3.0] — 2026-12-24 (PHASE-03)
+
+### Added
+
+- Implemented `DeliveryWriterService` and `MatchQueryService` in `@krikbuzz/database` with `match_state` row locking, monotonic `last_seq` allocation, atomic ball/innings/over/stats/outbox persistence, and bounded replay reads.
+- Replaced idle `apps/simulator` and `apps/worker` (`relay`) stubs with a real 2.5s due-time scheduler and low-latency Redis outbox relay (`krikbuzz:<env>:match:<id>:events`).
+- Implemented native WebSocket `/ws` Hub A (`WebSocketService`), `GET /api/matches`, `GET /api/matches/:id`, `GET /api/matches/:id/balls?since=<seq>`, and full `POST /api/matches/:id/simulate` admin endpoint in `@krikbuzz/api`.
+- Built live match frontend integration (`useLiveMatch`, `useLiveMatchStore`, `LiveMatchView`) on `apps/web` `/` with real-time scoreboard updates, over strip, batter/bowler ledgers, and connection state indicators.
+- Verified end-to-end delivery trace (`phase-03-delivery-trace.csv`), Playwright live-match E2E tests, and [PHASE-03-REPORT.md](./docs/reports/PHASE-03-REPORT.md).
+
 ## [0.2.0] — 2026-12-24 (PHASE-02)
 
 ### Added
