@@ -11,8 +11,10 @@ import {
 import type { HealthResponse, ReadinessResponse } from "@krikbuzz/contracts";
 
 import { DEPENDENCY_PROBE_TOKEN } from "../../config/app-config.tokens";
+import { Public } from "../auth/decorators/public.decorator";
 import type { DependencyProbe } from "./dependency-probe.service";
 
+@Public()
 @Controller("health")
 export class HealthController {
   constructor(

@@ -2,6 +2,7 @@ import "reflect-metadata";
 
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
+import cookieParser from "cookie-parser";
 import helmet from "helmet";
 
 import { parseAllowedOrigins, type ApiEnv } from "@krikbuzz/config";
@@ -19,8 +20,10 @@ export async function bootstrap(): Promise<void> {
   const env = app.get<ApiEnv>(API_ENV_TOKEN);
   const logger = app.get<Logger>(LOGGER_TOKEN);
 
+  app.set("trust proxy", 1);
   app.setGlobalPrefix("api");
   app.use(requestIdMiddleware);
+  app.use(cookieParser());
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: "same-site" },
@@ -33,7 +36,7 @@ export async function bootstrap(): Promise<void> {
     credentials: true,
     methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization", "X-Request-Id"],
-    exposedHeaders: ["X-Request-Id"],
+    exposedHeaders: ["X-Request-Id", "Retry-After"],
   });
 
   app.enableShutdownHooks();

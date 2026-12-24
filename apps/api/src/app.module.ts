@@ -6,11 +6,15 @@ import { createLogger } from "@krikbuzz/logger";
 
 import { ApiExceptionFilter } from "./common/filters/api-exception.filter";
 import { API_ENV_TOKEN, LOGGER_TOKEN } from "./config/app-config.tokens";
+import { AuthModule } from "./modules/auth/auth.module";
+import { DatabaseModule } from "./modules/database/database.module";
 import { HealthModule } from "./modules/health/health.module";
+import { MatchesModule } from "./modules/matches/matches.module";
+import { UsersModule } from "./modules/users/users.module";
 
 @Global()
 @Module({
-  imports: [HealthModule],
+  imports: [DatabaseModule, HealthModule, UsersModule, AuthModule, MatchesModule],
   providers: [
     {
       provide: API_ENV_TOKEN,
