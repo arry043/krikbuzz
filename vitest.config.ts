@@ -177,6 +177,20 @@ export default defineConfig({
           include: ["apps/web/tests/unit/checkpoint.test.ts"],
         },
       },
+      {
+        plugins: [react()],
+        resolve: {
+          alias: {
+            "@": path.resolve(__dirname, "apps/web/src"),
+          },
+        },
+        test: {
+          name: "match-centre",
+          environment: "jsdom",
+          setupFiles: ["./packages/ui/tests/setup.ts"],
+          include: ["apps/web/tests/components/match-centre.test.tsx"],
+        },
+      },
     ],
   },
 });

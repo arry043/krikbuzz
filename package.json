@@ -112,6 +112,8 @@
     "test:ws:recovery": "vitest run --project distributed-realtime",
     "test:ws:backpressure": "vitest run --project distributed-realtime",
     "test:checkpoint": "vitest run --project checkpoint",
+    "test:match-centre": "vitest run --project match-centre",
+    "test:match:e2e": "playwright test tests/e2e/match-centre.e2e.spec.ts",
     "test:ws:50": "node tests/load/websocket-fanout.mjs",
     "realtime:status": "node scripts/verification/realtime-cli.mjs status",
     "realtime:health": "node scripts/verification/realtime-cli.mjs health",
@@ -122,9 +124,11 @@
     "test:phase03": "node scripts/verification/run-phase03-tests.mjs",
     "test:phase04": "node scripts/verification/run-phase04-tests.mjs",
     "test:phase05": "node scripts/verification/run-phase05-tests.mjs",
+    "test:phase06": "node scripts/verification/run-phase06-tests.mjs",
     "verify:phase03": "node scripts/verification/verify-phase03.mjs",
     "verify:phase04": "node scripts/verification/verify-phase04.mjs",
     "verify:phase05": "node scripts/verification/verify-phase05.mjs",
+    "verify:phase06": "node scripts/verification/verify-phase06.mjs",
     "prepare": "husky"
   },
   "devDependencies": {
