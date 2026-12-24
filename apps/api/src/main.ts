@@ -11,6 +11,7 @@ import type { Logger } from "@krikbuzz/logger";
 import { AppModule } from "./app.module";
 import { requestIdMiddleware } from "./common/middleware/request-id.middleware";
 import { API_ENV_TOKEN, LOGGER_TOKEN } from "./config/app-config.tokens";
+import { WebsocketService } from "./modules/websocket/websocket.service";
 
 export async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
@@ -40,6 +41,9 @@ export async function bootstrap(): Promise<void> {
   });
 
   app.enableShutdownHooks();
+
+  const wsService = app.get(WebsocketService);
+  wsService.attachToServer(app.getHttpServer());
 
   await app.listen(env.API_PORT, "0.0.0.0");
 

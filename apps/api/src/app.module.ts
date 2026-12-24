@@ -11,10 +11,11 @@ import { DatabaseModule } from "./modules/database/database.module";
 import { HealthModule } from "./modules/health/health.module";
 import { MatchesModule } from "./modules/matches/matches.module";
 import { UsersModule } from "./modules/users/users.module";
+import { WebsocketModule } from "./modules/websocket/websocket.module";
 
 @Global()
 @Module({
-  imports: [DatabaseModule, HealthModule, UsersModule, AuthModule, MatchesModule],
+  imports: [DatabaseModule, HealthModule, UsersModule, AuthModule, MatchesModule, WebsocketModule],
   providers: [
     {
       provide: API_ENV_TOKEN,

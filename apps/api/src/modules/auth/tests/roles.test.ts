@@ -123,13 +123,14 @@ describe("Authorization & RBAC (ROLE-001 to ROLE-006, Privilege Revocation)", ()
     expect(login.status).toBe(200);
     expect(login.body.user.role).toBe("admin");
 
-    // Passes AccessTokenGuard + RolesGuard; hits PHASE-02 503 boundary (not 401/403)
+    // Passes AccessTokenGuard + RolesGuard; commits one real ball and returns 200
     const adminSim = await request(server)
       .post("/api/matches/demo/simulate")
       .set("Authorization", `Bearer ${login.body.token}`)
       .send({});
-    expect(adminSim.status).toBe(503);
-    expect(adminSim.body.code).toBe("SERVICE_UNAVAILABLE");
+    expect(adminSim.status).toBe(200);
+    expect(adminSim.body.type).toBe("ball");
+    expect(adminSim.body.matchId).toBe("demo");
 
     // Revoke admin privilege in DB -> stale JWT claim must immediately get 403!
     await db.prisma.user.update({

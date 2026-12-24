@@ -1,25 +1,109 @@
-import { Controller, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
-import { ERROR_CODES } from "@krikbuzz/contracts";
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  HttpCode,
+  HttpStatus,
+  Inject,
+  Param,
+  Post,
+  Query,
+} from "@nestjs/common";
+import {
+  SimulateRequestSchema,
+  type Ball,
+  type MatchesListResponse,
+  type MatchStatisticsResponse,
+  type MatchSummary,
+  type PartnershipsResponse,
+  type ScorecardResponse,
+  type SimulateRequest,
+} from "@krikbuzz/contracts";
 
-import { AppApiException } from "../../common/exceptions/api.exception";
+import { RequestId } from "../../common/decorators/request-id.decorator";
+import { ZodValidationPipe } from "../../common/pipes/zod-validation.pipe";
+import { CurrentUser } from "../auth/decorators/current-user.decorator";
+import { Public } from "../auth/decorators/public.decorator";
 import { Roles } from "../auth/decorators/roles.decorator";
+import type { AuthUserContext } from "../auth/types/auth.types";
+import { MatchesService } from "./matches.service";
 
 @Controller("matches")
 export class MatchesController {
-  /**
-   * PHASE-02 authorization boundary for POST /api/matches/:id/simulate.
-   * AccessTokenGuard (401) and RolesGuard (403) run before any route logic.
-   * Authorized administrators receive 503 SERVICE_UNAVAILABLE until PHASE-03
-   * implements the live cricket simulation writer.
-   */
+  constructor(@Inject(MatchesService) private readonly matchesService: MatchesService) {}
+
+  @Public()
+  @Get()
+  @HttpCode(HttpStatus.OK)
+  @Header("Cache-Control", "no-store")
+  listMatches(): Promise<MatchesListResponse> {
+    return this.matchesService.listMatches();
+  }
+
+  @Public()
+  @Get(":id")
+  @HttpCode(HttpStatus.OK)
+  @Header("Cache-Control", "no-store")
+  getMatch(@Param("id") matchId: string): Promise<MatchSummary> {
+    return this.matchesService.getMatch(matchId);
+  }
+
+  @Public()
+  @Get(":id/balls")
+  @HttpCode(HttpStatus.OK)
+  @Header("Cache-Control", "no-store")
+  getBalls(
+    @Param("id") matchId: string,
+    @Query("since") since?: string | string[],
+  ): Promise<{ balls: Ball[] }> {
+    return this.matchesService.getBallsSince(matchId, since);
+  }
+
+  @Public()
+  @Get(":id/scorecard")
+  @HttpCode(HttpStatus.OK)
+  @Header("Cache-Control", "no-store")
+  getScorecard(
+    @Param("id") matchId: string,
+    @Query("cycleId") cycleId?: string | string[],
+  ): Promise<ScorecardResponse> {
+    return this.matchesService.getScorecard(matchId, cycleId);
+  }
+
+  @Public()
+  @Get(":id/partnerships")
+  @HttpCode(HttpStatus.OK)
+  @Header("Cache-Control", "no-store")
+  getPartnerships(
+    @Param("id") matchId: string,
+    @Query("cycleId") cycleId?: string | string[],
+    @Query("innings") innings?: string | string[],
+  ): Promise<PartnershipsResponse> {
+    return this.matchesService.getPartnerships(matchId, cycleId, innings);
+  }
+
+  @Public()
+  @Get(":id/statistics")
+  @HttpCode(HttpStatus.OK)
+  @Header("Cache-Control", "no-store")
+  getStatistics(
+    @Param("id") matchId: string,
+    @Query("cycleId") cycleId?: string | string[],
+  ): Promise<MatchStatisticsResponse> {
+    return this.matchesService.getStatistics(matchId, cycleId);
+  }
+
   @Post(":id/simulate")
   @Roles("admin")
   @HttpCode(HttpStatus.OK)
-  simulateMatch(@Param("id") _matchId: string): never {
-    throw new AppApiException(
-      HttpStatus.SERVICE_UNAVAILABLE,
-      ERROR_CODES.SERVICE_UNAVAILABLE,
-      "Match simulation engine is scheduled for PHASE-03.",
-    );
+  @Header("Cache-Control", "no-store")
+  simulateMatch(
+    @Param("id") matchId: string,
+    @CurrentUser() user: AuthUserContext,
+    @RequestId() requestId: string,
+    @Body(new ZodValidationPipe(SimulateRequestSchema)) _body?: SimulateRequest,
+  ): Promise<Ball> {
+    return this.matchesService.simulateStep(matchId, user, requestId);
   }
 }
