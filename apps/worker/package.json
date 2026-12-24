@@ -13,7 +13,10 @@
   },
   "dependencies": {
     "@krikbuzz/config": "workspace:*",
-    "@krikbuzz/logger": "workspace:*"
+    "@krikbuzz/database": "workspace:*",
+    "@krikbuzz/logger": "workspace:*",
+    "@krikbuzz/realtime": "workspace:*",
+    "@krikbuzz/redis": "workspace:*"
   },
   "devDependencies": {
     "@krikbuzz/typescript-config": "workspace:*",

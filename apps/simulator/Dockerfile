@@ -33,7 +33,8 @@ FROM deps AS dev
 ENV NODE_ENV=development
 COPY packages ./packages
 COPY apps/simulator ./apps/simulator
-RUN pnpm turbo run build --filter=@krikbuzz/simulator^...
+RUN pnpm --filter @krikbuzz/database exec prisma generate && \
+    pnpm turbo run build --filter=@krikbuzz/simulator^...
 ENTRYPOINT ["/sbin/tini", "--"]
 CMD ["pnpm", "--filter", "@krikbuzz/simulator", "dev"]
 
@@ -41,7 +42,8 @@ FROM deps AS builder
 ENV NODE_ENV=production
 COPY packages ./packages
 COPY apps/simulator ./apps/simulator
-RUN pnpm turbo run build --filter=@krikbuzz/simulator... && \
+RUN pnpm --filter @krikbuzz/database exec prisma generate && \
+    pnpm turbo run build --filter=@krikbuzz/simulator... && \
     pnpm --filter @krikbuzz/simulator --prod deploy --legacy /prod/simulator
 
 FROM node:22-alpine AS runner

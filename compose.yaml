@@ -165,7 +165,7 @@ services:
     environment:
       <<: *common-env
       INSTANCE_ID: simulator-1
-      SIMULATOR_ENABLED: ${SIMULATOR_ENABLED:-false}
+      SIMULATOR_ENABLED: ${SIMULATOR_ENABLED:-true}
       SIMULATOR_INTERVAL_MS: ${SIMULATOR_INTERVAL_MS:-2500}
     depends_on:
       postgres:
