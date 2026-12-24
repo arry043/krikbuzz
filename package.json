@@ -74,14 +74,28 @@
     "verify:design": "node scripts/verification/verify-design.mjs",
     "playwright:install": "playwright install chromium",
     "clean": "node scripts/utilities/clean.mjs",
-    "db:generate": "node scripts/utilities/pending-phase.mjs db:generate PHASE-02",
-    "db:validate": "node scripts/utilities/pending-phase.mjs db:validate PHASE-02",
-    "db:migrate": "node scripts/utilities/pending-phase.mjs db:migrate PHASE-02",
-    "db:deploy": "node scripts/utilities/pending-phase.mjs db:deploy PHASE-02",
-    "db:seed": "node scripts/utilities/pending-phase.mjs db:seed PHASE-02",
-    "db:studio": "node scripts/utilities/pending-phase.mjs db:studio PHASE-02",
-    "db:status": "node scripts/utilities/pending-phase.mjs db:status PHASE-02",
-    "db:reset": "node scripts/utilities/pending-phase.mjs db:reset PHASE-02",
+    "db:generate": "node scripts/database/db-cli.mjs generate",
+    "db:validate": "node scripts/database/db-cli.mjs validate",
+    "db:migrate": "node scripts/database/db-cli.mjs migrate",
+    "db:deploy": "node scripts/database/db-cli.mjs deploy",
+    "db:seed": "node scripts/database/db-cli.mjs seed",
+    "db:studio": "node scripts/database/db-cli.mjs studio",
+    "db:status": "node scripts/database/db-cli.mjs status",
+    "db:check": "node scripts/database/db-cli.mjs check",
+    "db:verify": "node scripts/database/db-cli.mjs verify",
+    "db:constraints": "node scripts/database/db-cli.mjs constraints",
+    "db:reset": "node scripts/utilities/pending-phase.mjs db:reset DISPOSABLE-ONLY",
+    "admin:create": "node scripts/database/admin-cli.mjs create",
+    "admin:list": "node scripts/database/admin-cli.mjs list",
+    "test:database": "vitest run --project database",
+    "test:migrations": "vitest run --project migrations",
+    "test:constraints": "vitest run --project constraints",
+    "test:auth": "vitest run --project auth",
+    "test:roles": "vitest run --project roles",
+    "test:sessions": "vitest run --project sessions",
+    "test:auth:e2e": "playwright test tests/e2e/auth.e2e.spec.ts",
+    "test:phase02": "node scripts/verification/run-phase02-tests.mjs",
+    "verify:phase02": "node scripts/verification/verify-phase02.mjs",
     "prepare": "husky"
   },
   "devDependencies": {
@@ -120,7 +134,11 @@
   },
   "pnpm": {
     "onlyBuiltDependencies": [
-      "esbuild"
+      "esbuild",
+      "@prisma/client",
+      "@prisma/engines",
+      "prisma",
+      "argon2"
     ]
   }
 }

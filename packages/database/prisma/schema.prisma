@@ -1,0 +1,459 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                           String             @id @default(uuid()) @db.Uuid
+  created_at                   DateTime           @default(now()) @db.Timestamptz(3)
+  email                        String             @unique
+  password_hash                String
+  name                         String
+  avatar                       String?
+  role                         String             @default("fan")
+  restricted_until             DateTime?          @db.Timestamptz(3)
+  preferences                  Json?
+  via_Session_user_id          Session[]          @relation("Session_user_id")
+  via_Prediction_user_id       Prediction[]       @relation("Prediction_user_id")
+  via_LeaderboardEntry_user_id LeaderboardEntry[] @relation("LeaderboardEntry_user_id")
+  via_ChatMessage_user_id      ChatMessage[]      @relation("ChatMessage_user_id")
+  via_ModerationLog_user_id    ModerationLog[]    @relation("ModerationLog_user_id")
+  via_AdminAuditLog_actor_id   AdminAuditLog[]    @relation("AdminAuditLog_actor_id")
+  via_AskHistory_user_id       AskHistory[]       @relation("AskHistory_user_id")
+  via_PushSubscription_user_id PushSubscription[] @relation("PushSubscription_user_id")
+
+  @@map("users")
+}
+
+model Session {
+  id          String    @id @default(uuid()) @db.Uuid
+  created_at  DateTime  @default(now()) @db.Timestamptz(3)
+  user_id     String    @db.Uuid
+  token_hash  String    @unique
+  family      String
+  expires_at  DateTime  @db.Timestamptz(3)
+  revoked_at  DateTime? @db.Timestamptz(3)
+  ref_user_id User      @relation("Session_user_id", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([user_id, expires_at])
+  @@map("sessions")
+}
+
+model Team {
+  id                       String       @id @default(uuid()) @db.Uuid
+  created_at               DateTime     @default(now()) @db.Timestamptz(3)
+  name                     String       @unique
+  short_code               String       @unique
+  via_Player_team_id       Player[]     @relation("Player_team_id")
+  via_MatchCycle_team_a    MatchCycle[] @relation("MatchCycle_team_a")
+  via_MatchCycle_team_b    MatchCycle[] @relation("MatchCycle_team_b")
+  via_Innings_batting_team Innings[]    @relation("Innings_batting_team")
+  via_Innings_bowling_team Innings[]    @relation("Innings_bowling_team")
+
+  @@map("teams")
+}
+
+model Player {
+  id                            String        @id @default(uuid()) @db.Uuid
+  created_at                    DateTime      @default(now()) @db.Timestamptz(3)
+  team_id                       String        @db.Uuid
+  name                          String
+  skill                         Json
+  ref_team_id                   Team          @relation("Player_team_id", fields: [team_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  via_Ball_striker              Ball[]        @relation("Ball_striker")
+  via_Ball_non_striker          Ball[]        @relation("Ball_non_striker")
+  via_Ball_bowler               Ball[]        @relation("Ball_bowler")
+  via_Ball_dismissed_id         Ball[]        @relation("Ball_dismissed_id")
+  via_BattingStat_player_id     BattingStat[] @relation("BattingStat_player_id")
+  via_BowlingStat_player_id     BowlingStat[] @relation("BowlingStat_player_id")
+  via_Partnership_first_player  Partnership[] @relation("Partnership_first_player")
+  via_Partnership_second_player Partnership[] @relation("Partnership_second_player")
+
+  @@index([team_id])
+  @@map("players")
+}
+
+model Match {
+  id                            String             @id
+  created_at                    DateTime           @default(now()) @db.Timestamptz(3)
+  title                         String
+  format                        String
+  status                        String             @default("live")
+  via_MatchCycle_match_id       MatchCycle[]       @relation("MatchCycle_match_id")
+  via_MatchState_match_id       MatchState?        @relation("MatchState_match_id")
+  via_Ball_match_id             Ball[]             @relation("Ball_match_id")
+  via_ChatMessage_match_id      ChatMessage[]      @relation("ChatMessage_match_id")
+  via_ModerationLog_match_id    ModerationLog[]    @relation("ModerationLog_match_id")
+  via_PushSubscription_match_id PushSubscription[] @relation("PushSubscription_match_id")
+  via_OutboxEvent_match_id      OutboxEvent[]      @relation("OutboxEvent_match_id")
+
+  @@map("matches")
+}
+
+model MatchCycle {
+  id                            String             @id @default(uuid()) @db.Uuid
+  created_at                    DateTime           @default(now()) @db.Timestamptz(3)
+  match_id                      String
+  cycle_no                      Int
+  team_a                        String             @db.Uuid
+  team_b                        String             @db.Uuid
+  roster                        Json
+  rules_version                 String
+  seed                          String
+  start_seq                     BigInt
+  end_seq                       BigInt?
+  result                        Json?
+  ref_match_id                  Match              @relation("MatchCycle_match_id", fields: [match_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  ref_team_a                    Team               @relation("MatchCycle_team_a", fields: [team_a], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  ref_team_b                    Team               @relation("MatchCycle_team_b", fields: [team_b], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  via_MatchState_cycle_id       MatchState[]       @relation("MatchState_cycle_id")
+  via_Innings_cycle_id          Innings[]          @relation("Innings_cycle_id")
+  via_LeaderboardEntry_cycle_id LeaderboardEntry[] @relation("LeaderboardEntry_cycle_id")
+  via_AskHistory_cycle_id       AskHistory[]       @relation("AskHistory_cycle_id")
+  via_OutboxEvent_cycle_id      OutboxEvent[]      @relation("OutboxEvent_cycle_id")
+
+  @@unique([match_id, cycle_no])
+  @@unique([id, match_id])
+  @@map("match_cycles")
+}
+
+model MatchState {
+  id           String     @id @default(uuid()) @db.Uuid
+  created_at   DateTime   @default(now()) @db.Timestamptz(3)
+  match_id     String
+  cycle_id     String     @db.Uuid
+  last_seq     BigInt     @default(0)
+  next_due_at  DateTime   @db.Timestamptz(3)
+  rng_position BigInt     @default(0)
+  snapshot     Json
+  window       Json?
+  revision     BigInt     @default(0)
+  ref_match_id Match      @relation("MatchState_match_id", fields: [match_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  ref_cycle_id MatchCycle @relation("MatchState_cycle_id", fields: [cycle_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([match_id])
+  @@index([next_due_at])
+  @@map("match_state")
+}
+
+model Innings {
+  id                            String          @id @default(uuid()) @db.Uuid
+  created_at                    DateTime        @default(now()) @db.Timestamptz(3)
+  cycle_id                      String          @db.Uuid
+  innings_no                    Int
+  batting_team                  String          @db.Uuid
+  bowling_team                  String          @db.Uuid
+  runs                          Int             @default(0)
+  wickets                       Int             @default(0)
+  legal_balls                   Int             @default(0)
+  target                        Int?
+  final_seq                     BigInt?
+  status                        String          @default("pending")
+  ref_cycle_id                  MatchCycle      @relation("Innings_cycle_id", fields: [cycle_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  ref_batting_team              Team            @relation("Innings_batting_team", fields: [batting_team], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  ref_bowling_team              Team            @relation("Innings_bowling_team", fields: [bowling_team], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  via_BattingStat_innings_id    BattingStat[]   @relation("BattingStat_innings_id")
+  via_BowlingStat_innings_id    BowlingStat[]   @relation("BowlingStat_innings_id")
+  via_Partnership_innings_id    Partnership[]   @relation("Partnership_innings_id")
+  via_InningsSummary_innings_id InningsSummary? @relation("InningsSummary_innings_id")
+  children_Over                 Over[]
+
+  @@unique([cycle_id, innings_no])
+  @@map("innings")
+}
+
+model Over {
+  id                  String       @id @default(uuid()) @db.Uuid
+  created_at          DateTime     @default(now()) @db.Timestamptz(3)
+  cycle_id            String       @db.Uuid
+  innings             Int
+  over_no             Int
+  runs                Int          @default(0)
+  legal_balls         Int          @default(0)
+  first_seq           BigInt?
+  final_seq           BigInt?
+  status              String       @default("pending")
+  settled_at          DateTime?    @db.Timestamptz(3)
+  parent              Innings      @relation(fields: [cycle_id, innings], references: [cycle_id, innings_no], onDelete: Restrict, onUpdate: Restrict)
+  children_Ball       Ball[]
+  children_Prediction Prediction[]
+
+  @@unique([cycle_id, innings, over_no])
+  @@map("overs")
+}
+
+model Ball {
+  id                               String                 @id @default(uuid()) @db.Uuid
+  created_at                       DateTime               @default(now()) @db.Timestamptz(3)
+  match_id                         String
+  cycle_id                         String                 @db.Uuid
+  innings                          Int
+  over_no                          Int
+  seq                              BigInt
+  delivery_in_over                 Int
+  striker                          String                 @db.Uuid
+  non_striker                      String                 @db.Uuid
+  bowler                           String                 @db.Uuid
+  bat_runs                         Int
+  extras                           Int
+  extra_type                       String?
+  is_legal                         Boolean
+  dismissed_id                     String?                @db.Uuid
+  dismissal                        String?
+  shot                             Json?
+  score                            Json
+  occurred_at                      DateTime               @db.Timestamptz(3)
+  ref_match_id                     Match                  @relation("Ball_match_id", fields: [match_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  ref_striker                      Player                 @relation("Ball_striker", fields: [striker], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  ref_non_striker                  Player                 @relation("Ball_non_striker", fields: [non_striker], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  ref_bowler                       Player                 @relation("Ball_bowler", fields: [bowler], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  ref_dismissed_id                 Player?                @relation("Ball_dismissed_id", fields: [dismissed_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  via_Commentary_ball_id           Commentary?            @relation("Commentary_ball_id")
+  via_NotificationDelivery_ball_id NotificationDelivery[] @relation("NotificationDelivery_ball_id")
+  parent                           Over                   @relation(fields: [cycle_id, innings, over_no], references: [cycle_id, innings, over_no], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([match_id, seq])
+  @@unique([cycle_id, innings, over_no, delivery_in_over])
+  @@index([cycle_id, innings, seq])
+  @@map("balls")
+}
+
+model BattingStat {
+  id             String   @id @default(uuid()) @db.Uuid
+  created_at     DateTime @default(now()) @db.Timestamptz(3)
+  innings_id     String   @db.Uuid
+  player_id      String   @db.Uuid
+  runs           Int      @default(0)
+  balls          Int      @default(0)
+  fours          Int      @default(0)
+  sixes          Int      @default(0)
+  dismissal      Json?
+  ref_innings_id Innings  @relation("BattingStat_innings_id", fields: [innings_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  ref_player_id  Player   @relation("BattingStat_player_id", fields: [player_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([innings_id, player_id])
+  @@map("batting_stats")
+}
+
+model BowlingStat {
+  id             String   @id @default(uuid()) @db.Uuid
+  created_at     DateTime @default(now()) @db.Timestamptz(3)
+  innings_id     String   @db.Uuid
+  player_id      String   @db.Uuid
+  legal_balls    Int      @default(0)
+  conceded       Int      @default(0)
+  wickets        Int      @default(0)
+  dots           Int      @default(0)
+  maidens        Int      @default(0)
+  ref_innings_id Innings  @relation("BowlingStat_innings_id", fields: [innings_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  ref_player_id  Player   @relation("BowlingStat_player_id", fields: [player_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([innings_id, player_id])
+  @@map("bowling_stats")
+}
+
+model Partnership {
+  id                String   @id @default(uuid()) @db.Uuid
+  created_at        DateTime @default(now()) @db.Timestamptz(3)
+  innings_id        String   @db.Uuid
+  first_player      String   @db.Uuid
+  second_player     String   @db.Uuid
+  start_seq         BigInt
+  end_seq           BigInt?
+  runs              Int      @default(0)
+  balls             Int      @default(0)
+  ref_innings_id    Innings  @relation("Partnership_innings_id", fields: [innings_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  ref_first_player  Player   @relation("Partnership_first_player", fields: [first_player], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  ref_second_player Player   @relation("Partnership_second_player", fields: [second_player], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([innings_id, start_seq])
+  @@map("partnerships")
+}
+
+model Prediction {
+  id           String   @id @default(uuid()) @db.Uuid
+  created_at   DateTime @default(now()) @db.Timestamptz(3)
+  user_id      String   @db.Uuid
+  cycle_id     String   @db.Uuid
+  innings      Int
+  over_no      Int
+  bucket       String
+  status       String   @default("pending")
+  points       Int?
+  resolved_seq BigInt?
+  ref_user_id  User     @relation("Prediction_user_id", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  parent       Over     @relation(fields: [cycle_id, innings, over_no], references: [cycle_id, innings, over_no], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([user_id, cycle_id, innings, over_no])
+  @@index([cycle_id, innings, over_no, status])
+  @@map("predictions")
+}
+
+model LeaderboardEntry {
+  created_at   DateTime   @default(now()) @db.Timestamptz(3)
+  cycle_id     String     @db.Uuid
+  user_id      String     @db.Uuid
+  points       Int        @default(0)
+  exact        Int        @default(0)
+  close        Int        @default(0)
+  misses       Int        @default(0)
+  streak       Int        @default(0)
+  ref_cycle_id MatchCycle @relation("LeaderboardEntry_cycle_id", fields: [cycle_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  ref_user_id  User       @relation("LeaderboardEntry_user_id", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([cycle_id, user_id])
+  @@map("leaderboard_entries")
+}
+
+model ChatMessage {
+  id                             String          @id @default(uuid()) @db.Uuid
+  created_at                     DateTime        @default(now()) @db.Timestamptz(3)
+  match_id                       String
+  user_id                        String          @db.Uuid
+  text                           String
+  removed_at                     DateTime?       @db.Timestamptz(3)
+  ref_match_id                   Match           @relation("ChatMessage_match_id", fields: [match_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  ref_user_id                    User            @relation("ChatMessage_user_id", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  via_ModerationLog_message_id   ModerationLog[] @relation("ModerationLog_message_id")
+
+  @@index([match_id, created_at, id])
+  @@map("chat_messages")
+}
+
+model ModerationLog {
+  id             String       @id @default(uuid()) @db.Uuid
+  created_at     DateTime     @default(now()) @db.Timestamptz(3)
+  match_id       String
+  user_id        String       @db.Uuid
+  message_id     String?      @db.Uuid
+  decision       String
+  category       String
+  request_id     String
+  ref_match_id   Match        @relation("ModerationLog_match_id", fields: [match_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  ref_user_id    User         @relation("ModerationLog_user_id", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  ref_message_id ChatMessage? @relation("ModerationLog_message_id", fields: [message_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([match_id, created_at])
+  @@map("moderation_logs")
+}
+
+model AdminAuditLog {
+  id           String   @id @default(uuid()) @db.Uuid
+  created_at   DateTime @default(now()) @db.Timestamptz(3)
+  actor_id     String   @db.Uuid
+  action       String
+  target       String
+  request_id   String
+  detail       Json?
+  ref_actor_id User     @relation("AdminAuditLog_actor_id", fields: [actor_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([actor_id, created_at])
+  @@map("admin_audit_logs")
+}
+
+model Commentary {
+  id          String   @id @default(uuid()) @db.Uuid
+  created_at  DateTime @default(now()) @db.Timestamptz(3)
+  ball_id     String   @db.Uuid
+  status      String   @default("pending")
+  line        String?
+  evidence    Json?
+  model       String?
+  validator   String?
+  attempts    Int      @default(0)
+  ref_ball_id Ball     @relation("Commentary_ball_id", fields: [ball_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([ball_id])
+  @@index([status, created_at])
+  @@map("commentaries")
+}
+
+model InningsSummary {
+  id             String   @id @default(uuid()) @db.Uuid
+  created_at     DateTime @default(now()) @db.Timestamptz(3)
+  innings_id     String   @db.Uuid
+  status         String   @default("pending")
+  paragraph      String?
+  highlights     Json?
+  evidence       Json?
+  model          String?
+  validator      String?
+  attempts       Int      @default(0)
+  ref_innings_id Innings  @relation("InningsSummary_innings_id", fields: [innings_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([innings_id])
+  @@map("innings_summaries")
+}
+
+model AskHistory {
+  id           String     @id @default(uuid()) @db.Uuid
+  created_at   DateTime   @default(now()) @db.Timestamptz(3)
+  user_id      String?    @db.Uuid
+  cycle_id     String     @db.Uuid
+  as_of_seq    BigInt
+  intent       String
+  evidence     Json
+  expires_at   DateTime   @db.Timestamptz(3)
+  ref_user_id  User?      @relation("AskHistory_user_id", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  ref_cycle_id MatchCycle @relation("AskHistory_cycle_id", fields: [cycle_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([expires_at])
+  @@map("ask_history")
+}
+
+model PushSubscription {
+  id                                       String                 @id @default(uuid()) @db.Uuid
+  created_at                               DateTime               @default(now()) @db.Timestamptz(3)
+  user_id                                  String                 @db.Uuid
+  match_id                                 String
+  endpoint_hash                            String
+  encrypted_data                           String
+  enabled                                  Boolean                @default(true)
+  ref_user_id                              User                   @relation("PushSubscription_user_id", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  ref_match_id                             Match                  @relation("PushSubscription_match_id", fields: [match_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  via_NotificationDelivery_subscription_id NotificationDelivery[] @relation("NotificationDelivery_subscription_id")
+
+  @@unique([match_id, endpoint_hash])
+  @@map("push_subscriptions")
+}
+
+model NotificationDelivery {
+  id                  String           @id @default(uuid()) @db.Uuid
+  created_at          DateTime         @default(now()) @db.Timestamptz(3)
+  subscription_id     String           @db.Uuid
+  ball_id             String           @db.Uuid
+  status              String           @default("pending")
+  attempts            Int              @default(0)
+  sent_at             DateTime?        @db.Timestamptz(3)
+  ref_subscription_id PushSubscription @relation("NotificationDelivery_subscription_id", fields: [subscription_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  ref_ball_id         Ball             @relation("NotificationDelivery_ball_id", fields: [ball_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([subscription_id, ball_id])
+  @@map("notification_deliveries")
+}
+
+model OutboxEvent {
+  id           String      @id @default(uuid()) @db.Uuid
+  created_at   DateTime    @default(now()) @db.Timestamptz(3)
+  event_key    String
+  destination  String
+  match_id     String
+  cycle_id     String?     @db.Uuid
+  source_seq   BigInt?
+  kind         String
+  payload      Json
+  lease_until  DateTime?   @db.Timestamptz(3)
+  lease_owner  String?
+  attempts     Int         @default(0)
+  next_retry   DateTime    @default(now()) @db.Timestamptz(3)
+  published_at DateTime?   @db.Timestamptz(3)
+  ref_match_id Match       @relation("OutboxEvent_match_id", fields: [match_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  ref_cycle_id MatchCycle? @relation("OutboxEvent_cycle_id", fields: [cycle_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([event_key, destination])
+  @@map("outbox_events")
+}

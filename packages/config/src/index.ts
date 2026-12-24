@@ -134,6 +134,20 @@ export const apiEnvSchema = baseServiceSchema
     REDIS_URL: redisUrlSchema,
     JWT_ACCESS_SECRET: optionalNonEmptyString,
     JWT_REFRESH_SECRET: optionalNonEmptyString,
+    JWT_ACCESS_EXPIRES_IN: z.string().min(1).default("15m"),
+    JWT_REFRESH_EXPIRES_IN: z.string().min(1).default("7d"),
+    AUTH_RATE_LIMIT_MAX: z.preprocess((v) => {
+      if (v === undefined || v === "") return 10;
+      if (typeof v === "number") return v;
+      if (typeof v === "string" && /^\d+$/.test(v.trim())) return Number(v.trim());
+      return v;
+    }, z.number().int().min(1).max(1000).default(10)),
+    AUTH_RATE_LIMIT_WINDOW_MS: z.preprocess((v) => {
+      if (v === undefined || v === "") return 60000;
+      if (typeof v === "number") return v;
+      if (typeof v === "string" && /^\d+$/.test(v.trim())) return Number(v.trim());
+      return v;
+    }, z.number().int().min(1000).max(3600000).default(60000)),
     GEMINI_API_KEY: optionalNonEmptyString,
     GROQ_API_KEY: optionalNonEmptyString,
     VAPID_PUBLIC_KEY: optionalNonEmptyString,

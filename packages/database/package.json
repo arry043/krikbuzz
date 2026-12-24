@@ -20,12 +20,15 @@
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\""
   },
   "dependencies": {
+    "@prisma/client": "6.19.0",
+    "argon2": "^0.45.3",
     "pg": "8.23.1"
   },
   "devDependencies": {
     "@krikbuzz/typescript-config": "workspace:*",
     "@types/node": "22.20.8",
     "@types/pg": "8.23.1",
+    "prisma": "6.19.0",
     "typescript": "5.9.3"
   }
 }
