@@ -7,9 +7,11 @@ test.describe("PHASE-06 Complete Match Centre Journeys", () => {
   }) => {
     await page.goto("/matches");
     await expect(page.getByRole("heading", { name: "Live & Completed Matches" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "India vs Australia" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "India vs Australia", exact: true }),
+    ).toBeVisible();
 
-    await page.getByRole("link", { name: "Open Match" }).click();
+    await page.locator('a[href="/matches/demo"]', { hasText: "Open Match" }).click();
     await expect(page).toHaveURL(/\/matches\/demo$/);
     await expect(page.getByRole("region", { name: "Match scoreboard" })).toBeVisible();
 
