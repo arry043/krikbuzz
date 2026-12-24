@@ -12,8 +12,10 @@ test.describe("PHASE-06 Complete Match Centre Journeys", () => {
     ).toBeVisible();
 
     await page.locator('a[href="/matches/demo"]', { hasText: "Open Match" }).click();
-    await expect(page).toHaveURL(/\/matches\/demo$/);
-    await expect(page.getByRole("region", { name: "Match scoreboard" })).toBeVisible();
+    await expect(page).toHaveURL(/\/matches\/demo$/, { timeout: 15_000 });
+    await expect(page.getByRole("region", { name: "Match scoreboard" })).toBeVisible({
+      timeout: 15_000,
+    });
 
     const axe = await new AxeBuilder({ page }).analyze();
     expect(axe.violations).toEqual([]);

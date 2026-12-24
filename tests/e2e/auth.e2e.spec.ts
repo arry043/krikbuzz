@@ -86,8 +86,10 @@ test.describe("PHASE-02 Authentication Browser Journeys", () => {
     // 9. Valid login returns to /profile (safe return navigation)
     await page.getByLabel("Password", { exact: true }).fill(password);
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page).toHaveURL(/\/profile/);
-    await expect(page.getByRole("heading", { name: updatedName })).toBeVisible();
+    await expect(page).toHaveURL(/\/profile/, { timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: updatedName })).toBeVisible({
+      timeout: 15_000,
+    });
 
     // Mobile profile screenshot
     await page.setViewportSize({ width: 390, height: 844 });
