@@ -3,9 +3,9 @@
 **Every Ball. Every Moment. Live.**
 
 Production-grade, real-time cricket match centre with AI.  
-**Current Phase:** `PHASE-04` — Live Delivery Pipeline, Native `/ws` Hub A, Full Deterministic T20 Cricket Engine & Continuous Demo Match (M2/M3 Foundations).
+**Current Phase:** `PHASE-06` — Distributed Multi-Instance Realtime (`api-a` + `api-b` behind Nginx) & Complete Editorial Match Centre (`/matches`, `/matches/[id]`, `/scorecard`, `/commentary`).
 
-> Predictions/leaderboard scoring, fan chat, AI commentary/Ask, dual-hub failover (`api-b`), push notifications, and offline PWA remain deferred to PHASE-05+. No unimplemented features are fabricated.
+> Predictions/leaderboard scoring, fan chat, AI commentary/Ask, push notifications, and offline PWA remain deferred to PHASE-07+. No unimplemented features are fabricated.
 
 ---
 
@@ -134,7 +134,8 @@ Both `npm run <cmd>` and `pnpm <cmd>` work from the repository root. Only `pnpm-
 | Database schema (24 models), migrations, seed, Auth (M1)                                                                                | **Implemented** | PHASE-02            |
 | First live ball delivery & native WebSocket (M2/M3)                                                                                     | **Implemented** | PHASE-03            |
 | Full cricket engine & continuous demo (M2)                                                                                              | **Implemented** | PHASE-04            |
-| Two WebSocket hubs & ordered replay (G1/M3)                                                                                             | Not started     | PHASE-05            |
+| Two WebSocket hubs & ordered replay (G1/M3)                                                                                             | **Implemented** | PHASE-05            |
+| Complete Match Centre, Scorecard & Factual Commentary (M2/M7)                                                                           | **Implemented** | PHASE-06            |
 | Predictions & leaderboard (M4)                                                                                                          | Not started     | PHASE-07            |
 | Chat & moderation (M5)                                                                                                                  | Not started     | PHASE-09            |
 | AI commentary, summaries, Ask (M6/G2)                                                                                                   | Not started     | PHASE-10 / PHASE-11 |
@@ -158,10 +159,11 @@ Administrator accounts are provisioned privately via `npm run admin:create` (nev
 | 2026-12-23 | Antigravity (Google DeepMind) | PHASE-01 foundations: `@krikbuzz/contracts` schemas, `@krikbuzz/ui` `DESIGN.md` V2.0 tokens/primitives/cricket UI, API Zod validation/error tracing, typed frontend API client & stores, `/dev/*` previews, Vitest/Playwright/axe-core tests, expanded CI, ADRs & guides                                                                                   | Verified via `test:phase01`, `verify:contracts`, `verify:design`, Playwright E2E + axe-core, multi-viewport screenshots, prod preview exclusion, and GitHub Actions CI                                     |
 | 2026-12-24 | Antigravity (Google DeepMind) | PHASE-02 database & auth: `@krikbuzz/database` (Prisma 6.19.0, 24 models, supplemental SQL, seed), NestJS auth/RBAC/rate-limit, Next.js `/login`, `/signup`, `/profile`, Docker `migrate` service, `db:*`/`admin:*` CLIs, CI, ADRs & report                                                                                                                | Verified via `test:phase02` (migrations, constraints, DB, auth, roles, sessions, components), `verify:phase02`, Playwright E2E (`http://localhost:8080`), and GitHub Actions CI                            |
 | 2026-12-24 | Antigravity (Google DeepMind) | PHASE-03 & PHASE-04 live delivery pipeline & full T20 engine: `@krikbuzz/cricket-engine` (PRNG, extras, free hits, dismissals, 4-over quotas, chase & cycle rollover), `DeliveryWriterService`, due-time simulator, Redis relay, native `/ws` Hub A, match/scorecard REST APIs, live `apps/web` scoreboard, tests, benchmark, 50-client WS baseline & docs | Verified via `test:phase03`, `test:phase04` (64/64 tests), `verify:phase04` (`simulator:benchmark` 1,000 matches in 185ms, `test:ws:50` 500/500 receipts), Playwright E2E (`12/12`), and GitHub Actions CI |
+| 2026-12-24 | Antigravity (Google DeepMind) | PHASE-05 & PHASE-06 distributed realtime & complete match centre: `api-b` + Nginx load balancing, primary DB watermark polling, backpressure, IndexedDB checkpoints, `/cycles` & `/commentary` APIs, `/matches`, `/matches/[id]`, `/scorecard`, `/commentary` routes, E2E/visual/a11y verification & docs                                                  | Verified via `test:phase05` (11/11), `verify:phase05` (50-client dual-hub 500/500 receipts, max 77ms), `test:phase06` (20/20), `verify:phase06` (Playwright + `axe-core`), and GitHub Actions CI           |
 
 ---
 
-## Known Limitations (PHASE-04)
+## Known Limitations (PHASE-06)
 
-- Multi-instance Hub B (`api-b`) failover, prediction settlement/leaderboard scoring, fan chat, AI commentary/Ask, push notifications (B1), offline PWA (B2), and voice input (B3) remain deferred to PHASE-05 through PHASE-12.
-- The 50-client WebSocket fan-out baseline (`npm run test:ws:50`) was measured locally against Docker Compose (`ws://127.0.0.1:8080/ws`) and does not replace the PHASE-16 public production evaluation.
+- Prediction settlement/leaderboard scoring (PHASE-07), fan chat (PHASE-09), AI commentary/Ask (PHASE-10/11), push notifications (B1), offline PWA (B2), and voice input (B3) remain deferred to their designated phases.
+- The 50-client distributed WebSocket baseline (`npm run test:ws:50`) was measured locally against Docker Compose (`ws://127.0.0.1:8080/ws`) and does not replace the PHASE-16 public production evaluation.

@@ -79,11 +79,11 @@ jobs:
       - name: Run API endpoint contract tests (contract)
         run: pnpm test:contract
 
-      - name: Run frontend API client tests
-        run: pnpm test:api-client
-
-      - name: Run UI component tests
-        run: pnpm test:components
+      - name: Run frontend API client, checkpoint & UI component tests
+        run: |
+          pnpm test:api-client
+          pnpm test:checkpoint
+          pnpm test:components
 
       - name: Run cricket engine unit, golden & property tests
         run: |
@@ -199,6 +199,7 @@ jobs:
           npm run test:sessions
           npm run test:simulation
           npm run test:match-api
+          npm run test:ws:distributed
 
       - name: Verify dev-only preview routes are excluded in production server
         run: |

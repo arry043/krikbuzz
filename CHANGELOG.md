@@ -2,6 +2,23 @@
 
 All notable changes to Krikbuzz Live are documented in this file.
 
+## [0.6.0] — 2026-12-24 (PHASE-06)
+
+### Added
+
+- Added `GET /api/matches/:id/cycles` and `GET /api/matches/:id/commentary` (with server-side `all`/`wickets`/`boundaries`/`sixes`/`fours`/`extras` filtering and cursor pagination) in `@krikbuzz/database` and `@krikbuzz/api`.
+- Built `/matches`, `/matches/[id]`, `/matches/[id]/scorecard`, and `/matches/[id]/commentary` in `@krikbuzz/web` with a shared `MatchLayout` WebSocket subscription, `StickyCompactBar` (`IntersectionObserver`), `ConnectionBanner` with pauseable screen-reader score announcements, semantic batting/bowling/extras/partnership/FoW scorecard views, and over-grouped factual commentary timeline.
+- Added `apps/web/tests/components/match-centre.test.tsx`, `tests/e2e/match-centre.e2e.spec.ts`, `verify:phase06`, [ADR-012](./docs/decisions/ADR-012-MATCH-CENTRE-STATE.md), [MATCH_CENTRE.md](./docs/setup/MATCH_CENTRE.md), and [PHASE-06-REPORT.md](./docs/reports/PHASE-06-REPORT.md).
+
+## [0.5.0] — 2026-12-24 (PHASE-05)
+
+### Added
+
+- Added second NestJS API hub (`api-b`) to `compose.yaml` & `compose.dev.yaml` and configured Nginx upstream load balancing (`/api/*` round-robin, `/ws` `least_conn`, no sticky sessions) in `infrastructure/nginx/default.conf`.
+- Upgraded `WebsocketService` with bounded replay batches, slow-client backpressure (`1 MiB` buffer close `1013`), Redis reconnect resubscription, `400ms` primary PostgreSQL watermark reconciliation polling, `X-Instance-Id` headers, and admin-only `GET /api/realtime/diagnostics`.
+- Implemented atomic IndexedDB coherent checkpoints (`match-checkpoint.ts`) with monotonic `(cycleId, lastSeq)` guard and separated heartbeat transport liveness from ball freshness (`5s` delayed threshold).
+- Added two-instance `distributed-realtime.test.ts` (including exact `120..126` cross-instance replay race & missed-publication watermark recovery), `checkpoint.test.ts`, `realtime-cli.mjs`, `verify:phase05`, [ADR-009](./docs/decisions/ADR-009-MULTI-INSTANCE-WEBSOCKET.md)–[ADR-011](./docs/decisions/ADR-011-CLIENT-CHECKPOINTS.md), and [PHASE-05-REPORT.md](./docs/reports/PHASE-05-REPORT.md).
+
 ## [0.4.0] — 2026-12-24 (PHASE-04)
 
 ### Added
