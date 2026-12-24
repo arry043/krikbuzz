@@ -162,6 +162,21 @@ export default defineConfig({
           fileParallelism: false,
         },
       },
+      {
+        test: {
+          name: "distributed-realtime",
+          environment: "node",
+          include: ["apps/api/src/modules/websocket/tests/**/*.test.ts"],
+          fileParallelism: false,
+        },
+      },
+      {
+        test: {
+          name: "checkpoint",
+          environment: "node",
+          include: ["apps/web/tests/unit/checkpoint.test.ts"],
+        },
+      },
     ],
   },
 });

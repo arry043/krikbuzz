@@ -32,10 +32,17 @@ export interface LiveMatchStoreState {
   freeHit: boolean;
   resultBanner: string | null;
   lastUpdatedAt: number | null;
+  lastHeartbeatAt: number | null;
   errorMessage: string | null;
   setFeedStatus: (status: LiveFeedStatus) => void;
   setError: (message: string) => void;
   setScorecard: (scorecard: ScorecardResponse) => void;
+  hydrateCheckpoint: (
+    snapshot: MatchSummary,
+    recentBalls: Ball[],
+    freeHit: boolean,
+    updatedAt: number,
+  ) => void;
   initializeSnapshot: (
     snapshot: MatchSummary,
     recentBalls: Ball[],
@@ -58,14 +65,31 @@ export const useLiveMatchStore = create<LiveMatchStoreState>((set) => ({
   freeHit: false,
   resultBanner: null,
   lastUpdatedAt: null,
+  lastHeartbeatAt: null,
   errorMessage: null,
 
   setFeedStatus: (feedStatus) => set({ feedStatus }),
 
   setError: (errorMessage) =>
-    set({
+    set((state) => ({
       errorMessage,
-      feedStatus: "delayed",
+      feedStatus: state.match ? state.feedStatus : "delayed",
+    })),
+
+  hydrateCheckpoint: (snapshot, recentBalls, freeHit, updatedAt) =>
+    set((state) => {
+      if (state.match && snapshot.lastSeq <= state.appliedSeq) {
+        return state;
+      }
+      return {
+        matchId: snapshot.id,
+        match: snapshot,
+        recentBalls: [...recentBalls].sort((a, b) => b.seq - a.seq).slice(0, MAX_RECENT_BALLS),
+        appliedSeq: snapshot.lastSeq,
+        freeHit,
+        lastUpdatedAt: updatedAt,
+        errorMessage: null,
+      };
     }),
 
   setScorecard: (scorecard) =>

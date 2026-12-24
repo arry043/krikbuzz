@@ -55,6 +55,10 @@ export async function createAuthTestApp(overrides: Partial<ApiEnv> = {}): Promis
   const app = moduleRef.createNestApplication();
   app.setGlobalPrefix("api");
   app.use(requestIdMiddleware);
+  app.use((_req: unknown, res: { setHeader: (k: string, v: string) => void }, next: () => void) => {
+    res.setHeader("X-Instance-Id", env.INSTANCE_ID);
+    next();
+  });
   app.use(cookieParser());
   await app.init();
 

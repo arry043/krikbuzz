@@ -1,17 +1,32 @@
 name: krikbuzz-live
 
 # Krikbuzz Live — Base Compose topology (production-equivalent local build)
-# Future services (not started in PHASE-00):
-#   - migrate (PHASE-02): one-shot Prisma migrate deploy before API startup
-#   - api-b   (PHASE-05): second NestJS API + WebSocket hub instance
+# Services: postgres, redis, migrate, api-a, api-b, web, simulator, worker, relay, proxy
 
 x-common-env: &common-env
   NODE_ENV: production
   APP_NAME: ${APP_NAME:-Krikbuzz Live}
-  APP_PHASE: ${APP_PHASE:-PHASE-00}
+  APP_PHASE: ${APP_PHASE:-PHASE-05}
   LOG_LEVEL: ${LOG_LEVEL:-info}
   DATABASE_URL: postgresql://${POSTGRES_USER:-krikbuzz}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-krikbuzz_live}?schema=public
   REDIS_URL: redis://redis:6379
+
+x-api-env: &api-env
+  <<: *common-env
+  API_PORT: 4000
+  WEB_PORT: 3000
+  APP_URL: ${APP_URL:-http://localhost:8080}
+  APP_ORIGIN: ${APP_ORIGIN:-http://localhost:8080,http://localhost:3000}
+  JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-}
+  JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-}
+  JWT_ACCESS_EXPIRES_IN: ${JWT_ACCESS_EXPIRES_IN:-15m}
+  JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
+  AUTH_RATE_LIMIT_MAX: ${AUTH_RATE_LIMIT_MAX:-10}
+  AUTH_RATE_LIMIT_WINDOW_MS: ${AUTH_RATE_LIMIT_WINDOW_MS:-60000}
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  GROQ_API_KEY: ${GROQ_API_KEY:-}
+  VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+  VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
 
 services:
   postgres:
@@ -83,22 +98,40 @@ services:
       target: runner
     restart: unless-stopped
     environment:
-      <<: *common-env
-      API_PORT: 4000
-      WEB_PORT: 3000
-      APP_URL: ${APP_URL:-http://localhost:8080}
-      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:8080,http://localhost:3000}
+      <<: *api-env
       INSTANCE_ID: api-a
-      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-}
-      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-}
-      JWT_ACCESS_EXPIRES_IN: ${JWT_ACCESS_EXPIRES_IN:-15m}
-      JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
-      AUTH_RATE_LIMIT_MAX: ${AUTH_RATE_LIMIT_MAX:-10}
-      AUTH_RATE_LIMIT_WINDOW_MS: ${AUTH_RATE_LIMIT_WINDOW_MS:-60000}
-      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GROQ_API_KEY: ${GROQ_API_KEY:-}
-      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
-      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4000/api/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    stop_grace_period: 15s
+    networks:
+      - krikbuzz_net
+
+  api-b:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: runner
+    restart: unless-stopped
+    environment:
+      <<: *api-env
+      INSTANCE_ID: api-b
     depends_on:
       postgres:
         condition: service_healthy
@@ -232,6 +265,8 @@ services:
       - ./infrastructure/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       api-a:
+        condition: service_healthy
+      api-b:
         condition: service_healthy
       web:
         condition: service_healthy

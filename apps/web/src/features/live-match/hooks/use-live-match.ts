@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BallSchema, parseWsFrame } from "@krikbuzz/contracts";
 import { fetchMatchApi, fetchMatchBallsApi, fetchMatchScorecardApi } from "../api/matches.api";
+import { readMatchCheckpoint, writeMatchCheckpoint } from "../storage/match-checkpoint";
 import { useLiveMatchStore, type MatchStateSyncPayload } from "../stores/live-match.store";
 
-const STALE_THRESHOLD_MS = 9000;
+const STALE_THRESHOLD_MS = 5000;
 
 export function useLiveMatch(matchId = "demo") {
   const match = useLiveMatchStore((s) => s.match);
@@ -18,14 +19,37 @@ export function useLiveMatch(matchId = "demo") {
   const lastUpdatedAt = useLiveMatchStore((s) => s.lastUpdatedAt);
   const errorMessage = useLiveMatchStore((s) => s.errorMessage);
 
+  const [retryEpoch, setRetryEpoch] = useState(0);
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectAttemptRef = useRef(0);
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const unmountedRef = useRef(false);
+  const generationRef = useRef(0);
+
+  const retry = useCallback(() => {
+    reconnectAttemptRef.current = 0;
+    setRetryEpoch((v) => v + 1);
+  }, []);
 
   useEffect(() => {
     unmountedRef.current = false;
+    const generation = ++generationRef.current;
     const abortController = new AbortController();
+
+    function persistCheckpoint() {
+      const st = useLiveMatchStore.getState();
+      if (!st.match || st.match.id !== matchId) return;
+      void writeMatchCheckpoint({
+        schemaVersion: 1,
+        matchId,
+        cycleId: st.match.cycleId,
+        lastSeq: st.appliedSeq,
+        match: st.match,
+        recentBalls: st.recentBalls,
+        freeHit: st.freeHit,
+        updatedAt: st.lastUpdatedAt ?? Date.now(),
+      });
+    }
 
     async function refreshScorecard(cycleId?: number) {
       try {
@@ -92,6 +116,7 @@ export function useLiveMatch(matchId = "demo") {
 
         const decoded = parseWsFrame(event.data);
         if (decoded.kind !== "known") return;
+        if (generation !== generationRef.current || unmountedRef.current) return;
         const evt = decoded.event;
 
         if (evt.type === "ball") {
@@ -103,6 +128,8 @@ export function useLiveMatch(matchId = "demo") {
             return;
           }
           useLiveMatchStore.getState().applyBall(validBall.data);
+          useLiveMatchStore.getState().setFeedStatus("live");
+          persistCheckpoint();
           if (
             validBall.data.isWicket ||
             validBall.data.ball === 6 ||
@@ -114,7 +141,8 @@ export function useLiveMatch(matchId = "demo") {
           reconnectAttemptRef.current = 0;
           useLiveMatchStore.getState().setFeedStatus("live");
         } else if (evt.type === "heartbeat") {
-          useLiveMatchStore.setState({ lastUpdatedAt: Date.now() });
+          // Heartbeat confirms transport liveness only; never overwrites appliedSeq or lastUpdatedAt
+          useLiveMatchStore.setState({ lastHeartbeatAt: Date.now() });
         } else if (evt.type === "match_complete") {
           useLiveMatchStore.getState().setResultBanner(evt.result.marginText);
         } else if (evt.type === "match_started") {
@@ -146,7 +174,25 @@ export function useLiveMatch(matchId = "demo") {
 
     async function bootstrap() {
       try {
-        useLiveMatchStore.getState().setFeedStatus("connecting");
+        const checkpoint = await readMatchCheckpoint(matchId);
+        if (unmountedRef.current || generation !== generationRef.current) return;
+        if (checkpoint) {
+          useLiveMatchStore
+            .getState()
+            .hydrateCheckpoint(
+              checkpoint.match,
+              checkpoint.recentBalls,
+              checkpoint.freeHit,
+              checkpoint.updatedAt,
+            );
+        }
+
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+          useLiveMatchStore.getState().setFeedStatus("offline");
+          return;
+        }
+
+        useLiveMatchStore.getState().setFeedStatus(checkpoint ? "catching_up" : "connecting");
         const snapshot = await fetchMatchApi(matchId, abortController.signal);
         const recentSince = Math.max(0, snapshot.lastSeq - 24);
         const [ballsRes, scorecardRes] = await Promise.all([
@@ -155,9 +201,10 @@ export function useLiveMatch(matchId = "demo") {
             () => null,
           ),
         ]);
-        if (unmountedRef.current) return;
+        if (unmountedRef.current || generation !== generationRef.current) return;
         useLiveMatchStore.getState().initializeSnapshot(snapshot, ballsRes.balls, scorecardRes);
-        connectSocket(snapshot.lastSeq);
+        persistCheckpoint();
+        connectSocket(useLiveMatchStore.getState().appliedSeq);
       } catch (err) {
         if (unmountedRef.current || abortController.signal.aborted) return;
         useLiveMatchStore
@@ -206,7 +253,7 @@ export function useLiveMatch(matchId = "demo") {
         wsRef.current = null;
       }
     };
-  }, [matchId]);
+  }, [matchId, retryEpoch]);
 
   return {
     match,
@@ -218,5 +265,6 @@ export function useLiveMatch(matchId = "demo") {
     resultBanner,
     lastUpdatedAt,
     errorMessage,
+    retry,
   };
 }

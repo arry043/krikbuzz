@@ -24,6 +24,10 @@ export async function bootstrap(): Promise<void> {
   app.set("trust proxy", 1);
   app.setGlobalPrefix("api");
   app.use(requestIdMiddleware);
+  app.use((_req: unknown, res: { setHeader: (k: string, v: string) => void }, next: () => void) => {
+    res.setHeader("X-Instance-Id", env.INSTANCE_ID);
+    next();
+  });
   app.use(cookieParser());
   app.use(
     helmet({
@@ -37,7 +41,7 @@ export async function bootstrap(): Promise<void> {
     credentials: true,
     methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization", "X-Request-Id"],
-    exposedHeaders: ["X-Request-Id", "Retry-After"],
+    exposedHeaders: ["X-Request-Id", "X-Instance-Id", "Retry-After"],
   });
 
   app.enableShutdownHooks();

@@ -24,6 +24,26 @@ services:
       - ./packages/logger/src:/app/packages/logger/src
       - ./packages/database/src:/app/packages/database/src
       - ./packages/redis/src:/app/packages/redis/src
+      - ./packages/realtime/src:/app/packages/realtime/src
+    command: ["pnpm", "--filter", "@krikbuzz/api", "dev"]
+
+  api-b:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: dev
+    environment:
+      NODE_ENV: development
+      LOG_LEVEL: debug
+    volumes:
+      - ./apps/api/src:/app/apps/api/src
+      - ./packages/contracts/src:/app/packages/contracts/src
+      - ./packages/contracts/dist:/app/packages/contracts/dist
+      - ./packages/config/src:/app/packages/config/src
+      - ./packages/logger/src:/app/packages/logger/src
+      - ./packages/database/src:/app/packages/database/src
+      - ./packages/redis/src:/app/packages/redis/src
+      - ./packages/realtime/src:/app/packages/realtime/src
     command: ["pnpm", "--filter", "@krikbuzz/api", "dev"]
 
   web:
