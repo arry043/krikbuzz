@@ -7,3 +7,7 @@ export * from "./utilities/password";
 export * from "./repositories/users.repository";
 export * from "./repositories/sessions.repository";
 export * from "./repositories/matches.repository";
+export * from "./repositories/balls.repository";
+export * from "./repositories/outbox.repository";
+export * from "./services/delivery-writer";
+export * from "./services/match-query.service";

@@ -31,9 +31,11 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
 
 FROM deps AS runner
 COPY packages/database ./packages/database
+COPY packages/contracts ./packages/contracts
+COPY packages/cricket-engine ./packages/cricket-engine
 COPY packages/typescript-config ./packages/typescript-config
 RUN pnpm --filter @krikbuzz/database exec prisma generate && \
-    pnpm --filter @krikbuzz/database build
+    pnpm turbo run build --filter=@krikbuzz/database...
 
 ENTRYPOINT ["/sbin/tini", "--"]
 CMD ["sh", "-c", "pnpm --filter @krikbuzz/database exec prisma migrate deploy && if [ \"$SEED_ON_MIGRATE\" = \"true\" ] && [ \"$NODE_ENV\" != \"production\" ]; then pnpm exec tsx packages/database/prisma/seed/index.ts; fi"]
