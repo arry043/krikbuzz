@@ -3,6 +3,11 @@
 # Mounts source folders ONLY — container node_modules remain isolated.
 
 services:
+  migrate:
+    environment:
+      NODE_ENV: development
+      SEED_ON_MIGRATE: "true"
+
   api-a:
     build:
       context: .

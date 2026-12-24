@@ -39,6 +39,19 @@ async function waitForFullStack(composeArgs, env) {
     waitForComposeHealth(composeArgs, "postgres", 60_000),
     waitForComposeHealth(composeArgs, "redis", 60_000),
   ]);
+  const migrateRes = runCompose(composeArgs, ["ps", "-a", "--format", "json", "migrate"], {
+    inherit: false,
+  });
+  let migrateOk = false;
+  if (migrateRes.status === 0 && migrateRes.stdout) {
+    try {
+      const parsed = JSON.parse(migrateRes.stdout.trim());
+      const entry = Array.isArray(parsed) ? parsed[0] : parsed;
+      migrateOk = entry?.State === "exited" && entry?.ExitCode === 0;
+    } catch {
+      migrateOk = false;
+    }
+  }
   const apiOk = await waitForComposeHealth(composeArgs, "api-a", 90_000);
   const webOk = await waitForComposeHealth(composeArgs, "web", 90_000);
   const healthRes = await waitForHttp(`http://127.0.0.1:${proxyPort}/api/health`, {
@@ -61,6 +74,7 @@ async function waitForFullStack(composeArgs, env) {
   console.log("");
   console.log(`PostgreSQL     ${pgOk ? "HEALTHY" : "UNHEALTHY"}`);
   console.log(`Redis          ${redisOk ? "HEALTHY" : "UNHEALTHY"}`);
+  console.log(`Migrate        ${migrateOk ? "COMPLETED (exit 0)" : "FAILED/PENDING"}`);
   console.log(`API (api-a)    ${apiOk ? "HEALTHY" : "UNHEALTHY"}`);
   console.log(`Web            ${webOk ? "HEALTHY" : "UNHEALTHY"}`);
   console.log(`Proxy /health  ${healthRes.ok ? "PASS" : `FAIL (${healthRes.error})`}`);

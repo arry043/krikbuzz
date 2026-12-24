@@ -58,6 +58,12 @@ jobs:
       - name: Run ESLint
         run: pnpm lint
 
+      - name: Validate Prisma schema & generate Prisma Client
+        run: |
+          DATABASE_URL=postgresql://krikbuzz:ci_placeholder_only@127.0.0.1:5432/krikbuzz_live?schema=public \
+            pnpm --dir packages/database exec prisma validate
+          pnpm --dir packages/database exec prisma generate
+
       - name: Build workspace packages & apps
         run: pnpm build
 
@@ -162,8 +168,29 @@ jobs:
       - name: Install dependencies (frozen lockfile)
         run: pnpm install --frozen-lockfile
 
-      - name: Build packages & apps
-        run: pnpm build
+      - name: Generate Prisma Client & build packages & apps
+        run: |
+          pnpm --dir packages/database exec prisma generate
+          pnpm build
+
+      - name: Run PostgreSQL migrations, idempotent seed, and DB/Auth integration suites
+        env:
+          DATABASE_URL: postgresql://krikbuzz:ci_placeholder_only@127.0.0.1:5432/krikbuzz_live?schema=public
+          TEST_DATABASE_URL: postgresql://krikbuzz:ci_placeholder_only@127.0.0.1:5432/krikbuzz_live?schema=public
+          REDIS_URL: redis://127.0.0.1:6379
+          TEST_REDIS_URL: redis://127.0.0.1:6379
+        run: |
+          pnpm --dir packages/database exec prisma migrate deploy
+          pnpm db:seed
+          pnpm db:seed
+          npm run db:constraints
+          npm run db:verify
+          npm run test:migrations
+          npm run test:constraints
+          npm run test:database
+          npm run test:auth
+          npm run test:roles
+          npm run test:sessions
 
       - name: Verify dev-only preview routes are excluded in production server
         run: |
@@ -205,6 +232,8 @@ jobs:
           WEB_PORT=3000 \
           DATABASE_URL=postgresql://krikbuzz:ci_placeholder_only@127.0.0.1:5432/krikbuzz_live?schema=public \
           REDIS_URL=redis://127.0.0.1:6379 \
+          JWT_ACCESS_SECRET=ci_placeholder_access_secret_32_chars_min \
+          JWT_REFRESH_SECRET=ci_placeholder_refresh_secret_32_chars_min \
           node apps/api/dist/main.js > /tmp/ci-api.log 2>&1 &
           API_PID=$!
 

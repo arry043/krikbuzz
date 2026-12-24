@@ -3,9 +3,9 @@
 **Every Ball. Every Moment. Live.**
 
 Production-grade, real-time cricket match centre with AI.  
-**Current Phase:** `PHASE-01` — Shared Contracts, Editorial Design System (`DESIGN.md` V2.0), Application Foundations & Expanded CI.
+**Current Phase:** `PHASE-02` — PostgreSQL Persistence (24 Models), Migrations, Idempotent Seed & Authentication/RBAC (M1).
 
-> No live cricket simulation, authentication, predictions, chat messages, or AI outputs are implemented or fabricated in PHASE-01. Those features arrive in subsequent phases per [IMPLEMENTATION.md](./IMPLEMENTATION.md).
+> Live cricket scoring, WebSocket fan-out, predictions, chat, and AI outputs are deferred to PHASE-03+. No scores or user activity are fabricated.
 
 ---
 
@@ -131,7 +131,7 @@ Both `npm run <cmd>` and `pnpm <cmd>` work from the repository root. Only `pnpm-
 | --------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ------------------- |
 | Monorepo, Docker, Nginx, Health/Readiness, CI                                                                                           | **Implemented** | PHASE-00            |
 | Shared runtime contracts, Editorial Design System (`DESIGN.md` V2.0), API validation/tracing, typed API client, Playwright & a11y suite | **Implemented** | PHASE-01            |
-| Database schema (24 models), migrations, seed, Auth (M1)                                                                                | Not started     | PHASE-02            |
+| Database schema (24 models), migrations, seed, Auth (M1)                                                                                | **Implemented** | PHASE-02            |
 | First live ball delivery & native WebSocket (M2/M3)                                                                                     | Not started     | PHASE-03            |
 | Full cricket engine & continuous demo (M2)                                                                                              | Not started     | PHASE-04            |
 | Two WebSocket hubs & ordered replay (G1/M3)                                                                                             | Not started     | PHASE-05            |
@@ -140,16 +140,23 @@ Both `npm run <cmd>` and `pnpm <cmd>` work from the repository root. Only `pnpm-
 | AI commentary, summaries, Ask (M6/G2)                                                                                                   | Not started     | PHASE-10 / PHASE-11 |
 | Push (B1), Offline PWA (B2), Voice Ask (B3)                                                                                             | Not started     | PHASE-11 / PHASE-12 |
 
-No test login accounts exist yet — authentication and seed fixtures arrive in **PHASE-02**.
+Isolated development sandbox fan accounts (seeded automatically when `NODE_ENV !== "production"`):
+
+- `fan01@krikbuzz.test` / `KrikbuzzFan01!Demo`
+- `fan02@krikbuzz.test` / `KrikbuzzFan02!Demo`
+- `fan03@krikbuzz.test` / `KrikbuzzFan03!Demo`
+
+Administrator accounts are provisioned privately via `npm run admin:create` (never published or seeded). See [DATABASE.md](./docs/setup/DATABASE.md), [AUTHENTICATION.md](./docs/setup/AUTHENTICATION.md), and [ADMIN_PROVISIONING.md](./docs/setup/ADMIN_PROVISIONING.md).
 
 ---
 
 ## AI Usage Log
 
-| Date       | Tool / Model                  | Task                                                                                                                                                                                                                                                                     | Review & Verification                                                                                                                                                  |
-| ---------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-23 | Antigravity (Google DeepMind) | PHASE-00 scaffolding: monorepo, shared packages, Next.js shell, NestJS health/readiness API, idle simulator/worker/relay, Dockerfiles, Compose, Nginx, scripts, tests, CI, docs                                                                                          | Verified via lint, format, typecheck, unit/contract tests, builds, Docker modes, persistence checks, and GitHub CI run `51325191618`                                   |
-| 2026-12-23 | Antigravity (Google DeepMind) | PHASE-01 foundations: `@krikbuzz/contracts` schemas, `@krikbuzz/ui` `DESIGN.md` V2.0 tokens/primitives/cricket UI, API Zod validation/error tracing, typed frontend API client & stores, `/dev/*` previews, Vitest/Playwright/axe-core tests, expanded CI, ADRs & guides | Verified via `test:phase01`, `verify:contracts`, `verify:design`, Playwright E2E + axe-core, multi-viewport screenshots, prod preview exclusion, and GitHub Actions CI |
+| Date       | Tool / Model                  | Task                                                                                                                                                                                                                                                                     | Review & Verification                                                                                                                                                           |
+| ---------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-23 | Antigravity (Google DeepMind) | PHASE-00 scaffolding: monorepo, shared packages, Next.js shell, NestJS health/readiness API, idle simulator/worker/relay, Dockerfiles, Compose, Nginx, scripts, tests, CI, docs                                                                                          | Verified via lint, format, typecheck, unit/contract tests, builds, Docker modes, persistence checks, and GitHub CI run `51325191618`                                            |
+| 2026-12-23 | Antigravity (Google DeepMind) | PHASE-01 foundations: `@krikbuzz/contracts` schemas, `@krikbuzz/ui` `DESIGN.md` V2.0 tokens/primitives/cricket UI, API Zod validation/error tracing, typed frontend API client & stores, `/dev/*` previews, Vitest/Playwright/axe-core tests, expanded CI, ADRs & guides | Verified via `test:phase01`, `verify:contracts`, `verify:design`, Playwright E2E + axe-core, multi-viewport screenshots, prod preview exclusion, and GitHub Actions CI          |
+| 2026-12-24 | Antigravity (Google DeepMind) | PHASE-02 database & auth: `@krikbuzz/database` (Prisma 6.19.0, 24 models, supplemental SQL, seed), NestJS auth/RBAC/rate-limit, Next.js `/login`, `/signup`, `/profile`, Docker `migrate` service, `db:*`/`admin:*` CLIs, CI, ADRs & report                              | Verified via `test:phase02` (migrations, constraints, DB, auth, roles, sessions, components), `verify:phase02`, Playwright E2E (`http://localhost:8080`), and GitHub Actions CI |
 
 ---
 

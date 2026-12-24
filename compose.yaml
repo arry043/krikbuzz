@@ -60,6 +60,22 @@ services:
     networks:
       - krikbuzz_net
 
+  migrate:
+    build:
+      context: .
+      dockerfile: packages/database/Dockerfile
+      target: runner
+    restart: "no"
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-krikbuzz}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-krikbuzz_live}?schema=public
+      SEED_ON_MIGRATE: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - krikbuzz_net
+
   api-a:
     build:
       context: .
@@ -75,6 +91,10 @@ services:
       INSTANCE_ID: api-a
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-}
+      JWT_ACCESS_EXPIRES_IN: ${JWT_ACCESS_EXPIRES_IN:-15m}
+      JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
+      AUTH_RATE_LIMIT_MAX: ${AUTH_RATE_LIMIT_MAX:-10}
+      AUTH_RATE_LIMIT_WINDOW_MS: ${AUTH_RATE_LIMIT_WINDOW_MS:-60000}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
@@ -84,6 +104,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
       test:
         [
@@ -148,6 +170,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     stop_grace_period: 10s
     networks:
       - krikbuzz_net
@@ -172,6 +196,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     stop_grace_period: 10s
     networks:
       - krikbuzz_net
@@ -191,6 +217,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     stop_grace_period: 10s
     networks:
       - krikbuzz_net

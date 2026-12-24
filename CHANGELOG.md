@@ -2,6 +2,16 @@
 
 All notable changes to Krikbuzz Live are documented in this file.
 
+## [0.2.0] — 2026-12-24 (PHASE-02)
+
+### Added
+
+- Pinned `prisma@6.19.0` and `@prisma/client@6.19.0` in `@krikbuzz/database`, materialized all 24 domain models, and generated initial migration `20261224104951_initial` with the mandatory PostgreSQL supplemental SQL (check constraints, partial unique indexes, composite foreign keys, and `immutable_balls` trigger).
+- Implemented `@krikbuzz/database` connection lifecycle, `Argon2id` password utilities, `BigInt` safe conversion, transaction/lock helpers (`lockMatchStateRow`, `lockOverRow`, `enqueueOutboxEvent`), repositories, and idempotent demo seed (`India` vs `Australia`, 22 players, `demo` match, cycle 1, innings 1, open over 1, `last_seq = 0`, 3 isolated dev fan accounts).
+- Implemented NestJS `DatabaseModule`, `AuthModule` (`signup`, `login`, `refresh`, `logout`, `me`, `profile`), `UsersModule`, `AccessTokenGuard`, `RolesGuard`, Redis-backed `AuthRateLimitService`, and `MatchesController` `POST /api/matches/:id/simulate` PHASE-02 authorization boundary.
+- Integrated Next.js in-memory `useAuthStore`, single-flight refresh & cross-tab sync, `/login`, `/signup`, `/profile`, `AccountMenu`, `UserAvatar`, and `sanitizeReturnPath`.
+- Added one-shot `migrate` service (`packages/database/Dockerfile`) to `compose.yaml` & `compose.dev.yaml`, root `db:*` and `admin:*` CLI scripts, expanded Vitest/Playwright suites, CI PostgreSQL+Redis jobs, [ADR-003](./docs/decisions/ADR-003-POSTGRESQL-PRISMA.md), [ADR-004](./docs/decisions/ADR-004-AUTHENTICATION-SESSIONS.md), setup guides, and [PHASE-02-REPORT.md](./docs/reports/PHASE-02-REPORT.md).
+
 ## [0.1.0] — 2026-12-23 (PHASE-01)
 
 ### Added

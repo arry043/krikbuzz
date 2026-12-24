@@ -46,6 +46,11 @@ export default defineConfig({
       },
       {
         plugins: [react()],
+        resolve: {
+          alias: {
+            "@": path.resolve(__dirname, "apps/web/src"),
+          },
+        },
         test: {
           name: "components",
           environment: "jsdom",
@@ -68,6 +73,54 @@ export default defineConfig({
           name: "integration",
           environment: "node",
           include: ["tests/integration/**/*.test.ts", "apps/api/tests/integration/**/*.test.ts"],
+          fileParallelism: false,
+        },
+      },
+      {
+        test: {
+          name: "database",
+          environment: "node",
+          include: ["packages/database/tests/integration/**/*.test.ts"],
+          fileParallelism: false,
+        },
+      },
+      {
+        test: {
+          name: "migrations",
+          environment: "node",
+          include: ["packages/database/tests/migrations/**/*.test.ts"],
+          fileParallelism: false,
+        },
+      },
+      {
+        test: {
+          name: "constraints",
+          environment: "node",
+          include: ["packages/database/tests/constraints/**/*.test.ts"],
+          fileParallelism: false,
+        },
+      },
+      {
+        test: {
+          name: "auth",
+          environment: "node",
+          include: ["apps/api/src/modules/auth/tests/auth*.test.ts"],
+          fileParallelism: false,
+        },
+      },
+      {
+        test: {
+          name: "roles",
+          environment: "node",
+          include: ["apps/api/src/modules/auth/tests/roles*.test.ts"],
+          fileParallelism: false,
+        },
+      },
+      {
+        test: {
+          name: "sessions",
+          environment: "node",
+          include: ["apps/api/src/modules/auth/tests/sessions*.test.ts"],
           fileParallelism: false,
         },
       },
