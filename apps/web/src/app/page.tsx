@@ -12,6 +12,7 @@ import {
 import { ConnectivityPanel } from "@/components/common/connectivity-panel";
 import { APP_PUBLIC_CONFIG } from "@/config/app";
 import { isDevPreviewEnabled, PLANNED_APPLICATION_ROUTES } from "@/config/routes";
+import { AccountMenu } from "@/features/auth";
 
 const FOUNDATION_MODULES = [
   {
@@ -50,10 +51,10 @@ export default function HomePage() {
         left={<BrandLogo />}
         right={
           <div className="flex items-center gap-2">
-            <Badge tone="neutral" className="hidden sm:inline-flex">
+            <Badge tone="neutral" className="hidden md:inline-flex">
               {APP_PUBLIC_CONFIG.phase}
             </Badge>
-            <Badge tone="wash">Env: {APP_PUBLIC_CONFIG.environment}</Badge>
+            <AccountMenu />
           </div>
         }
       />

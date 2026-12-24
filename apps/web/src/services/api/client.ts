@@ -20,6 +20,7 @@ export interface ApiClientOptions {
   baseUrl?: string;
   timeoutMs?: number;
   getAccessToken?: () => string | null;
+  onUnauthorizedRefresh?: () => Promise<string | null>;
   fetchImpl?: typeof fetch;
 }
 
@@ -34,6 +35,7 @@ export interface RequestConfig<TResponse> {
   responseSchema?: ZodParseable<TResponse>;
   expectNoContent?: boolean;
   includeAuth?: boolean;
+  retryOnUnauthorized?: boolean;
 }
 
 function buildUrl(
@@ -107,6 +109,7 @@ export function createApiClient(options: ApiClientOptions = {}) {
         headers,
         body: config.body !== undefined ? JSON.stringify(config.body) : undefined,
         cache: "no-store",
+        credentials: "include",
         signal: controller.signal,
       });
     } catch (err) {
@@ -130,6 +133,21 @@ export function createApiClient(options: ApiClientOptions = {}) {
 
     clearTimeout(timer);
     config.signal?.removeEventListener("abort", onExternalAbort);
+
+    if (
+      response.status === 401 &&
+      config.includeAuth &&
+      config.retryOnUnauthorized !== false &&
+      options.onUnauthorizedRefresh
+    ) {
+      const refreshedToken = await options.onUnauthorizedRefresh();
+      if (refreshedToken) {
+        return request<TResponse>({
+          ...config,
+          retryOnUnauthorized: false,
+        });
+      }
+    }
 
     const requestId = response.headers.get("x-request-id") ?? undefined;
     const retryAfterSeconds = parseRetryAfterHeader(response.headers.get("retry-after"));
