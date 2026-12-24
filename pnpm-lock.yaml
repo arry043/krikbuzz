@@ -92,6 +92,9 @@ importers:
       '@krikbuzz/logger':
         specifier: workspace:*
         version: link:../../packages/logger
+      '@krikbuzz/realtime':
+        specifier: workspace:*
+        version: link:../../packages/realtime
       '@krikbuzz/redis':
         specifier: workspace:*
         version: link:../../packages/redis
@@ -122,6 +125,9 @@ importers:
       rxjs:
         specifier: 7.8.2
         version: 7.8.2
+      ws:
+        specifier: ^8.23.4
+        version: 8.23.4
     devDependencies:
       '@krikbuzz/typescript-config':
         specifier: workspace:*
@@ -144,6 +150,9 @@ importers:
       '@types/node':
         specifier: 22.20.8
         version: 22.20.8
+      '@types/ws':
+        specifier: ^8.18.2
+        version: 8.18.2
       typescript:
         specifier: 5.9.3
         version: 5.9.3
@@ -153,6 +162,9 @@ importers:
       '@krikbuzz/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@krikbuzz/database':
+        specifier: workspace:*
+        version: link:../../packages/database
       '@krikbuzz/logger':
         specifier: workspace:*
         version: link:../../packages/logger
@@ -242,9 +254,18 @@ importers:
       '@krikbuzz/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@krikbuzz/database':
+        specifier: workspace:*
+        version: link:../../packages/database
       '@krikbuzz/logger':
         specifier: workspace:*
         version: link:../../packages/logger
+      '@krikbuzz/realtime':
+        specifier: workspace:*
+        version: link:../../packages/realtime
+      '@krikbuzz/redis':
+        specifier: workspace:*
+        version: link:../../packages/redis
     devDependencies:
       '@krikbuzz/typescript-config':
         specifier: workspace:*
@@ -308,6 +329,12 @@ importers:
 
   packages/database:
     dependencies:
+      '@krikbuzz/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@krikbuzz/cricket-engine':
+        specifier: workspace:*
+        version: link:../cricket-engine
       '@prisma/client':
         specifier: 6.19.0
         version: 6.19.0(prisma@6.19.0(typescript@5.9.3))(typescript@5.9.3)
@@ -2264,6 +2291,9 @@ packages:
 
   '@types/supertest@7.2.1':
     resolution: {integrity: sha512-4CbBvoYVLHL7+yhbYrZET0vsvuyXTC05aRe7dNQkwMzm56auceoy6Yu3K50uZmwfHna1os3CMSgM/3QVkUtPTw==}
+
+  '@types/ws@8.18.2':
+    resolution: {integrity: sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==}
 
   '@typescript-eslint/eslint-plugin@8.77.0':
     resolution: {integrity: sha512-qmuBlHsAtV301V38eoukXa5A61kTrAk3RCl0CDdoHryCo3z0Sq0+o8KqtYoLFSX5BtSYprI8BabtDa9CYXjyLA==}
@@ -4504,6 +4534,18 @@ packages:
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
+    engines: {node: '>=10.0.0'}
+    peerDependencies:
+      bufferutil: ^4.0.1
+      utf-8-validate: '>=5.0.2'
+    peerDependenciesMeta:
+      bufferutil:
+        optional: true
+      utf-8-validate:
+        optional: true
+
   xml-name-validator@5.0.0:
     resolution: {integrity: sha512-EvGK8EJ3DhaHfbRlETOWAS5pO9MZITeauHKJyb8wyajUfQUenkIg2MvLDTZ4T/TgIcm3HU0TFBgWWboAZ30UHg==}
     engines: {node: '>=18'}
@@ -6142,6 +6184,10 @@ snapshots:
     dependencies:
       '@types/methods': 1.1.4
       '@types/superagent': 8.1.11
+
+  '@types/ws@8.18.2':
+    dependencies:
+      '@types/node': 22.20.8
 
   '@typescript-eslint/eslint-plugin@8.77.0(@typescript-eslint/parser@8.77.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3)':
     dependencies:
@@ -8439,6 +8485,8 @@ snapshots:
       strip-ansi: 6.0.1
 
   wrappy@1.0.2: {}
+
+  ws@8.23.4: {}
 
   xml-name-validator@5.0.0: {}
 

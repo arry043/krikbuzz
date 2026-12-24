@@ -81,6 +81,7 @@ export default defineConfig({
           name: "database",
           environment: "node",
           include: ["packages/database/tests/integration/**/*.test.ts"],
+          exclude: ["**/simulation.test.ts"],
           fileParallelism: false,
         },
       },
@@ -121,6 +122,43 @@ export default defineConfig({
           name: "sessions",
           environment: "node",
           include: ["apps/api/src/modules/auth/tests/sessions*.test.ts"],
+          fileParallelism: false,
+        },
+      },
+      {
+        test: {
+          name: "engine",
+          environment: "node",
+          include: ["packages/cricket-engine/tests/engine*.test.ts"],
+        },
+      },
+      {
+        test: {
+          name: "engine-golden",
+          environment: "node",
+          include: ["packages/cricket-engine/tests/golden*.test.ts"],
+        },
+      },
+      {
+        test: {
+          name: "engine-property",
+          environment: "node",
+          include: ["packages/cricket-engine/tests/property*.test.ts"],
+        },
+      },
+      {
+        test: {
+          name: "simulation",
+          environment: "node",
+          include: ["packages/database/tests/integration/simulation*.test.ts"],
+          fileParallelism: false,
+        },
+      },
+      {
+        test: {
+          name: "match-api-ws",
+          environment: "node",
+          include: ["apps/api/src/modules/matches/tests/**/*.test.ts"],
           fileParallelism: false,
         },
       },

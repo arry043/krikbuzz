@@ -27,6 +27,7 @@ describe("Authorization & RBAC (ROLE-001 to ROLE-006, Privilege Revocation)", ()
 
   afterAll(async () => {
     if (createdUserIds.length > 0) {
+      await db.prisma.adminAuditLog.deleteMany({ where: { actor_id: { in: createdUserIds } } });
       await db.prisma.session.deleteMany({ where: { user_id: { in: createdUserIds } } });
       await db.prisma.user.deleteMany({ where: { id: { in: createdUserIds } } });
     }

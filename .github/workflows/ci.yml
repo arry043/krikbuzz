@@ -85,6 +85,12 @@ jobs:
       - name: Run UI component tests
         run: pnpm test:components
 
+      - name: Run cricket engine unit, golden & property tests
+        run: |
+          pnpm test:engine
+          pnpm test:engine:golden
+          pnpm test:engine:property
+
       - name: Verify design system & accessibility
         run: pnpm verify:design
 
@@ -191,6 +197,8 @@ jobs:
           npm run test:auth
           npm run test:roles
           npm run test:sessions
+          npm run test:simulation
+          npm run test:match-api
 
       - name: Verify dev-only preview routes are excluded in production server
         run: |
