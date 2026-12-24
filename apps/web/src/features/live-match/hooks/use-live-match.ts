@@ -63,7 +63,8 @@ export function useLiveMatch(matchId = "demo") {
       }
 
       const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-      const wsUrl = `${protocol}//${window.location.host}/ws?matchId=${encodeURIComponent(matchId)}&since=${sinceSeq}`;
+      const wsOrigin = process.env.NEXT_PUBLIC_WS_ORIGIN || `${protocol}//${window.location.host}`;
+      const wsUrl = `${wsOrigin}/ws?matchId=${encodeURIComponent(matchId)}&since=${sinceSeq}`;
 
       useLiveMatchStore
         .getState()

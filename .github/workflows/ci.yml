@@ -248,12 +248,27 @@ jobs:
           API_PID=$!
 
           NODE_ENV=development \
+          SIMULATOR_ENABLED=true \
+          SIMULATOR_INTERVAL_MS=2500 \
+          DATABASE_URL=postgresql://krikbuzz:ci_placeholder_only@127.0.0.1:5432/krikbuzz_live?schema=public \
+          REDIS_URL=redis://127.0.0.1:6379 \
+          node apps/simulator/dist/main.js > /tmp/ci-simulator.log 2>&1 &
+          SIM_PID=$!
+
+          NODE_ENV=development \
+          DATABASE_URL=postgresql://krikbuzz:ci_placeholder_only@127.0.0.1:5432/krikbuzz_live?schema=public \
+          REDIS_URL=redis://127.0.0.1:6379 \
+          node apps/worker/dist/relay.js > /tmp/ci-relay.log 2>&1 &
+          RELAY_PID=$!
+
+          NODE_ENV=development \
           API_INTERNAL_URL=http://127.0.0.1:4000 \
+          NEXT_PUBLIC_WS_ORIGIN=ws://127.0.0.1:4000 \
           pnpm --filter @krikbuzz/web exec next dev --hostname 127.0.0.1 --port 3000 > /tmp/ci-web.log 2>&1 &
           WEB_PID=$!
 
           cleanup() {
-            kill $API_PID $WEB_PID 2>/dev/null || true
+            kill $API_PID $SIM_PID $RELAY_PID $WEB_PID 2>/dev/null || true
           }
           trap cleanup EXIT
 
