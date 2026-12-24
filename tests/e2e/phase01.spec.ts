@@ -9,7 +9,7 @@ const VIEWPORTS = [
 ];
 
 test.describe("Krikbuzz Live PHASE-01 E2E & Responsive Foundations", () => {
-  test("home page displays real API connectivity and zero console/hydration errors", async ({
+  test("home page displays live match scoreboard and zero console/hydration errors", async ({
     page,
   }) => {
     const consoleErrors: string[] = [];
@@ -21,22 +21,30 @@ test.describe("Krikbuzz Live PHASE-01 E2E & Responsive Foundations", () => {
     });
 
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Krikbuzz Live" })).toBeVisible();
-    await expect(page.getByText('{"status":"ok"}')).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByText('{"status":"ready"}')).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByText("Connected")).toBeVisible();
+    await expect(page.getByText(/India vs Australia/)).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText("At the Crease")).toBeVisible({ timeout: 10_000 });
+    await expect(
+      page.getByRole("region", { name: "Match scoreboard" }).getByText("Live", { exact: true }),
+    ).toBeVisible({ timeout: 10_000 });
 
     expect(consoleErrors).toEqual([]);
   });
 
-  test("home page represents API failure honestly when /api/health fails", async ({ page }) => {
-    await page.route("**/api/health", (route) =>
-      route.fulfill({ status: 503, contentType: "application/json", body: '{"status":"down"}' }),
+  test("home page represents API failure honestly when /api/matches/demo fails", async ({
+    page,
+  }) => {
+    await page.route("**/api/matches/demo", (route) =>
+      route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: '{"statusCode":503,"code":"SERVICE_UNAVAILABLE","message":"Match feed down","requestId":"req-test"}',
+      }),
     );
 
     await page.goto("/");
-    await expect(page.getByText("Unavailable").first()).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByText(/Unable to reach GET \/api\/health/)).toBeVisible();
+    await expect(page.getByText("Match feed temporarily unavailable")).toBeVisible({
+      timeout: 10_000,
+    });
   });
 
   test("development design-system and match-preview routes render cleanly and pass axe checks", async ({
