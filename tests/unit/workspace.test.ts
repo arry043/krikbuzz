@@ -7,9 +7,13 @@ import {
   healthResponseSchema,
   readinessResponseSchema,
 } from "../../packages/contracts/src/index";
-import { CRICKET_ENGINE_STATUS } from "../../packages/cricket-engine/src/index";
+import {
+  applyDelivery,
+  generateT20DeliveryOutcome,
+  selectNextBowler,
+} from "../../packages/cricket-engine/src/index";
 import { createLogger } from "../../packages/logger/src/index";
-import { REALTIME_STATUS } from "../../packages/realtime/src/index";
+import { getMatchEventsChannel } from "../../packages/realtime/src/index";
 import { EDITORIAL_COLORS, cn } from "../../packages/ui/src/index";
 
 describe("Monorepo shared package exports", () => {
@@ -26,9 +30,13 @@ describe("Monorepo shared package exports", () => {
     expect(cn("px-2", "px-4", "text-white")).toBe("px-4 text-white");
   });
 
-  it("resolves skeleton package status constants and config/logger helpers", () => {
-    expect(CRICKET_ENGINE_STATUS.state).toBe("pending");
-    expect(REALTIME_STATUS.state).toBe("pending");
+  it("resolves implemented package exports, pending AI skeleton status, and config/logger helpers", () => {
+    expect(typeof applyDelivery).toBe("function");
+    expect(typeof generateT20DeliveryOutcome).toBe("function");
+    expect(typeof selectNextBowler).toBe("function");
+    expect(getMatchEventsChannel("development", "demo")).toBe(
+      "krikbuzz:development:match:demo:events",
+    );
     expect(AI_PACKAGE_STATUS.state).toBe("pending");
     expect(typeof loadApiEnv).toBe("function");
     expect(typeof createLogger).toBe("function");
