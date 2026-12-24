@@ -5,6 +5,11 @@ test.describe("PHASE-06 Complete Match Centre Journeys", () => {
   test("Match directory (/matches) lists live demo match and navigates to match hub", async ({
     page,
   }) => {
+    const consoleErrors: string[] = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "error") consoleErrors.push(msg.text());
+    });
+
     await page.goto("/matches");
     await expect(page.getByRole("heading", { name: "Live & Completed Matches" })).toBeVisible();
     await expect(
@@ -19,6 +24,7 @@ test.describe("PHASE-06 Complete Match Centre Journeys", () => {
 
     const axe = await new AxeBuilder({ page }).analyze();
     expect(axe.violations).toEqual([]);
+    expect(consoleErrors).toEqual([]);
   });
 
   test("Scorecard (/matches/demo/scorecard) displays batting, bowling, extras, and reconciles with API", async ({
