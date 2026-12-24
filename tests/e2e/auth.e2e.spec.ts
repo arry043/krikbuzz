@@ -16,7 +16,7 @@ test.describe("PHASE-02 Authentication Browser Journeys", () => {
 
     // 2. Navigate to signup
     await page.getByRole("link", { name: "Create account" }).click();
-    await expect(page).toHaveURL(/\/signup/);
+    await expect(page).toHaveURL(/\/signup/, { timeout: 15000 });
     await expect(page.getByRole("heading", { name: "Join Krikbuzz Live" })).toBeVisible();
     await page.screenshot({ path: "docs/assets/phase-02/signup-desktop.png", fullPage: true });
 

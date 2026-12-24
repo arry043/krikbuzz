@@ -230,6 +230,8 @@ jobs:
           NODE_ENV=development \
           API_PORT=4000 \
           WEB_PORT=3000 \
+          APP_URL=http://127.0.0.1:3000 \
+          APP_ORIGIN=http://127.0.0.1:3000,http://localhost:8080,http://localhost:3000 \
           DATABASE_URL=postgresql://krikbuzz:ci_placeholder_only@127.0.0.1:5432/krikbuzz_live?schema=public \
           REDIS_URL=redis://127.0.0.1:6379 \
           JWT_ACCESS_SECRET=ci_placeholder_access_secret_32_chars_min \
@@ -252,6 +254,10 @@ jobs:
               break
             fi
             sleep 1
+          done
+
+          for p in / /login /signup /profile /dev/design-system /dev/match-preview; do
+            curl -s -o /dev/null "http://127.0.0.1:3000$p" || true
           done
 
           PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 pnpm test:e2e
