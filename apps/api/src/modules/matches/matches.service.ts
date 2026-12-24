@@ -12,12 +12,15 @@ import {
   commitNextDelivery,
   findBallsInRange,
   findMatchById,
+  getMatchCommentary,
+  getMatchCycles,
   getMatchPartnerships,
   getMatchScorecard,
   getMatchStatistics,
   getMatchSummaries,
   getMatchSummary,
   toSafeNumber,
+  type CommentaryFilter,
 } from "@krikbuzz/database";
 
 import { AppApiException } from "../../common/exceptions/api.exception";
@@ -207,6 +210,84 @@ export class MatchesService {
       );
     }
     return stats;
+  }
+
+  async getCycles(rawMatchId: string, rawLimit?: unknown) {
+    const matchId = this.validateMatchId(rawMatchId);
+    const limit = parseOptionalPositiveInt(rawLimit, "limit") ?? 20;
+    const res = await getMatchCycles(this.db.prisma, matchId, limit);
+    if (!res) {
+      throw new AppApiException(
+        HttpStatus.NOT_FOUND,
+        ERROR_CODES.MATCH_NOT_FOUND,
+        `Cycles for match '${matchId}' were not found.`,
+      );
+    }
+    return res;
+  }
+
+  async getCommentary(
+    rawMatchId: string,
+    query: {
+      cycleId?: unknown;
+      innings?: unknown;
+      filter?: unknown;
+      cursor?: unknown;
+      limit?: unknown;
+    },
+  ) {
+    const matchId = this.validateMatchId(rawMatchId);
+    const cycleId = parseOptionalPositiveInt(query.cycleId, "cycleId");
+    const innings = parseOptionalPositiveInt(query.innings, "innings");
+    if (innings !== undefined && innings !== 1 && innings !== 2) {
+      throw new AppApiException(
+        HttpStatus.BAD_REQUEST,
+        ERROR_CODES.INVALID_QUERY,
+        "Query parameter 'innings' must be 1 or 2.",
+      );
+    }
+    const cursorSeq = parseOptionalPositiveInt(query.cursor, "cursor");
+    const limit = parseOptionalPositiveInt(query.limit, "limit") ?? 40;
+
+    const allowedFilters = new Set<CommentaryFilter>([
+      "all",
+      "wickets",
+      "boundaries",
+      "sixes",
+      "fours",
+      "extras",
+    ]);
+    let filter: CommentaryFilter = "all";
+    if (query.filter !== undefined) {
+      if (
+        typeof query.filter !== "string" ||
+        !allowedFilters.has(query.filter as CommentaryFilter)
+      ) {
+        throw new AppApiException(
+          HttpStatus.BAD_REQUEST,
+          ERROR_CODES.INVALID_QUERY,
+          "Invalid commentary filter.",
+        );
+      }
+      filter = query.filter as CommentaryFilter;
+    }
+
+    const res = await getMatchCommentary(this.db.prisma, {
+      matchId,
+      cycleId,
+      innings: innings as 1 | 2 | undefined,
+      filter,
+      cursorSeq,
+      limit,
+    });
+    if (!res) {
+      throw new AppApiException(
+        HttpStatus.NOT_FOUND,
+        ERROR_CODES.MATCH_NOT_FOUND,
+        `Commentary for match '${matchId}' was not found.`,
+      );
+    }
+    return res;
   }
 
   async simulateStep(

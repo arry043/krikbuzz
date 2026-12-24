@@ -94,6 +94,35 @@ export class MatchesController {
     return this.matchesService.getStatistics(matchId, cycleId);
   }
 
+  @Public()
+  @Get(":id/cycles")
+  @HttpCode(HttpStatus.OK)
+  @Header("Cache-Control", "no-store")
+  getCycles(@Param("id") matchId: string, @Query("limit") limit?: string | string[]) {
+    return this.matchesService.getCycles(matchId, limit);
+  }
+
+  @Public()
+  @Get(":id/commentary")
+  @HttpCode(HttpStatus.OK)
+  @Header("Cache-Control", "no-store")
+  getCommentary(
+    @Param("id") matchId: string,
+    @Query("cycleId") cycleId?: string | string[],
+    @Query("innings") innings?: string | string[],
+    @Query("filter") filter?: string | string[],
+    @Query("cursor") cursor?: string | string[],
+    @Query("limit") limit?: string | string[],
+  ) {
+    return this.matchesService.getCommentary(matchId, {
+      cycleId,
+      innings,
+      filter,
+      cursor,
+      limit,
+    });
+  }
+
   @Post(":id/simulate")
   @Roles("admin")
   @HttpCode(HttpStatus.OK)

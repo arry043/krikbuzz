@@ -485,3 +485,320 @@ export async function getMatchStatistics(
     { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
   );
 }
+
+export type CommentaryFilter = "all" | "wickets" | "boundaries" | "sixes" | "fours" | "extras";
+
+export interface MatchCycleListItem {
+  cycleId: number;
+  status: string;
+  resultText: string | null;
+  startedAt: string;
+  completedAt: string | null;
+  innings: Array<{
+    innings: 1 | 2;
+    battingTeam: string;
+    runs: number;
+    wickets: number;
+    overs: string;
+    status: string;
+  }>;
+}
+
+export async function getMatchCycles(
+  prisma: PrismaClient,
+  matchId: string,
+  limit = 20,
+): Promise<{ matchId: string; cycles: MatchCycleListItem[] } | null> {
+  const match = await prisma.match.findUnique({
+    where: { id: matchId },
+    select: { id: true },
+  });
+  if (!match) return null;
+
+  const [teams, cycles] = await Promise.all([
+    prisma.team.findMany({ select: { id: true, name: true } }),
+    prisma.matchCycle.findMany({
+      where: { match_id: matchId },
+      orderBy: { cycle_no: "desc" },
+      take: Math.max(1, Math.min(limit, 50)),
+      include: {
+        via_Innings_cycle_id: {
+          orderBy: { innings_no: "asc" },
+          select: {
+            innings_no: true,
+            batting_team: true,
+            runs: true,
+            wickets: true,
+            legal_balls: true,
+            status: true,
+          },
+        },
+      },
+    }),
+  ]);
+
+  const teamNames = new Map(teams.map((t) => [t.id, t.name]));
+
+  return {
+    matchId,
+    cycles: cycles.map((c) => {
+      const resultObj =
+        c.result && typeof c.result === "object"
+          ? (c.result as { marginText?: string | null })
+          : null;
+      return {
+        cycleId: c.cycle_no,
+        status: c.end_seq !== null ? "completed" : "live",
+        resultText: resultObj?.marginText ?? null,
+        startedAt: c.created_at.toISOString(),
+        completedAt: c.end_seq !== null ? c.created_at.toISOString() : null,
+        innings: c.via_Innings_cycle_id.map((inn) => ({
+          innings: inn.innings_no as 1 | 2,
+          battingTeam: teamNames.get(inn.batting_team) ?? "Team",
+          runs: inn.runs,
+          wickets: inn.wickets,
+          overs: formatOvers(inn.legal_balls),
+          status: inn.status,
+        })),
+      };
+    }),
+  };
+}
+
+export interface CommentaryItemDto {
+  matchId: string;
+  cycleId: number;
+  innings: 1 | 2;
+  seq: number;
+  over: number;
+  ball: number;
+  deliveryInOver: number;
+  oversDisplay: string;
+  striker: string;
+  nonStriker: string;
+  bowler: string;
+  runs: number;
+  batRuns: number;
+  extras: number;
+  extraType: "wide" | "no_ball" | "bye" | "leg_bye" | null;
+  isLegal: boolean;
+  isWicket: boolean;
+  dismissalText: string | null;
+  factualLine: string;
+  aiLine: string | null;
+  aiStatus: "pending" | "ready" | "failed" | null;
+  score: {
+    runs: number;
+    wickets: number;
+    legalBalls: number;
+    overs: string;
+  };
+  timestamp: string;
+}
+
+function formatDismissalLabel(rawDismissal: string | null): string {
+  if (!rawDismissal) return "out";
+  try {
+    const parsed = JSON.parse(rawDismissal) as {
+      kind?: string;
+      creditedBowler?: string | null;
+      fielders?: string[];
+    };
+    const kind = parsed.kind ?? "out";
+    const bowler = parsed.creditedBowler;
+    const fielder = parsed.fielders?.[0];
+    if (kind === "caught" && fielder && bowler) return `c ${fielder} b ${bowler}`;
+    if (kind === "bowled" && bowler) return `b ${bowler}`;
+    if (kind === "lbw" && bowler) return `lbw b ${bowler}`;
+    if (kind === "stumped" && fielder && bowler) return `st ${fielder} b ${bowler}`;
+    if (kind === "run_out") return fielder ? `run out (${fielder})` : "run out";
+    return kind.replace("_", " ");
+  } catch {
+    return rawDismissal.replace("_", " ");
+  }
+}
+
+function formatFactualBallLine(params: {
+  bowler: string;
+  striker: string;
+  batRuns: number;
+  extras: number;
+  runs: number;
+  extraType: string | null;
+  isWicket: boolean;
+  dismissedName: string | null;
+  dismissalKind: string | null;
+}): string {
+  if (params.isWicket && params.dismissedName) {
+    const kind = formatDismissalLabel(params.dismissalKind);
+    return `WICKET! ${params.dismissedName} (${kind}) — ${params.bowler} to ${params.striker}.`;
+  }
+  if (params.extraType === "wide") {
+    return `Wide ball. ${params.extras} extra run${params.extras === 1 ? "" : "s"} added off ${params.bowler}.`;
+  }
+  if (params.extraType === "no_ball") {
+    return `No-ball! ${params.runs} run${params.runs === 1 ? "" : "s"} off ${params.bowler} (Free Hit next).`;
+  }
+  if (params.extraType === "bye") {
+    return `${params.bowler} to ${params.striker}, ${params.extras} bye${params.extras === 1 ? "" : "s"}.`;
+  }
+  if (params.extraType === "leg_bye") {
+    return `${params.bowler} to ${params.striker}, ${params.extras} leg bye${params.extras === 1 ? "" : "s"}.`;
+  }
+  if (params.batRuns === 6) {
+    return `${params.bowler} to ${params.striker}, SIX!`;
+  }
+  if (params.batRuns === 4) {
+    return `${params.bowler} to ${params.striker}, FOUR.`;
+  }
+  if (params.batRuns === 0) {
+    return `${params.bowler} to ${params.striker}, no run.`;
+  }
+  return `${params.bowler} to ${params.striker}, ${params.batRuns} run${params.batRuns === 1 ? "" : "s"}.`;
+}
+
+export async function getMatchCommentary(
+  prisma: PrismaClient,
+  params: {
+    matchId: string;
+    cycleId?: number;
+    innings?: 1 | 2;
+    filter?: CommentaryFilter;
+    cursorSeq?: number;
+    limit?: number;
+  },
+): Promise<{
+  matchId: string;
+  cycleId: number;
+  items: CommentaryItemDto[];
+  nextCursor: number | null;
+  hasMore: boolean;
+} | null> {
+  const match = await prisma.match.findUnique({
+    where: { id: params.matchId },
+    select: { id: true },
+  });
+  if (!match) return null;
+
+  const state = await prisma.matchState.findUnique({
+    where: { match_id: params.matchId },
+    select: { cycle_id: true },
+  });
+  if (!state) return null;
+
+  const cycle = params.cycleId
+    ? await prisma.matchCycle.findUnique({
+        where: { match_id_cycle_no: { match_id: params.matchId, cycle_no: params.cycleId } },
+      })
+    : await prisma.matchCycle.findUnique({ where: { id: state.cycle_id } });
+  if (!cycle) return null;
+
+  const players = await prisma.player.findMany({ select: { id: true, name: true } });
+  const playerNames = new Map(players.map((p) => [p.id, p.name]));
+
+  const limit = Math.max(1, Math.min(params.limit ?? 40, 100));
+  const where: Prisma.BallWhereInput = {
+    match_id: params.matchId,
+    cycle_id: cycle.id,
+    ...(params.innings ? { innings: params.innings } : {}),
+    ...(params.cursorSeq ? { seq: { lt: BigInt(params.cursorSeq) } } : {}),
+  };
+
+  if (params.filter === "wickets") {
+    where.dismissed_id = { not: null };
+  } else if (params.filter === "boundaries") {
+    where.bat_runs = { in: [4, 6] };
+  } else if (params.filter === "sixes") {
+    where.bat_runs = 6;
+  } else if (params.filter === "fours") {
+    where.bat_runs = 4;
+  } else if (params.filter === "extras") {
+    where.extra_type = { not: null };
+  }
+
+  const rows = await prisma.ball.findMany({
+    where,
+    orderBy: { seq: "desc" },
+    take: limit + 1,
+    include: {
+      via_Commentary_ball_id: {
+        select: { line: true, status: true },
+      },
+    },
+  });
+
+  const hasMore = rows.length > limit;
+  const pageRows = hasMore ? rows.slice(0, limit) : rows;
+  const nextCursor =
+    hasMore && pageRows.length > 0 ? toSafeNumber(pageRows[pageRows.length - 1]!.seq, "seq") : null;
+
+  const items: CommentaryItemDto[] = pageRows.map((b) => {
+    const striker = playerNames.get(b.striker) ?? "Batter";
+    const nonStriker = playerNames.get(b.non_striker) ?? "Non-Striker";
+    const bowler = playerNames.get(b.bowler) ?? "Bowler";
+    const dismissedName = b.dismissed_id ? (playerNames.get(b.dismissed_id) ?? "Batter") : null;
+    const isWicket = b.dismissed_id !== null;
+    const runs = b.bat_runs + b.extras;
+    const scoreObj =
+      b.score && typeof b.score === "object"
+        ? (b.score as { runs?: number; wickets?: number; legalBalls?: number; overs?: string })
+        : {};
+    const scoreLegalBalls = scoreObj.legalBalls ?? 0;
+    const legalBallInOver =
+      scoreLegalBalls % 6 === 0 && scoreLegalBalls > 0 ? 6 : scoreLegalBalls % 6;
+
+    return {
+      matchId: b.match_id,
+      cycleId: cycle.cycle_no,
+      innings: b.innings as 1 | 2,
+      seq: toSafeNumber(b.seq, "seq"),
+      over: b.over_no,
+      ball: b.is_legal ? legalBallInOver : scoreLegalBalls % 6,
+      deliveryInOver: b.delivery_in_over,
+      oversDisplay: scoreObj.overs ?? formatOvers(scoreLegalBalls),
+      striker,
+      nonStriker,
+      bowler,
+      runs,
+      batRuns: b.bat_runs,
+      extras: b.extras,
+      extraType: b.extra_type as CommentaryItemDto["extraType"],
+      isLegal: b.is_legal,
+      isWicket,
+      dismissalText: isWicket
+        ? `${dismissedName} (${(b.dismissal ?? "out").replace("_", " ")})`
+        : null,
+      factualLine: formatFactualBallLine({
+        bowler,
+        striker,
+        batRuns: b.bat_runs,
+        extras: b.extras,
+        runs,
+        extraType: b.extra_type,
+        isWicket,
+        dismissedName,
+        dismissalKind: b.dismissal,
+      }),
+      aiLine:
+        b.via_Commentary_ball_id?.status === "ready"
+          ? (b.via_Commentary_ball_id.line ?? null)
+          : null,
+      aiStatus: (b.via_Commentary_ball_id?.status as CommentaryItemDto["aiStatus"]) ?? null,
+      score: {
+        runs: scoreObj.runs ?? 0,
+        wickets: scoreObj.wickets ?? 0,
+        legalBalls: scoreLegalBalls,
+        overs: scoreObj.overs ?? formatOvers(scoreLegalBalls),
+      },
+      timestamp: b.created_at.toISOString(),
+    };
+  });
+
+  return {
+    matchId: params.matchId,
+    cycleId: cycle.cycle_no,
+    items,
+    nextCursor,
+    hasMore,
+  };
+}

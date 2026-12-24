@@ -120,6 +120,15 @@ export class WebsocketService implements OnModuleDestroy {
     } catch {
       // Ignore invalid APP_URL
     }
+    if (env.NODE_ENV !== "production") {
+      for (const o of Array.from(origins)) {
+        if (o.includes("://localhost")) {
+          origins.add(o.replace("://localhost", "://127.0.0.1"));
+        } else if (o.includes("://127.0.0.1")) {
+          origins.add(o.replace("://127.0.0.1", "://localhost"));
+        }
+      }
+    }
     this.allowedOrigins = origins;
 
     this.redisSub.on("message", (channel, message) => {
