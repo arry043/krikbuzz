@@ -245,6 +245,7 @@ jobs:
           REDIS_URL=redis://127.0.0.1:6379 \
           JWT_ACCESS_SECRET=ci_placeholder_access_secret_32_chars_min \
           JWT_REFRESH_SECRET=ci_placeholder_refresh_secret_32_chars_min \
+          AUTH_RATE_LIMIT_MAX=100 \
           node apps/api/dist/main.js > /tmp/ci-api.log 2>&1 &
           API_PID=$!
 
@@ -280,7 +281,7 @@ jobs:
             sleep 1
           done
 
-          for p in / /login /signup /profile /matches /matches/demo /matches/demo/scorecard /matches/demo/commentary /dev/design-system /dev/match-preview; do
+          for p in / /login /signup /profile /profile/predictions /profile/achievements /matches /matches/demo /matches/demo/scorecard /matches/demo/commentary /matches/demo/predictions /matches/demo/leaderboard /matches/demo/chat /dev/design-system /dev/match-preview; do
             curl -s -o /dev/null "http://127.0.0.1:3000$p" || true
           done
 
