@@ -16,7 +16,7 @@
 
 ## Deployment Steps
 
-1. Copy `.env.production.example` to `.env.production` on the target host and populate strong random secrets.
+1. Copy `infrastructure/production/env.production.example` to `.env.production` on the target host and populate strong random secrets.
 2. Run `npm run deploy:check && npm run deploy:validate`.
 3. Build and start: `docker compose -f infrastructure/production/compose.prod.yaml --env-file .env.production up -d --build`.
 4. Provision admin once: `docker compose -f infrastructure/production/compose.prod.yaml --env-file .env.production exec api-a node ...` or run `db:create-admin`.

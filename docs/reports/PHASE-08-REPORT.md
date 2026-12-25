@@ -7,7 +7,7 @@
 
 - `infrastructure/production/compose.prod.yaml` (dual `api-a`/`api-b`, `web`, `simulator`, `relay`, `worker`, `postgres`, password-protected `redis`, `migrate`, `proxy`)
 - `infrastructure/production/nginx/prod.conf` (`least_conn`, HTTP/1.1 WS upgrade, `proxy_buffering off`, `proxy_next_upstream_tries 1` on `/api/`)
-- `.env.production.example` (placeholder template only)
+- `infrastructure/production/env.production.example` (placeholder template only)
 - `scripts/deployment/{deploy-cli.mjs,backup-cli.mjs}` (`deploy:check`, `deploy:validate`, `deploy:smoke`, `deploy:rollback`, `db:backup`, `db:backup:verify`, `db:restore:check`)
 - `docs/{PRODUCTION_DEPLOYMENT.md,DNS_AND_TLS.md,BACKUP_AND_RESTORE.md}` and `docs/decisions/ADR-015-PRODUCTION-DEPLOYMENT.md`
 

@@ -15,7 +15,7 @@ All notable changes to Krikbuzz Live are documented in this file.
 
 ### Added
 
-- Added production Docker Compose topology (`infrastructure/production/compose.prod.yaml`), Nginx load-balancer config (`infrastructure/production/nginx/prod.conf`), and `.env.production.example`.
+- Added production Docker Compose topology (`infrastructure/production/compose.prod.yaml`), Nginx load-balancer config (`infrastructure/production/nginx/prod.conf`), and `infrastructure/production/env.production.example`.
 - Added `scripts/deployment/{deploy-cli.mjs,backup-cli.mjs}` (`deploy:check`, `deploy:validate`, `deploy:smoke`, `deploy:rollback`, `db:backup`, `db:backup:verify`, `db:restore:check`), [PRODUCTION_DEPLOYMENT.md](./docs/PRODUCTION_DEPLOYMENT.md), [DNS_AND_TLS.md](./docs/DNS_AND_TLS.md), [BACKUP_AND_RESTORE.md](./docs/BACKUP_AND_RESTORE.md), [ADR-015](./docs/decisions/ADR-015-PRODUCTION-DEPLOYMENT.md), and [PHASE-08-REPORT.md](./docs/reports/PHASE-08-REPORT.md) (local readiness verified; external VPS/DNS/TLS deferred).
 
 ## [0.7.0] — 2026-12-25 (PHASE-07)

@@ -4,7 +4,7 @@ import { runCommand } from "../utilities/lib.mjs";
 
 const cmd = process.argv[2] || "check";
 const PROD_COMPOSE = "infrastructure/production/compose.prod.yaml";
-const PROD_ENV_EXAMPLE = ".env.production.example";
+const PROD_ENV_EXAMPLE = "infrastructure/production/env.production.example";
 const PROD_ENV_FILE = process.env.PROD_ENV_FILE || PROD_ENV_EXAMPLE;
 const BASE_URL = process.env.VERIFY_BASE_URL || "http://127.0.0.1:8080";
 
