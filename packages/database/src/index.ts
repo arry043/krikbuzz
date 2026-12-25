@@ -15,3 +15,4 @@ export * from "./services/prediction.service";
 export * from "./services/chat.service";
 export * from "./services/ai-jobs.service";
 export * from "./services/ask.service";
+export * from "./services/push.service";

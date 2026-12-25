@@ -256,6 +256,14 @@ export default defineConfig({
           include: ["apps/web/tests/unit/voice.test.ts"],
         },
       },
+      {
+        test: {
+          name: "push",
+          environment: "node",
+          include: ["packages/database/tests/integration/push.test.ts"],
+          fileParallelism: false,
+        },
+      },
     ],
   },
 });

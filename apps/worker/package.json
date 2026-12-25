@@ -18,11 +18,13 @@
     "@krikbuzz/logger": "workspace:*",
     "@krikbuzz/realtime": "workspace:*",
     "@krikbuzz/redis": "workspace:*",
-    "bullmq": "^6.9.2"
+    "bullmq": "^6.9.2",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@krikbuzz/typescript-config": "workspace:*",
     "@types/node": "22.20.8",
+    "@types/web-push": "^3.6.4",
     "tsx": "4.23.16",
     "typescript": "5.9.3"
   }

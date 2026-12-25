@@ -9,6 +9,19 @@ export const metadata: Metadata = {
   title: "Krikbuzz Live — Every Ball. Every Moment. Live.",
   description:
     "Krikbuzz Live — The cricket edition. Real-time cricket match centre with AI commentary, predictions, and grounded answers.",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Krikbuzz Live",
+  },
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 export const viewport: Viewport = {

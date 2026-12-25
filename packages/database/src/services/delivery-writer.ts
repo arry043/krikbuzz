@@ -391,6 +391,31 @@ export async function commitNextDelivery(
       payload: ballDto as unknown as Prisma.InputJsonValue,
     });
 
+    if (d.dismissal) {
+      await enqueueOutboxEvent(tx, {
+        eventKey: `push:wicket:${options.matchId}:${nextSeq}`,
+        destination: "push",
+        matchId: options.matchId,
+        cycleId: cycle.id,
+        sourceSeq: nextSeqBigInt,
+        kind: "wicket_push",
+        payload: {
+          schemaVersion: 1,
+          type: "wicket",
+          eventId: `wicket:${options.matchId}:${cycle.cycle_no}:${nextSeq}`,
+          matchId: options.matchId,
+          cycleId: cycle.cycle_no,
+          ballId: createdBall.id,
+          ballSeq: nextSeq,
+          dismissedBatter: resolveName(roster, d.dismissal.dismissedPlayerId),
+          dismissalKind: d.dismissal.kind,
+          score: `${d.score.runs}/${d.score.wickets} (${d.score.overs} ov)`,
+          url: `/matches/${options.matchId}?cycle=${cycle.cycle_no}&seq=${nextSeq}`,
+          occurredAt: occurredAt.toISOString(),
+        } as unknown as Prisma.InputJsonValue,
+      });
+    }
+
     if (wasOverOpen) {
       await enqueueOutboxEvent(tx, {
         eventKey: `prediction_locked:${cycle.id}:${d.innings}:${d.over}`,

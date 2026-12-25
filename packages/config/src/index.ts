@@ -152,6 +152,7 @@ export const apiEnvSchema = baseServiceSchema
     GROQ_API_KEY: optionalNonEmptyString,
     VAPID_PUBLIC_KEY: optionalNonEmptyString,
     VAPID_PRIVATE_KEY: optionalNonEmptyString,
+    VAPID_SUBJECT: z.string().min(1).default("mailto:notifications@krikbuzz.arrry.in"),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === "production") {
@@ -197,6 +198,9 @@ export const workerEnvSchema = baseServiceSchema.extend({
   }, z.number().int().min(500).max(60000).default(8000)),
   GEMINI_API_KEY: optionalNonEmptyString,
   GROQ_API_KEY: optionalNonEmptyString,
+  VAPID_PUBLIC_KEY: optionalNonEmptyString,
+  VAPID_PRIVATE_KEY: optionalNonEmptyString,
+  VAPID_SUBJECT: z.string().min(1).default("mailto:notifications@krikbuzz.arrry.in"),
 });
 
 export type WorkerEnv = z.infer<typeof workerEnvSchema>;

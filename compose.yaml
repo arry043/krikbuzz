@@ -27,6 +27,7 @@ x-api-env: &api-env
   GROQ_API_KEY: ${GROQ_API_KEY:-}
   VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
   VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+  VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:notifications@krikbuzz.arrry.in}
 
 services:
   postgres:
@@ -224,6 +225,9 @@ services:
       AI_TIMEOUT_MS: ${AI_TIMEOUT_MS:-8000}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:notifications@krikbuzz.arrry.in}
     depends_on:
       postgres:
         condition: service_healthy
