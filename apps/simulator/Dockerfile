@@ -44,7 +44,8 @@ COPY packages ./packages
 COPY apps/simulator ./apps/simulator
 RUN pnpm --filter @krikbuzz/database exec prisma generate && \
     pnpm turbo run build --filter=@krikbuzz/simulator... && \
-    pnpm --filter @krikbuzz/simulator --prod deploy --legacy /prod/simulator
+    pnpm --filter @krikbuzz/simulator --prod deploy --legacy /prod/simulator && \
+    for d in /prod/simulator/node_modules/.pnpm/@prisma+client*/node_modules; do cp -r /app/node_modules/.pnpm/@prisma+client*/node_modules/.prisma "$d/"; done
 
 FROM node:22-alpine AS runner
 ENV NODE_ENV=production

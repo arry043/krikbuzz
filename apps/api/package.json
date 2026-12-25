@@ -10,6 +10,7 @@
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\""
   },
   "dependencies": {
+    "@krikbuzz/ai": "workspace:*",
     "@krikbuzz/config": "workspace:*",
     "@krikbuzz/contracts": "workspace:*",
     "@krikbuzz/database": "workspace:*",

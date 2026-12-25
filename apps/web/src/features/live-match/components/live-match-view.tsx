@@ -17,6 +17,7 @@ import {
 } from "@krikbuzz/ui";
 
 import { AccountMenu } from "@/features/auth";
+import { PredictionWidget } from "@/features/predictions/components/prediction-widget";
 import { usePreferencesStore } from "@/stores/preferences.store";
 import { useLiveMatch } from "../hooks/use-live-match";
 import { useLiveMatchStore } from "../stores/live-match.store";
@@ -344,8 +345,9 @@ function LiveMatchContent({
                   </section>
                 </div>
 
-                {/* Right Contextual Rail: Partnership, Latest Wicket, Match Context */}
+                {/* Right Contextual Rail: Prediction Widget, Partnership, Latest Wicket, Match Context */}
                 <aside aria-label="Match context" className="space-y-4 lg:col-span-4">
+                  <PredictionWidget matchId={matchId} />
                   <div className="rounded-[var(--kb-radius-md)] border border-[var(--kb-rule)] bg-[var(--kb-sheet)] p-4">
                     <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[var(--kb-ink-secondary)]">
                       Innings Summary

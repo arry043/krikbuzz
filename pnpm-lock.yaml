@@ -80,6 +80,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@krikbuzz/ai':
+        specifier: workspace:*
+        version: link:../../packages/ai
       '@krikbuzz/config':
         specifier: workspace:*
         version: link:../../packages/config

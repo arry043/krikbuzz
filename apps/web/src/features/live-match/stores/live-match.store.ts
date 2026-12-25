@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { Ball, MatchSummary, ScorecardResponse } from "@krikbuzz/contracts";
+import type { Ball, ChatMessage, MatchSummary, ScorecardResponse } from "@krikbuzz/contracts";
 import type { LiveFeedStatus } from "@krikbuzz/ui";
 
 export interface MatchStateSyncPayload {
@@ -33,10 +33,18 @@ export interface LiveMatchStoreState {
   resultBanner: string | null;
   lastUpdatedAt: number | null;
   lastHeartbeatAt: number | null;
+  leaderboardRevision: number;
+  predictionVersion: number;
+  chatMessages: ChatMessage[];
   errorMessage: string | null;
   setFeedStatus: (status: LiveFeedStatus) => void;
   setError: (message: string) => void;
   setScorecard: (scorecard: ScorecardResponse) => void;
+  bumpLeaderboardRevision: (revision: number) => void;
+  bumpPredictionVersion: () => void;
+  setChatMessages: (messages: ChatMessage[]) => void;
+  applyChatEvent: (message: ChatMessage) => void;
+  removeChatMessage: (messageId: string) => void;
   hydrateCheckpoint: (
     snapshot: MatchSummary,
     recentBalls: Ball[],
@@ -66,9 +74,17 @@ export const useLiveMatchStore = create<LiveMatchStoreState>((set) => ({
   resultBanner: null,
   lastUpdatedAt: null,
   lastHeartbeatAt: null,
+  leaderboardRevision: 0,
+  predictionVersion: 0,
+  chatMessages: [],
   errorMessage: null,
 
   setFeedStatus: (feedStatus) => set({ feedStatus }),
+  bumpLeaderboardRevision: (revision) =>
+    set((state) => ({
+      leaderboardRevision: Math.max(state.leaderboardRevision, revision),
+    })),
+  bumpPredictionVersion: () => set((state) => ({ predictionVersion: state.predictionVersion + 1 })),
 
   setError: (errorMessage) =>
     set((state) => ({
@@ -184,4 +200,21 @@ export const useLiveMatchStore = create<LiveMatchStoreState>((set) => ({
     }),
 
   setResultBanner: (resultBanner) => set({ resultBanner }),
+
+  setChatMessages: (chatMessages) => set({ chatMessages }),
+
+  applyChatEvent: (message) =>
+    set((state) => {
+      if (state.chatMessages.some((m) => m.id === message.id)) {
+        return state;
+      }
+      return {
+        chatMessages: [...state.chatMessages, message].slice(-200),
+      };
+    }),
+
+  removeChatMessage: (messageId) =>
+    set((state) => ({
+      chatMessages: state.chatMessages.filter((m) => m.id !== messageId),
+    })),
 }));

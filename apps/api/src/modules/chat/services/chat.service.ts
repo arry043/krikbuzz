@@ -1,0 +1,161 @@
+import crypto from "node:crypto";
+import { HttpStatus, Inject, Injectable } from "@nestjs/common";
+import type { Response } from "express";
+
+import { ModerationService, ModerationUnavailableError } from "@krikbuzz/ai";
+import type {
+  ChatHistoryResponse,
+  ChatMessage,
+  ErrorCode,
+  PostChatRequest,
+  ReportChatMessageRequest,
+  ReportChatMessageResponse,
+} from "@krikbuzz/contracts";
+import {
+  ChatDomainError,
+  createApprovedChatMessage,
+  listChatMessages,
+  recordModerationOutcomeLog,
+  removeChatMessageAdmin,
+  reportChatMessage,
+} from "@krikbuzz/database";
+
+import { AppApiException } from "../../../common/exceptions/api.exception";
+import { DatabaseService } from "../../database/database.service";
+import { ChatRateLimitService } from "./chat-rate-limit.service";
+
+@Injectable()
+export class ChatService {
+  private readonly moderation: ModerationService;
+
+  constructor(
+    @Inject(DatabaseService) private readonly db: DatabaseService,
+    @Inject(ChatRateLimitService) private readonly rateLimit: ChatRateLimitService,
+  ) {
+    this.moderation = new ModerationService({
+      allowLocalRulesFallback: process.env.MODERATION_ALLOW_LOCAL_RULES !== "false",
+    });
+  }
+
+  async postMessage(
+    matchId: string,
+    userId: string,
+    body: PostChatRequest,
+    response?: Response,
+  ): Promise<ChatMessage> {
+    const requestId = crypto.randomUUID();
+    await this.rateLimit.consumeOrThrow(matchId, userId, response);
+
+    let decision;
+    try {
+      decision = await this.moderation.moderateMessage(body.text);
+    } catch (err) {
+      await recordModerationOutcomeLog(this.db.prisma, {
+        matchId,
+        userId,
+        decision: "error",
+        category: "provider_unavailable",
+        requestId,
+      }).catch(() => {});
+
+      if (err instanceof ModerationUnavailableError) {
+        throw new AppApiException(
+          HttpStatus.SERVICE_UNAVAILABLE,
+          "MODERATION_UNAVAILABLE",
+          err.message,
+        );
+      }
+      throw new AppApiException(
+        HttpStatus.SERVICE_UNAVAILABLE,
+        "MODERATION_UNAVAILABLE",
+        "Moderation service failed.",
+      );
+    }
+
+    if (!decision.allowed) {
+      await recordModerationOutcomeLog(this.db.prisma, {
+        matchId,
+        userId,
+        decision: "rejected",
+        category: decision.category,
+        requestId,
+      }).catch(() => {});
+
+      throw new AppApiException(
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        "MESSAGE_BLOCKED",
+        decision.reason || "Message violates community guidelines.",
+        { category: decision.category },
+      );
+    }
+
+    try {
+      return await createApprovedChatMessage(this.db.prisma, {
+        matchId,
+        userId,
+        text: body.text,
+        category: decision.category,
+        requestId,
+      });
+    } catch (err) {
+      if (err instanceof ChatDomainError) {
+        throw new AppApiException(err.statusCode, err.code as ErrorCode, err.message);
+      }
+      throw err;
+    }
+  }
+
+  async getHistory(matchId: string, before?: string, limit?: number): Promise<ChatHistoryResponse> {
+    const res = await listChatMessages(this.db.prisma, { matchId, before, limit });
+    if (!res) {
+      throw new AppApiException(
+        HttpStatus.NOT_FOUND,
+        "MATCH_NOT_FOUND",
+        `Match '${matchId}' not found.`,
+      );
+    }
+    return res;
+  }
+
+  async reportMessage(
+    matchId: string,
+    messageId: string,
+    reporterUserId: string,
+    body: ReportChatMessageRequest,
+  ): Promise<ReportChatMessageResponse> {
+    try {
+      return await reportChatMessage(this.db.prisma, {
+        matchId,
+        messageId,
+        reporterUserId,
+        reason: body.reason,
+        requestId: crypto.randomUUID(),
+      });
+    } catch (err) {
+      if (err instanceof ChatDomainError) {
+        throw new AppApiException(err.statusCode, err.code as ErrorCode, err.message);
+      }
+      throw err;
+    }
+  }
+
+  async removeMessageAdmin(
+    matchId: string,
+    messageId: string,
+    adminUserId: string,
+  ): Promise<{ removed: boolean; messageId: string }> {
+    try {
+      return await removeChatMessageAdmin(this.db.prisma, {
+        matchId,
+        messageId,
+        adminUserId,
+        requestId: crypto.randomUUID(),
+      });
+    } catch (err) {
+      if (err instanceof ChatDomainError) {
+        throw new AppApiException(err.statusCode, err.code as ErrorCode, err.message);
+      }
+      throw err;
+    }
+  }
+}

@@ -11,3 +11,5 @@ export * from "./repositories/balls.repository";
 export * from "./repositories/outbox.repository";
 export * from "./services/delivery-writer";
 export * from "./services/match-query.service";
+export * from "./services/prediction.service";
+export * from "./services/chat.service";

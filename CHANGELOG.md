@@ -2,6 +2,31 @@
 
 All notable changes to Krikbuzz Live are documented in this file.
 
+## [0.9.0] — 2026-12-25 (PHASE-09)
+
+### Added
+
+- Implemented `@krikbuzz/ai` with `GeminiProvider`, `GroqProvider`, `CircuitBreaker`, `ConcurrencyLimiter`, `withRetry`, `normalizeModerationText`, and multilingual English/Hindi/Hinglish `ModerationService` (fail-closed `503 MODERATION_UNAVAILABLE`).
+- Implemented Redis Lua sliding-window chat rate limiting (`5` attempts / `10s` per `matchId:userId` across `api-a` and `api-b`), `POST/GET/DELETE /api/matches/:id/chat`, `POST /api/matches/:id/chat/:messageId/report`, and atomic `chat` / `chat_removed` outbox events.
+- Built `/matches/[id]/chat` in `@krikbuzz/web` with emoji picker, Enter/Shift+Enter + IME guard, unread jump-to-latest pill, `422`/`429`/`503` banners, and report/admin-remove actions.
+- Added `packages/ai/tests/moderation.test.ts`, `apps/api/src/modules/chat/tests/chat-distributed.test.ts`, `tests/e2e/chat.e2e.spec.ts`, `tests/load/mixed-realtime.mjs`, `verify:phase09`, [ADR-016](./docs/decisions/ADR-016-AI-PROVIDER-RESILIENCE.md)–[ADR-018](./docs/decisions/ADR-018-MULTILINGUAL-MODERATION.md), and [PHASE-09-REPORT.md](./docs/reports/PHASE-09-REPORT.md).
+
+## [0.8.0] — 2026-12-25 (PHASE-08)
+
+### Added
+
+- Added production Docker Compose topology (`infrastructure/production/compose.prod.yaml`), Nginx load-balancer config (`infrastructure/production/nginx/prod.conf`), and `.env.production.example`.
+- Added `scripts/deployment/{deploy-cli.mjs,backup-cli.mjs}` (`deploy:check`, `deploy:validate`, `deploy:smoke`, `deploy:rollback`, `db:backup`, `db:backup:verify`, `db:restore:check`), [PRODUCTION_DEPLOYMENT.md](./docs/PRODUCTION_DEPLOYMENT.md), [DNS_AND_TLS.md](./docs/DNS_AND_TLS.md), [BACKUP_AND_RESTORE.md](./docs/BACKUP_AND_RESTORE.md), [ADR-015](./docs/decisions/ADR-015-PRODUCTION-DEPLOYMENT.md), and [PHASE-08-REPORT.md](./docs/reports/PHASE-08-REPORT.md) (local readiness verified; external VPS/DNS/TLS deferred).
+
+## [0.7.0] — 2026-12-25 (PHASE-07)
+
+### Added
+
+- Implemented over-prediction scoring (`0-5`, `6-10`, `11+`, `10`/`3`/`0` matrix), accuracy, and achievements in `@krikbuzz/cricket-engine`.
+- Implemented atomic `match_state -> over` row locking, first-attempt delivery locking (including wides/no-balls), idempotent over settlement, incomplete-over voiding, cycle/all-time leaderboards, X6 crowd distribution, and X7 personal analytics in `@krikbuzz/database` and `@krikbuzz/api`.
+- Built `/matches/[id]/predictions`, `/matches/[id]/leaderboard`, `/profile/predictions`, `/profile/achievements`, and `<PredictionWidget />` in `@krikbuzz/web`.
+- Added `packages/cricket-engine/tests/predictions.test.ts`, `packages/database/tests/integration/predictions-race.test.ts`, `apps/api/src/modules/predictions/tests/predictions-api.test.ts`, `tests/e2e/predictions.e2e.spec.ts`, `verify:phase07`, [ADR-013](./docs/decisions/ADR-013-PREDICTION-WINDOW-LOCKING.md)–[ADR-014](./docs/decisions/ADR-014-LEADERBOARD-RANKING.md), and [PHASE-07-REPORT.md](./docs/reports/PHASE-07-REPORT.md).
+
 ## [0.6.0] — 2026-12-24 (PHASE-06)
 
 ### Added

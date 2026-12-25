@@ -23,6 +23,21 @@ export function MatchNav({ matchId }: MatchNavProps) {
       href: `${base}/commentary`,
       active: pathname === `${base}/commentary`,
     },
+    {
+      label: "Predict",
+      href: `${base}/predictions`,
+      active: pathname === `${base}/predictions`,
+    },
+    {
+      label: "Leaderboard",
+      href: `${base}/leaderboard`,
+      active: pathname === `${base}/leaderboard`,
+    },
+    {
+      label: "Chat",
+      href: `${base}/chat`,
+      active: pathname === `${base}/chat`,
+    },
     { label: "Matches", href: "/matches", active: pathname === "/matches" },
   ];
 

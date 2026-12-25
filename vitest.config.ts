@@ -81,7 +81,7 @@ export default defineConfig({
           name: "database",
           environment: "node",
           include: ["packages/database/tests/integration/**/*.test.ts"],
-          exclude: ["**/simulation.test.ts"],
+          exclude: ["**/simulation.test.ts", "**/predictions-race.test.ts"],
           fileParallelism: false,
         },
       },
@@ -189,6 +189,44 @@ export default defineConfig({
           environment: "jsdom",
           setupFiles: ["./packages/ui/tests/setup.ts"],
           include: ["apps/web/tests/components/match-centre.test.tsx"],
+        },
+      },
+      {
+        test: {
+          name: "predictions-engine",
+          environment: "node",
+          include: ["packages/cricket-engine/tests/predictions*.test.ts"],
+        },
+      },
+      {
+        test: {
+          name: "predictions-db",
+          environment: "node",
+          include: ["packages/database/tests/integration/predictions*.test.ts"],
+          fileParallelism: false,
+        },
+      },
+      {
+        test: {
+          name: "predictions-api",
+          environment: "node",
+          include: ["apps/api/src/modules/predictions/tests/**/*.test.ts"],
+          fileParallelism: false,
+        },
+      },
+      {
+        test: {
+          name: "ai",
+          environment: "node",
+          include: ["packages/ai/tests/**/*.test.ts"],
+        },
+      },
+      {
+        test: {
+          name: "chat",
+          environment: "node",
+          include: ["apps/api/src/modules/chat/tests/**/*.test.ts"],
+          fileParallelism: false,
         },
       },
     ],

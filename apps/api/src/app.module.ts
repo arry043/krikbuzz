@@ -7,15 +7,28 @@ import { createLogger } from "@krikbuzz/logger";
 import { ApiExceptionFilter } from "./common/filters/api-exception.filter";
 import { API_ENV_TOKEN, LOGGER_TOKEN } from "./config/app-config.tokens";
 import { AuthModule } from "./modules/auth/auth.module";
+import { ChatModule } from "./modules/chat/chat.module";
 import { DatabaseModule } from "./modules/database/database.module";
 import { HealthModule } from "./modules/health/health.module";
+import { LeaderboardModule } from "./modules/leaderboard/leaderboard.module";
 import { MatchesModule } from "./modules/matches/matches.module";
+import { PredictionsModule } from "./modules/predictions/predictions.module";
 import { UsersModule } from "./modules/users/users.module";
 import { WebsocketModule } from "./modules/websocket/websocket.module";
 
 @Global()
 @Module({
-  imports: [DatabaseModule, HealthModule, UsersModule, AuthModule, MatchesModule, WebsocketModule],
+  imports: [
+    DatabaseModule,
+    HealthModule,
+    UsersModule,
+    AuthModule,
+    ChatModule,
+    MatchesModule,
+    PredictionsModule,
+    LeaderboardModule,
+    WebsocketModule,
+  ],
   providers: [
     {
       provide: API_ENV_TOKEN,

@@ -45,7 +45,8 @@ COPY packages ./packages
 COPY apps/api ./apps/api
 RUN pnpm --filter @krikbuzz/database exec prisma generate && \
     pnpm turbo run build --filter=@krikbuzz/api... && \
-    pnpm --filter @krikbuzz/api --prod deploy --legacy /prod/api
+    pnpm --filter @krikbuzz/api --prod deploy --legacy /prod/api && \
+    for d in /prod/api/node_modules/.pnpm/@prisma+client*/node_modules; do cp -r /app/node_modules/.pnpm/@prisma+client*/node_modules/.prisma "$d/"; done
 
 FROM node:22-alpine AS runner
 ENV NODE_ENV=production

@@ -19,6 +19,10 @@ import {
   runSerializableRetryTransaction,
 } from "../transactions";
 import { toSafeNumber } from "../utilities/bigint";
+import {
+  settleCompletedOverPredictions,
+  voidUnsettledInningsPredictions,
+} from "./prediction.service";
 
 export interface CommitDeliveryOptions {
   matchId: string;
@@ -402,6 +406,17 @@ export async function commitNextDelivery(
           finalSeq: nextSeq,
         },
       });
+
+      await settleCompletedOverPredictions(tx, {
+        matchId: options.matchId,
+        cycleUuid: cycle.id,
+        cycleNo: cycle.cycle_no,
+        innings: d.innings,
+        overNo: d.over,
+        overRuns: applied.overRunsTotal,
+        resolvedSeq: nextSeqBigInt,
+        nextRevision: state.revision + 1n,
+      });
     }
 
     // 9. Handle next state, innings transition, or cycle rollover
@@ -418,23 +433,43 @@ export async function commitNextDelivery(
     } | null = null;
 
     if (!applied.inningsCompleted) {
-      if (applied.overCompleted) {
-        await tx.over.create({
-          data: {
+      // Prepare the next eligible future over window while the current over is in progress
+      const upcomingOverNo = applied.overCompleted ? finalSnapshot.over : d.over + 1;
+      if (upcomingOverNo <= 20) {
+        await tx.over.upsert({
+          where: {
+            cycle_id_innings_over_no: {
+              cycle_id: cycle.id,
+              innings: d.innings,
+              over_no: upcomingOverNo,
+            },
+          },
+          create: {
             cycle_id: cycle.id,
             innings: d.innings,
-            over_no: finalSnapshot.over,
+            over_no: upcomingOverNo,
             status: "open",
           },
+          update: {},
         });
+        nextWindow = {
+          cycleId: cycle.cycle_no,
+          innings: d.innings,
+          over: upcomingOverNo,
+          status: "open",
+        };
+      } else {
+        nextWindow = null;
       }
-      nextWindow = {
-        cycleId: cycle.cycle_no,
-        innings: finalSnapshot.innings,
-        over: finalSnapshot.over,
-        status: "open",
-      };
     } else {
+      // Void any incomplete current over or unplayed future over predictions in this innings
+      await voidUnsettledInningsPredictions(tx, {
+        cycleUuid: cycle.id,
+        innings: d.innings,
+        resolvedSeq: nextSeqBigInt,
+        settledAt: occurredAt,
+      });
+
       // Emit innings_complete
       await enqueueOutboxEvent(tx, {
         eventKey: `innings_complete:${cycle.id}:${d.innings}`,

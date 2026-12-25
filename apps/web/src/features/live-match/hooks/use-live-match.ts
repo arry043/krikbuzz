@@ -145,8 +145,19 @@ export function useLiveMatch(matchId = "demo") {
           useLiveMatchStore.setState({ lastHeartbeatAt: Date.now() });
         } else if (evt.type === "match_complete") {
           useLiveMatchStore.getState().setResultBanner(evt.result.marginText);
+          useLiveMatchStore.getState().bumpPredictionVersion();
         } else if (evt.type === "match_started") {
           void refreshScorecard(evt.cycleId);
+          useLiveMatchStore.getState().bumpPredictionVersion();
+        } else if (evt.type === "prediction_locked" || evt.type === "over_complete") {
+          useLiveMatchStore.getState().bumpPredictionVersion();
+        } else if (evt.type === "leaderboard") {
+          useLiveMatchStore.getState().bumpLeaderboardRevision(evt.revision);
+          useLiveMatchStore.getState().bumpPredictionVersion();
+        } else if (evt.type === "chat") {
+          useLiveMatchStore.getState().applyChatEvent(evt.message);
+        } else if (evt.type === "chat_removed") {
+          useLiveMatchStore.getState().removeChatMessage(evt.messageId);
         }
       };
 

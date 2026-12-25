@@ -37,7 +37,7 @@ describe("Monorepo shared package exports", () => {
     expect(getMatchEventsChannel("development", "demo")).toBe(
       "krikbuzz:development:match:demo:events",
     );
-    expect(AI_PACKAGE_STATUS.state).toBe("pending");
+    expect(AI_PACKAGE_STATUS.moderationReady).toBe(true);
     expect(typeof loadApiEnv).toBe("function");
     expect(typeof createLogger).toBe("function");
   });
