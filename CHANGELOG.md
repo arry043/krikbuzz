@@ -2,6 +2,31 @@
 
 All notable changes to Krikbuzz Live are documented in this file.
 
+## [0.14.0] — 2026-12-26 (PHASE-14)
+
+### Added
+
+- Implemented unified `/settings` and `/settings/notifications` with English/Hindi (`hi` Devanagari) localization (`X9`), global keyboard shortcuts (`L`, `S`, `A`, `?`, `Escape`), Data Saver mode (`X10`), and Fan Connection Diagnostics (`X11`).
+- Implemented server-enforced Admin Console (`/admin`, `/admin/matches`, `/admin/simulator`, `/admin/moderation`, `/admin/users`, `/admin/system`), `CHAT_RESTRICTED` enforcement in `ChatService`, idempotent audited single-step simulator control, and live PostgreSQL/Redis/outbox/push operator diagnostics.
+- Added `apps/api/src/modules/admin/tests/admin-authorization.test.ts`, `apps/web/tests/unit/i18n.test.ts`, `tests/e2e/routes-23.e2e.spec.ts`, and [PHASE-14-REPORT.md](./docs/reports/PHASE-14-REPORT.md).
+
+## [0.13.0] — 2026-12-26 (PHASE-13)
+
+### Added
+
+- Implemented pure deterministic cricket analytics in `@krikbuzz/cricket-engine` (`computeManhattan`, `computeWorm`, `computeRunRateSeries`, `computeScoringDistribution`, `computeWagonWheel`, `computeRollingMomentum`, `selectVerifiedTurningPoint`).
+- Implemented sequence-bounded historical snapshot reconstruction & attempt-level replay (`GET /api/matches/:id/history`, `/snapshot`, `/insights`) in `@krikbuzz/database` and `@krikbuzz/api`.
+- Built `/matches/[id]/insights` with delivery-attempt scrubber, accessible chart tables, `?cycle=&seq=` historical snapshot deep links in `LiveMatchView`, independent live cursor preservation, and `ShareSnapshotButton` (`X8`).
+- Added `packages/cricket-engine/tests/analytics.test.ts`, `tests/e2e/insights-replay.e2e.spec.ts`, and [PHASE-13-REPORT.md](./docs/reports/PHASE-13-REPORT.md).
+
+## [0.12.0] — 2026-12-26 (PHASE-12)
+
+### Added
+
+- Completed `manifest.webmanifest`, generated PNG icons (`192x192`, `512x512`, maskable `512x512`, `apple-touch-icon.png`), coordinated `/sw.js` service worker, `usePwa()`, `InstallAppButton`, and `/offline` fallback route (`B2`).
+- Implemented SSRF-safe Web Push subscriptions, durable `push` outbox wicket events, isolated BullMQ `krikbuzz_<env>_push-wickets` worker with `(subscription_id, ball_id)` deduplication and `404`/`410` expiry cleanup (`B1`).
+- Added `packages/database/tests/integration/push.test.ts`, `tests/e2e/pwa-offline.e2e.spec.ts`, and [PHASE-12-REPORT.md](./docs/reports/PHASE-12-REPORT.md).
+
 ## [0.11.0] — 2026-12-25 (PHASE-11)
 
 ### Added

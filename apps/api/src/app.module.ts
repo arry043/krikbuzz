@@ -7,6 +7,7 @@ import { createLogger } from "@krikbuzz/logger";
 import { ApiExceptionFilter } from "./common/filters/api-exception.filter";
 import { API_ENV_TOKEN, LOGGER_TOKEN } from "./config/app-config.tokens";
 import { AiModule } from "./modules/ai/ai.module";
+import { AdminModule } from "./modules/admin/admin.module";
 import { AskModule } from "./modules/ask/ask.module";
 import { AuthModule } from "./modules/auth/auth.module";
 import { ChatModule } from "./modules/chat/chat.module";
@@ -25,6 +26,7 @@ import { WebsocketModule } from "./modules/websocket/websocket.module";
     DatabaseModule,
     HealthModule,
     UsersModule,
+    AdminModule,
     AiModule,
     AskModule,
     AuthModule,

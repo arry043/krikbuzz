@@ -17,3 +17,4 @@ export * from "./services/ai-jobs.service";
 export * from "./services/ask.service";
 export * from "./services/push.service";
 export * from "./services/history.service";
+export * from "./services/admin.service";

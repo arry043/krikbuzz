@@ -116,7 +116,7 @@ export function InsightsView({ matchId }: { matchId: string }) {
   }, [insights]);
 
   return (
-    <div className="space-y-6">
+    <main id="main-content" tabIndex={-1} className="space-y-6 focus:outline-none">
       {/* Header & Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--kb-rule)] pb-4">
         <div>
@@ -582,7 +582,12 @@ export function InsightsView({ matchId }: { matchId: string }) {
                   })}
                 </svg>
                 {showTables ? (
-                  <div className="max-h-44 w-full overflow-y-auto">
+                  <div
+                    tabIndex={0}
+                    role="region"
+                    aria-label="Recorded shot metadata table"
+                    className="max-h-44 w-full overflow-y-auto focus:outline-2 focus:outline-[var(--kb-pitch)]"
+                  >
                     <table className="w-full text-left text-xs">
                       <caption className="sr-only">Recorded shot metadata</caption>
                       <thead>
@@ -654,6 +659,6 @@ export function InsightsView({ matchId }: { matchId: string }) {
           </div>
         </div>
       )}
-    </div>
+    </main>
   );
 }

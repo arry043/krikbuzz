@@ -271,6 +271,21 @@ export default defineConfig({
           include: ["packages/cricket-engine/tests/analytics.test.ts"],
         },
       },
+      {
+        test: {
+          name: "i18n",
+          environment: "node",
+          include: ["apps/web/tests/unit/i18n.test.ts"],
+        },
+      },
+      {
+        test: {
+          name: "admin",
+          environment: "node",
+          include: ["apps/api/src/modules/admin/tests/**/*.test.ts"],
+          fileParallelism: false,
+        },
+      },
     ],
   },
 });

@@ -44,6 +44,19 @@ export class ChatService {
     response?: Response,
   ): Promise<ChatMessage> {
     const requestId = crypto.randomUUID();
+
+    const userRecord = await this.db.prisma.user.findUnique({
+      where: { id: userId },
+      select: { restricted_until: true },
+    });
+    if (userRecord?.restricted_until && userRecord.restricted_until.getTime() > Date.now()) {
+      throw new AppApiException(
+        HttpStatus.FORBIDDEN,
+        "CHAT_RESTRICTED",
+        `Your account is restricted from posting chat messages until ${userRecord.restricted_until.toISOString()}.`,
+      );
+    }
+
     await this.rateLimit.consumeOrThrow(matchId, userId, response);
 
     let decision;

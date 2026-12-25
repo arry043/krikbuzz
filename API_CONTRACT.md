@@ -244,3 +244,15 @@ Use a stable machine code, safe display message and request ID. Optional details
 - [ ] Verify push subscribe and removal, offline cold start and ordered catch-up, voice transcript and text fallback. Record actual browser, commit and evidence.
 
 These are release gates. Run them against the implementation before reporting compliance.
+
+## 10. PHASE-12 to PHASE-14 Extensions (Non-breaking)
+
+- `GET /api/notifications/public-key` (Public): `{ configured: boolean, publicKey: string | null }`
+- `GET /api/notifications/status` (Bearer): `{ configured, publicKey, subscriptions: [{ subscriptionId, matchId, enabled, endpointHost, createdAt }] }`
+- `DELETE /api/notifications/subscriptions/:id` (Bearer): idempotent `204`
+- `GET /api/matches/:id/history` (Public, `?cycleId=&innings=&limit=`): `{ matchId, cycleId, attempts }`
+- `GET /api/matches/:id/snapshot` (Public, `?cycleId=&seq=`): sequence-bounded `HistoricalSnapshotResult`
+- `GET /api/matches/:id/insights` (Public, `?cycleId=&innings=&seq=`): `{ matchId, cycleId, innings, lastSeq, target, analytics, partnerships, fallOfWickets }`
+- `GET /api/admin/reports`, `PATCH /api/admin/reports/:id` (Admin Bearer)
+- `GET /api/admin/users`, `POST /api/admin/users/:id/restriction` (Admin Bearer)
+- `GET /api/admin/matches/:id`, `POST /api/admin/simulator/step`, `GET /api/admin/audit-logs`, `GET /api/admin/system` (Admin Bearer)
