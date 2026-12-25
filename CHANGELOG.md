@@ -2,6 +2,23 @@
 
 All notable changes to Krikbuzz Live are documented in this file.
 
+## [0.11.0] — 2026-12-25 (PHASE-11)
+
+### Added
+
+- Implemented grounded Ask the Match (`AskIntentExtractor` with injection protection & English/Hindi deterministic fallback, `RepeatableRead` snapshot execution in `@krikbuzz/database`, tie-aware `getTopScorers`/`getTopWicketTakers`/`getChaseEquation`, private `AskHistory`, and shared Redis `AskRateLimitService`).
+- Built `/matches/[id]/ask` in `@krikbuzz/web` with contextual suggestions, Hindi support, source-sequence evidence display, and optional Voice Ask the Match (`useVoiceAsk`, `en-IN`/`hi-IN` Web Speech API, cricket-aware `speechSynthesis` formatting, and full text fallback).
+- Added `packages/ai/tests/ask-intent.test.ts`, `apps/api/src/modules/ask/tests/ask-oracle.test.ts`, `apps/web/tests/unit/voice.test.ts`, `tests/e2e/ask-voice.e2e.spec.ts`, `verify:phase11`, [ADR-021](./docs/decisions/ADR-021-ASK-THE-MATCH-VOICE.md), and [PHASE-11-REPORT.md](./docs/reports/PHASE-11-REPORT.md).
+
+## [0.10.0] — 2026-12-25 (PHASE-10)
+
+### Added
+
+- Implemented isolated BullMQ AI queues (`ai-commentary`, `ai-innings-summary`) and durable `ai` outbox dispatch/reconciliation in `@krikbuzz/worker` and `@krikbuzz/database`.
+- Implemented `CommentaryGeneratorService` + `validateCommentaryOutput`, `InningsSummaryGeneratorService` + `validateInningsSummaryOutput` (enforcing exactly 3 distinct evidence-linked highlights), and Redis-backed `AiBudgetService` in `@krikbuzz/ai`.
+- Added `GET /api/matches/:id/innings/:innings/summary`, `GET /api/matches/:id/innings/:innings/highlights`, `GET /api/ai/diagnostics`, live `commentary`/`innings_summary` WebSocket updates, and `InningsSummaryCard`.
+- Added `packages/ai/tests/commentary-summary.test.ts`, `packages/database/tests/integration/ai-reconciliation.test.ts`, `verify:phase10`, [ADR-019](./docs/decisions/ADR-019-AI-COMMENTARY-GROUNDING.md)–[ADR-020](./docs/decisions/ADR-020-INNINGS-SUMMARIES.md), and [PHASE-10-REPORT.md](./docs/reports/PHASE-10-REPORT.md).
+
 ## [0.9.0] — 2026-12-25 (PHASE-09)
 
 ### Added

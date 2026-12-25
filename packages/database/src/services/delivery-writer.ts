@@ -146,8 +146,8 @@ export async function commitNextDelivery(
         })
       : null;
 
-    // 1. Persist immutable delivery
-    await tx.ball.create({
+    // 1. Persist immutable delivery + pending commentary + durable AI work intent
+    const createdBall = await tx.ball.create({
       data: {
         match_id: options.matchId,
         cycle_id: cycle.id,
@@ -167,6 +167,31 @@ export async function commitNextDelivery(
         shot: d.shot ? (d.shot as unknown as Prisma.InputJsonValue) : Prisma.JsonNull,
         score: d.score as unknown as Prisma.InputJsonValue,
         occurred_at: occurredAt,
+      },
+    });
+
+    await tx.commentary.create({
+      data: {
+        ball_id: createdBall.id,
+        status: "pending",
+      },
+    });
+
+    await enqueueOutboxEvent(tx, {
+      eventKey: `ai_commentary:${options.matchId}:${nextSeq}`,
+      destination: "ai",
+      matchId: options.matchId,
+      cycleId: cycle.id,
+      sourceSeq: nextSeqBigInt,
+      kind: "ai_commentary",
+      payload: {
+        schemaVersion: 1,
+        matchId: options.matchId,
+        cycleId: cycle.id,
+        cycleNo: cycle.cycle_no,
+        innings: d.innings,
+        ballSeq: nextSeq,
+        ballId: createdBall.id,
       },
     });
 
@@ -470,7 +495,7 @@ export async function commitNextDelivery(
         settledAt: occurredAt,
       });
 
-      // Emit innings_complete
+      // Emit innings_complete + durable AI innings summary work intent
       await enqueueOutboxEvent(tx, {
         eventKey: `innings_complete:${cycle.id}:${d.innings}`,
         destination: "realtime",
@@ -485,6 +510,30 @@ export async function commitNextDelivery(
           innings: d.innings,
           finalSeq: nextSeq,
           score: d.score as unknown as Prisma.InputJsonValue,
+        },
+      });
+
+      await tx.inningsSummary.upsert({
+        where: { innings_id: inningsRow.id },
+        create: { innings_id: inningsRow.id, status: "pending" },
+        update: {},
+      });
+
+      await enqueueOutboxEvent(tx, {
+        eventKey: `ai_summary:${cycle.id}:${d.innings}`,
+        destination: "ai",
+        matchId: options.matchId,
+        cycleId: cycle.id,
+        sourceSeq: nextSeqBigInt,
+        kind: "ai_innings_summary",
+        payload: {
+          schemaVersion: 1,
+          matchId: options.matchId,
+          cycleId: cycle.id,
+          cycleNo: cycle.cycle_no,
+          innings: d.innings,
+          inningsId: inningsRow.id,
+          finalSeq: nextSeq,
         },
       });
 

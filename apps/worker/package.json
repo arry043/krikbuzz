@@ -12,11 +12,13 @@
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\""
   },
   "dependencies": {
+    "@krikbuzz/ai": "workspace:*",
     "@krikbuzz/config": "workspace:*",
     "@krikbuzz/database": "workspace:*",
     "@krikbuzz/logger": "workspace:*",
     "@krikbuzz/realtime": "workspace:*",
-    "@krikbuzz/redis": "workspace:*"
+    "@krikbuzz/redis": "workspace:*",
+    "bullmq": "^6.9.2"
   },
   "devDependencies": {
     "@krikbuzz/typescript-config": "workspace:*",

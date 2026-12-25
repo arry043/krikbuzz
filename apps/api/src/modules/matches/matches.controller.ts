@@ -123,6 +123,30 @@ export class MatchesController {
     });
   }
 
+  @Public()
+  @Get(":id/innings/:innings/summary")
+  @HttpCode(HttpStatus.OK)
+  @Header("Cache-Control", "no-store")
+  getInningsSummary(
+    @Param("id") matchId: string,
+    @Param("innings") innings: string,
+    @Query("cycleId") cycleId?: string | string[],
+  ) {
+    return this.matchesService.getInningsSummary(matchId, innings, cycleId);
+  }
+
+  @Public()
+  @Get(":id/innings/:innings/highlights")
+  @HttpCode(HttpStatus.OK)
+  @Header("Cache-Control", "no-store")
+  getInningsHighlights(
+    @Param("id") matchId: string,
+    @Param("innings") innings: string,
+    @Query("cycleId") cycleId?: string | string[],
+  ) {
+    return this.matchesService.getInningsHighlights(matchId, innings, cycleId);
+  }
+
   @Post(":id/simulate")
   @Roles("admin")
   @HttpCode(HttpStatus.OK)

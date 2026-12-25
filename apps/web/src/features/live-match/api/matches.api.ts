@@ -1,9 +1,11 @@
 import {
+  InningsSummaryResponseSchema,
   MatchBallsResponseSchema,
   MatchesListResponseSchema,
   MatchSummarySchema,
   PartnershipsResponseSchema,
   ScorecardResponseSchema,
+  type InningsSummaryResponse,
   type MatchBallsResponse,
   type MatchesListResponse,
   type MatchSummary,
@@ -153,6 +155,21 @@ export async function fetchMatchCyclesApi(
     path: `/api/matches/${encodeURIComponent(matchId)}/cycles`,
     query: { limit },
     signal,
+  });
+}
+
+export async function fetchInningsSummaryApi(
+  matchId: string,
+  innings: 1 | 2,
+  cycleId?: number,
+  signal?: AbortSignal,
+): Promise<InningsSummaryResponse> {
+  return matchApiClient.request<InningsSummaryResponse>({
+    method: "GET",
+    path: `/api/matches/${encodeURIComponent(matchId)}/innings/${innings}/summary`,
+    query: cycleId !== undefined ? { cycleId } : undefined,
+    signal,
+    responseSchema: InningsSummaryResponseSchema,
   });
 }
 

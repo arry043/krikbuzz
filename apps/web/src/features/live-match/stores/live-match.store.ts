@@ -1,5 +1,11 @@
 import { create } from "zustand";
-import type { Ball, ChatMessage, MatchSummary, ScorecardResponse } from "@krikbuzz/contracts";
+import type {
+  Ball,
+  ChatMessage,
+  InningsSummaryResponse,
+  MatchSummary,
+  ScorecardResponse,
+} from "@krikbuzz/contracts";
 import type { LiveFeedStatus } from "@krikbuzz/ui";
 
 export interface MatchStateSyncPayload {
@@ -36,6 +42,8 @@ export interface LiveMatchStoreState {
   leaderboardRevision: number;
   predictionVersion: number;
   chatMessages: ChatMessage[];
+  commentaryOverrides: Record<number, { line: string; status: "pending" | "ready" }>;
+  inningsSummaries: Record<string, InningsSummaryResponse>;
   errorMessage: string | null;
   setFeedStatus: (status: LiveFeedStatus) => void;
   setError: (message: string) => void;
@@ -45,6 +53,12 @@ export interface LiveMatchStoreState {
   setChatMessages: (messages: ChatMessage[]) => void;
   applyChatEvent: (message: ChatMessage) => void;
   removeChatMessage: (messageId: string) => void;
+  applyCommentaryEvent: (payload: {
+    ballSeq: number;
+    line: string;
+    status: "pending" | "ready";
+  }) => void;
+  applyInningsSummaryEvent: (summary: InningsSummaryResponse) => void;
   hydrateCheckpoint: (
     snapshot: MatchSummary,
     recentBalls: Ball[],
@@ -77,6 +91,8 @@ export const useLiveMatchStore = create<LiveMatchStoreState>((set) => ({
   leaderboardRevision: 0,
   predictionVersion: 0,
   chatMessages: [],
+  commentaryOverrides: {},
+  inningsSummaries: {},
   errorMessage: null,
 
   setFeedStatus: (feedStatus) => set({ feedStatus }),
@@ -216,5 +232,21 @@ export const useLiveMatchStore = create<LiveMatchStoreState>((set) => ({
   removeChatMessage: (messageId) =>
     set((state) => ({
       chatMessages: state.chatMessages.filter((m) => m.id !== messageId),
+    })),
+
+  applyCommentaryEvent: ({ ballSeq, line, status }) =>
+    set((state) => ({
+      commentaryOverrides: {
+        ...state.commentaryOverrides,
+        [ballSeq]: { line, status },
+      },
+    })),
+
+  applyInningsSummaryEvent: (summary) =>
+    set((state) => ({
+      inningsSummaries: {
+        ...state.inningsSummaries,
+        [`${summary.cycleId}:${summary.innings}`]: summary,
+      },
     })),
 }));

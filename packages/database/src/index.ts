@@ -13,3 +13,5 @@ export * from "./services/delivery-writer";
 export * from "./services/match-query.service";
 export * from "./services/prediction.service";
 export * from "./services/chat.service";
+export * from "./services/ai-jobs.service";
+export * from "./services/ask.service";

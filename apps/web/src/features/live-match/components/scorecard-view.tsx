@@ -13,6 +13,7 @@ import {
   type MatchCycleSummaryItem,
 } from "../api/matches.api";
 import { useLiveMatchStore } from "../stores/live-match.store";
+import { InningsSummaryCard } from "./innings-summary-card";
 
 export function ScorecardView({ matchId }: { matchId: string }) {
   const searchParams = useSearchParams();
@@ -218,6 +219,18 @@ export function ScorecardView({ matchId }: { matchId: string }) {
               </span>
             </div>
           </div>
+
+          {scorecard &&
+          (activeInningsCard.innings === 1 && liveMatch && liveMatch.innings === 2
+            ? true
+            : cycles.find((c) => c.cycleId === scorecard.cycleId)?.status === "completed") ? (
+            <InningsSummaryCard
+              matchId={matchId}
+              cycleId={scorecard.cycleId}
+              innings={activeInningsCard.innings}
+              teamName={activeInningsCard.team}
+            />
+          ) : null}
 
           {/* Batting Scorecard Table */}
           <section

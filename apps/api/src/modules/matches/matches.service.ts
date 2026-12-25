@@ -19,6 +19,7 @@ import {
   getMatchStatistics,
   getMatchSummaries,
   getMatchSummary,
+  getInningsSummary as queryInningsSummary,
   toSafeNumber,
   type CommentaryFilter,
 } from "@krikbuzz/database";
@@ -288,6 +289,41 @@ export class MatchesService {
       );
     }
     return res;
+  }
+
+  async getInningsSummary(rawMatchId: string, rawInnings: string, rawCycleId?: unknown) {
+    const matchId = this.validateMatchId(rawMatchId);
+    const inningsNum = parseOptionalPositiveInt(rawInnings, "innings");
+    if (inningsNum !== 1 && inningsNum !== 2) {
+      throw new AppApiException(
+        HttpStatus.BAD_REQUEST,
+        ERROR_CODES.INVALID_QUERY,
+        "Path parameter 'innings' must be 1 or 2.",
+      );
+    }
+    const cycleId = parseOptionalPositiveInt(rawCycleId, "cycleId");
+    const summary = await queryInningsSummary(this.db.prisma, {
+      matchId,
+      cycleId,
+      innings: inningsNum,
+    });
+    if (!summary) {
+      throw new AppApiException(
+        HttpStatus.NOT_FOUND,
+        ERROR_CODES.RESOURCE_NOT_FOUND,
+        `Innings ${inningsNum} summary for match '${matchId}' was not found.`,
+      );
+    }
+    return summary;
+  }
+
+  async getInningsHighlights(rawMatchId: string, rawInnings: string, rawCycleId?: unknown) {
+    const summary = await this.getInningsSummary(rawMatchId, rawInnings, rawCycleId);
+    return {
+      cycleId: summary.cycleId,
+      innings: summary.innings,
+      highlights: summary.highlights,
+    };
   }
 
   async simulateStep(

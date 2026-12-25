@@ -81,7 +81,11 @@ export default defineConfig({
           name: "database",
           environment: "node",
           include: ["packages/database/tests/integration/**/*.test.ts"],
-          exclude: ["**/simulation.test.ts", "**/predictions-race.test.ts"],
+          exclude: [
+            "**/simulation.test.ts",
+            "**/predictions-race.test.ts",
+            "**/ai-reconciliation.test.ts",
+          ],
           fileParallelism: false,
         },
       },
@@ -227,6 +231,29 @@ export default defineConfig({
           environment: "node",
           include: ["apps/api/src/modules/chat/tests/**/*.test.ts"],
           fileParallelism: false,
+        },
+      },
+      {
+        test: {
+          name: "ai-db",
+          environment: "node",
+          include: ["packages/database/tests/integration/ai-reconciliation.test.ts"],
+          fileParallelism: false,
+        },
+      },
+      {
+        test: {
+          name: "ask-oracle",
+          environment: "node",
+          include: ["apps/api/src/modules/ask/tests/**/*.test.ts"],
+          fileParallelism: false,
+        },
+      },
+      {
+        test: {
+          name: "voice",
+          environment: "node",
+          include: ["apps/web/tests/unit/voice.test.ts"],
         },
       },
     ],

@@ -38,6 +38,11 @@ export function MatchNav({ matchId }: MatchNavProps) {
       href: `${base}/chat`,
       active: pathname === `${base}/chat`,
     },
+    {
+      label: "Ask",
+      href: `${base}/ask`,
+      active: pathname === `${base}/ask`,
+    },
     { label: "Matches", href: "/matches", active: pathname === "/matches" },
   ];
 

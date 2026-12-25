@@ -281,7 +281,7 @@ jobs:
             sleep 1
           done
 
-          for p in / /login /signup /profile /profile/predictions /profile/achievements /matches /matches/demo /matches/demo/scorecard /matches/demo/commentary /matches/demo/predictions /matches/demo/leaderboard /matches/demo/chat /dev/design-system /dev/match-preview; do
+          for p in / /login /signup /profile /profile/predictions /profile/achievements /matches /matches/demo /matches/demo/scorecard /matches/demo/commentary /matches/demo/predictions /matches/demo/leaderboard /matches/demo/chat /matches/demo/ask /dev/design-system /dev/match-preview; do
             curl -s -o /dev/null "http://127.0.0.1:3000$p" || true
           done
 

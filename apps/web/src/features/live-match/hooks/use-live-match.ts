@@ -158,6 +158,20 @@ export function useLiveMatch(matchId = "demo") {
           useLiveMatchStore.getState().applyChatEvent(evt.message);
         } else if (evt.type === "chat_removed") {
           useLiveMatchStore.getState().removeChatMessage(evt.messageId);
+        } else if (evt.type === "commentary") {
+          useLiveMatchStore.getState().applyCommentaryEvent({
+            ballSeq: evt.ballSeq,
+            line: evt.line,
+            status: evt.status,
+          });
+        } else if (evt.type === "innings_summary") {
+          useLiveMatchStore.getState().applyInningsSummaryEvent({
+            cycleId: evt.cycleId,
+            innings: evt.innings,
+            status: "ready",
+            paragraph: evt.paragraph,
+            highlights: evt.highlights,
+          });
         }
       };
 

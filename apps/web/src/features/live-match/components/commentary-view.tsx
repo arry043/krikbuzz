@@ -31,6 +31,7 @@ export function CommentaryView({ matchId }: { matchId: string }) {
   const liveMatch = useLiveMatchStore((s) => s.match);
   const recentBalls = useLiveMatchStore((s) => s.recentBalls);
   const appliedSeq = useLiveMatchStore((s) => s.appliedSeq);
+  const commentaryOverrides = useLiveMatchStore((s) => s.commentaryOverrides);
 
   const [selectedCycleId, setSelectedCycleId] = useState<number | undefined>(initialCycleId);
   const [selectedInnings, setSelectedInnings] = useState<1 | 2 | undefined>(undefined);
@@ -396,7 +397,7 @@ export function CommentaryView({ matchId }: { matchId: string }) {
                         </div>
                         <div className="min-w-0 flex-1 space-y-1">
                           <p className="text-sm text-[var(--kb-ink)]">
-                            {d.aiLine ?? d.factualLine}
+                            {commentaryOverrides[d.seq]?.line ?? d.aiLine ?? d.factualLine}
                           </p>
                           <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--kb-ink-secondary)]">
                             <span>Seq #{d.seq}</span>
