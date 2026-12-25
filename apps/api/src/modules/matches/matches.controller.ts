@@ -103,6 +103,44 @@ export class MatchesController {
   }
 
   @Public()
+  @Get(":id/history")
+  @HttpCode(HttpStatus.OK)
+  @Header("Cache-Control", "no-store")
+  getHistory(
+    @Param("id") matchId: string,
+    @Query("cycleId") cycleId?: string | string[],
+    @Query("innings") innings?: string | string[],
+    @Query("limit") limit?: string | string[],
+  ) {
+    return this.matchesService.getHistory(matchId, { cycleId, innings, limit });
+  }
+
+  @Public()
+  @Get(":id/snapshot")
+  @HttpCode(HttpStatus.OK)
+  @Header("Cache-Control", "no-store")
+  getHistoricalSnapshot(
+    @Param("id") matchId: string,
+    @Query("cycleId") cycleId?: string | string[],
+    @Query("seq") seq?: string | string[],
+  ) {
+    return this.matchesService.getHistoricalSnapshot(matchId, cycleId, seq);
+  }
+
+  @Public()
+  @Get(":id/insights")
+  @HttpCode(HttpStatus.OK)
+  @Header("Cache-Control", "no-store")
+  getInsights(
+    @Param("id") matchId: string,
+    @Query("cycleId") cycleId?: string | string[],
+    @Query("innings") innings?: string | string[],
+    @Query("seq") seq?: string | string[],
+  ) {
+    return this.matchesService.getInsights(matchId, { cycleId, innings, seq });
+  }
+
+  @Public()
   @Get(":id/commentary")
   @HttpCode(HttpStatus.OK)
   @Header("Cache-Control", "no-store")

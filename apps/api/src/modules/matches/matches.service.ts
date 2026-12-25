@@ -12,14 +12,17 @@ import {
   commitNextDelivery,
   findBallsInRange,
   findMatchById,
+  getHistoricalSnapshotAtSeq,
   getMatchCommentary,
   getMatchCycles,
+  getMatchInsights,
   getMatchPartnerships,
   getMatchScorecard,
   getMatchStatistics,
   getMatchSummaries,
   getMatchSummary,
   getInningsSummary as queryInningsSummary,
+  listReplayAttempts,
   toSafeNumber,
   type CommentaryFilter,
 } from "@krikbuzz/database";
@@ -324,6 +327,88 @@ export class MatchesService {
       innings: summary.innings,
       highlights: summary.highlights,
     };
+  }
+
+  async getHistory(
+    rawMatchId: string,
+    opts: { cycleId?: unknown; innings?: unknown; limit?: unknown },
+  ) {
+    const matchId = this.validateMatchId(rawMatchId);
+    const cycleId = parseOptionalPositiveInt(opts.cycleId, "cycleId");
+    const inningsRaw = parseOptionalPositiveInt(opts.innings, "innings");
+    if (inningsRaw !== undefined && inningsRaw !== 1 && inningsRaw !== 2) {
+      throw new AppApiException(
+        HttpStatus.BAD_REQUEST,
+        ERROR_CODES.INVALID_QUERY,
+        "Query parameter 'innings' must be 1 or 2.",
+      );
+    }
+    const limit = parseOptionalPositiveInt(opts.limit, "limit");
+    const history = await listReplayAttempts(matchId, {
+      cycleId,
+      innings: inningsRaw === 1 || inningsRaw === 2 ? inningsRaw : undefined,
+      limit,
+    });
+    if (!history) {
+      throw new AppApiException(
+        HttpStatus.NOT_FOUND,
+        ERROR_CODES.MATCH_NOT_FOUND,
+        `History for match '${matchId}' was not found.`,
+      );
+    }
+    return history;
+  }
+
+  async getHistoricalSnapshot(rawMatchId: string, rawCycleId: unknown, rawSeq: unknown) {
+    const matchId = this.validateMatchId(rawMatchId);
+    const cycleId = parseOptionalPositiveInt(rawCycleId, "cycleId");
+    const seq = parseOptionalPositiveInt(rawSeq, "seq");
+    if (!cycleId || !seq) {
+      throw new AppApiException(
+        HttpStatus.BAD_REQUEST,
+        ERROR_CODES.INVALID_QUERY,
+        "Query parameters 'cycleId' and 'seq' are required positive integers.",
+      );
+    }
+    const snap = await getHistoricalSnapshotAtSeq(matchId, cycleId, seq);
+    if (!snap) {
+      throw new AppApiException(
+        HttpStatus.NOT_FOUND,
+        ERROR_CODES.RESOURCE_NOT_FOUND,
+        `Historical snapshot for match '${matchId}', cycle ${cycleId}, seq ${seq} was not found.`,
+      );
+    }
+    return snap;
+  }
+
+  async getInsights(
+    rawMatchId: string,
+    opts: { cycleId?: unknown; innings?: unknown; seq?: unknown },
+  ) {
+    const matchId = this.validateMatchId(rawMatchId);
+    const cycleId = parseOptionalPositiveInt(opts.cycleId, "cycleId");
+    const inningsRaw = parseOptionalPositiveInt(opts.innings, "innings");
+    if (inningsRaw !== undefined && inningsRaw !== 1 && inningsRaw !== 2) {
+      throw new AppApiException(
+        HttpStatus.BAD_REQUEST,
+        ERROR_CODES.INVALID_QUERY,
+        "Query parameter 'innings' must be 1 or 2.",
+      );
+    }
+    const seq = parseOptionalPositiveInt(opts.seq, "seq");
+    const insights = await getMatchInsights(matchId, {
+      cycleId,
+      innings: inningsRaw === 1 || inningsRaw === 2 ? inningsRaw : undefined,
+      asOfSeq: seq,
+    });
+    if (!insights) {
+      throw new AppApiException(
+        HttpStatus.NOT_FOUND,
+        ERROR_CODES.MATCH_NOT_FOUND,
+        `Insights for match '${matchId}' were not found.`,
+      );
+    }
+    return insights;
   }
 
   async simulateStep(

@@ -264,6 +264,13 @@ export default defineConfig({
           fileParallelism: false,
         },
       },
+      {
+        test: {
+          name: "analytics",
+          environment: "node",
+          include: ["packages/cricket-engine/tests/analytics.test.ts"],
+        },
+      },
     ],
   },
 });

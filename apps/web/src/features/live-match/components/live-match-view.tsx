@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import type { Ball } from "@krikbuzz/contracts";
 import {
   AppHeader,
   Badge,
   BallChip,
   BrandLogo,
+  Button,
   EmptyState,
   OverLabel,
   PageContainer,
@@ -17,6 +19,12 @@ import {
 } from "@krikbuzz/ui";
 
 import { AccountMenu } from "@/features/auth";
+import {
+  fetchHistoricalSnapshot,
+  type HistoricalSnapshotPayload,
+} from "@/features/insights/insights.api";
+import { ShareSnapshotButton } from "@/features/insights/components/share-snapshot-button";
+import { InstallAppButton } from "@/features/pwa/install-app-button";
 import { PredictionWidget } from "@/features/predictions/components/prediction-widget";
 import { usePreferencesStore } from "@/stores/preferences.store";
 import { useLiveMatch } from "../hooks/use-live-match";
@@ -96,6 +104,42 @@ function LiveMatchContent({
   const [announcementsEnabled, setAnnouncementsEnabled] = useState(true);
   const scoreHeaderRef = useRef<HTMLDivElement | null>(null);
 
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const cycleParamRaw = searchParams.get("cycle");
+  const seqParamRaw = searchParams.get("seq");
+  const cycleParam = cycleParamRaw && /^\d+$/.test(cycleParamRaw) ? Number(cycleParamRaw) : null;
+  const seqParam = seqParamRaw && /^\d+$/.test(seqParamRaw) ? Number(seqParamRaw) : null;
+  const isHistoricalQuery =
+    cycleParam !== null && seqParam !== null && cycleParam >= 1 && seqParam >= 1;
+
+  const [historicalSnapshot, setHistoricalSnapshot] = useState<HistoricalSnapshotPayload | null>(
+    null,
+  );
+  const [historicalError, setHistoricalError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isHistoricalQuery || cycleParam === null || seqParam === null) {
+      setHistoricalSnapshot(null);
+      setHistoricalError(null);
+      return;
+    }
+    const controller = new AbortController();
+    setHistoricalError(null);
+    void fetchHistoricalSnapshot(matchId, cycleParam, seqParam, controller.signal)
+      .then((snap) => {
+        setHistoricalSnapshot(snap);
+      })
+      .catch((err) => {
+        if (controller.signal.aborted) return;
+        setHistoricalSnapshot(null);
+        setHistoricalError(
+          err instanceof Error ? err.message : "Historical snapshot is unavailable.",
+        );
+      });
+    return () => controller.abort();
+  }, [cycleParam, isHistoricalQuery, matchId, seqParam]);
+
   const currentInningsCard = scorecard?.innings.find((i) => i.innings === match?.innings);
   const strikerStat = currentInningsCard?.batting.find((b) => b.player === match?.striker);
   const nonStrikerStat = currentInningsCard?.batting.find((b) => b.player === match?.nonStriker);
@@ -139,6 +183,7 @@ function LiveMatchContent({
                     Cycle {match.cycleId} · Seq {match.lastSeq}
                   </Badge>
                 ) : null}
+                <InstallAppButton />
                 <AccountMenu />
               </div>
             }
@@ -150,7 +195,30 @@ function LiveMatchContent({
       <StickyCompactBar targetRef={scoreHeaderRef} match={match} feedStatus={feedStatus} />
 
       <div ref={scoreHeaderRef}>
-        {match ? (
+        {isHistoricalQuery && historicalSnapshot ? (
+          <ScoreHeader
+            fixtureTitle={`${historicalSnapshot.title} · Historical Replay · Delivery #${historicalSnapshot.seq}`}
+            battingTeam={historicalSnapshot.battingTeam}
+            runs={historicalSnapshot.score.runs}
+            wickets={historicalSnapshot.score.wickets}
+            overs={historicalSnapshot.score.overs}
+            runRate={historicalSnapshot.score.runRate}
+            target={historicalSnapshot.target}
+            runsNeeded={
+              historicalSnapshot.target !== null
+                ? Math.max(0, historicalSnapshot.target - historicalSnapshot.score.runs)
+                : null
+            }
+            ballsRemaining={Math.max(0, 120 - historicalSnapshot.score.legalBalls)}
+            requiredRunRate={null}
+            resultText={`Historical Snapshot · Cycle ${historicalSnapshot.cycleId} · Seq #${historicalSnapshot.seq}`}
+            simulated
+            feedStatus="live"
+            reducedMotion
+            dataSaver
+            animateScore={false}
+          />
+        ) : match ? (
           <ScoreHeader
             fixtureTitle={`${match.title} · ${match.format} · Innings ${match.innings}`}
             battingTeam={match.battingTeam}
@@ -185,6 +253,55 @@ function LiveMatchContent({
       <PageContainer>
         <main id="main-content" tabIndex={-1} className="space-y-6 py-6 focus:outline-none">
           <h1 className="sr-only">Krikbuzz Live Match Centre</h1>
+          {isHistoricalQuery ? (
+            <div
+              role="status"
+              className="flex flex-wrap items-center justify-between gap-3 rounded border border-[var(--kb-marker)] bg-[var(--kb-sheet)] p-4"
+            >
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--kb-ink)]">
+                  {historicalError
+                    ? "Historical Snapshot Unavailable"
+                    : `Historical Replay · Cycle ${cycleParam} · Ball #${seqParam}`}
+                </p>
+                <p className="text-xs text-[var(--kb-secondary)]">
+                  {historicalError
+                    ? historicalError
+                    : "Live match updates continue independently in the background. Historical predictions are disabled."}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {historicalSnapshot ? (
+                  <ShareSnapshotButton
+                    matchId={matchId}
+                    cycleId={historicalSnapshot.cycleId}
+                    seq={historicalSnapshot.seq}
+                    title={historicalSnapshot.title}
+                    scoreLabel={`${historicalSnapshot.score.runs}/${historicalSnapshot.score.wickets} (${historicalSnapshot.score.overs})`}
+                  />
+                ) : null}
+                <Button
+                  variant="primary"
+                  onClick={() => {
+                    router.replace(`/matches/${encodeURIComponent(matchId)}`);
+                  }}
+                  className="min-h-[36px] px-3 text-xs"
+                >
+                  Return to Live
+                </Button>
+              </div>
+            </div>
+          ) : match ? (
+            <div className="flex justify-end">
+              <ShareSnapshotButton
+                matchId={matchId}
+                cycleId={match.cycleId}
+                seq={match.lastSeq}
+                title={match.title}
+                scoreLabel={`${match.score.runs}/${match.score.wickets} (${match.score.overs})`}
+              />
+            </div>
+          ) : null}
           <ConnectionBanner
             feedStatus={feedStatus}
             lastUpdatedAt={lastUpdatedAt}
@@ -347,7 +464,19 @@ function LiveMatchContent({
 
                 {/* Right Contextual Rail: Prediction Widget, Partnership, Latest Wicket, Match Context */}
                 <aside aria-label="Match context" className="space-y-4 lg:col-span-4">
-                  <PredictionWidget matchId={matchId} />
+                  {isHistoricalQuery ? (
+                    <div className="rounded-[var(--kb-radius-md)] border border-[var(--kb-rule)] bg-[var(--kb-sheet)] p-4">
+                      <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[var(--kb-ink-secondary)]">
+                        Over Prediction
+                      </h2>
+                      <p className="mt-2 text-xs text-[var(--kb-secondary)]">
+                        Predictions are unavailable while viewing a historical snapshot. Return to
+                        live play to submit picks.
+                      </p>
+                    </div>
+                  ) : (
+                    <PredictionWidget matchId={matchId} />
+                  )}
                   <div className="rounded-[var(--kb-radius-md)] border border-[var(--kb-rule)] bg-[var(--kb-sheet)] p-4">
                     <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[var(--kb-ink-secondary)]">
                       Innings Summary

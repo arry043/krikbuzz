@@ -5,3 +5,5 @@ export * from "./generation/seeded-rng";
 export * from "./generation/outcome-generator";
 export * from "./rules/bowling";
 export * from "./predictions/scoring";
+export * from "./analytics/types";
+export * from "./analytics/analytics";
