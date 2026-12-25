@@ -69,7 +69,7 @@ test.describe("PHASE-02 Authentication Browser Journeys", () => {
     // 7. Logout & verify protected /profile redirects guest to /login?returnTo=/profile
     await page.getByRole("button", { name: "Log out" }).click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Sign in" }).first()).toBeVisible();
 
     await page.goto("/profile");
     await expect(page).toHaveURL(/\/login\?returnTo=(%2F|\/)profile/);
