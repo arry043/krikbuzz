@@ -1,0 +1,603 @@
+{
+  "appSha": "97e2945640f3b22ef1468c1e19d2d090bcc764a7",
+  "command": "pnpm exec vitest run --no-file-parallelism --reporter=json --outputFile=../final.json",
+  "utc": "2026-12-26T05:36:12.708Z",
+  "passed": 237,
+  "failed": 0,
+  "pending": 0,
+  "files": [
+    {
+      "file": "packages/contracts/tests/contracts.test.ts",
+      "tests": [
+        ["validates cricket overs strings and rejects decimal ambiguities", "passed"],
+        ["parses cursor query parameters strictly without coercing invalid values to 0", "passed"],
+        ["enforces exact ASCII wire prediction buckets", "passed"],
+        [
+          "normalizes email, preserves password whitespace, rejects role injection & unknown fields",
+          "passed"
+        ],
+        ["validates the API_CONTRACT.md Ball fixture and illegal/wicket invariants", "passed"],
+        [
+          "validates health, matches, predictions, leaderboard, chat, ask, simulate, summary, and errors",
+          "passed"
+        ],
+        ["validates all 13 documented WebSocket event types and safe frame decoder", "passed"]
+      ]
+    },
+    {
+      "file": "apps/web/tests/api-client/client.test.ts",
+      "tests": [
+        ["validates 200 JSON responses and extracts X-Request-Id", "passed"],
+        ["supports HTTP 204 empty responses", "passed"],
+        ["detects malformed JSON and invalid response shapes", "passed"],
+        ["handles request timeout, AbortSignal cancellation, and network failures", "passed"],
+        ["maps HTTP 400 error payloads with code, requestId, and Retry-After", "passed"],
+        ["maps HTTP 401 error payloads with code, requestId, and Retry-After", "passed"],
+        ["maps HTTP 403 error payloads with code, requestId, and Retry-After", "passed"],
+        ["maps HTTP 404 error payloads with code, requestId, and Retry-After", "passed"],
+        ["maps HTTP 409 error payloads with code, requestId, and Retry-After", "passed"],
+        ["maps HTTP 422 error payloads with code, requestId, and Retry-After", "passed"],
+        ["maps HTTP 429 error payloads with code, requestId, and Retry-After", "passed"],
+        ["maps HTTP 500 error payloads with code, requestId, and Retry-After", "passed"],
+        ["maps HTTP 503 error payloads with code, requestId, and Retry-After", "passed"]
+      ]
+    },
+    {
+      "file": "packages/ui/tests/design-a11y.a11y.test.tsx",
+      "tests": [
+        ["matches exact approved colors, typography, and motion durations", "passed"],
+        [
+          "achieves WCAG AA contrast (>= 4.5:1) across all documented semantic text pairs",
+          "passed"
+        ],
+        ["contains zero legacy navy/lime theme tokens in CSS or component sources", "passed"],
+        ["passes axe-core automated audit across rendered editorial cricket components", "passed"]
+      ]
+    },
+    {
+      "file": "packages/database/tests/integration/database.test.ts",
+      "tests": [
+        [
+          "seeds idempotently across repeated executions without resetting progressed state",
+          "passed"
+        ],
+        ["rolls back dependent writes when a transaction fails", "passed"],
+        ["acquires match_state and over locks in consistent order", "passed"],
+        [
+          "hashes identical passwords to distinct Argon2id salts and preserves whitespace",
+          "passed"
+        ],
+        ["validates BigInt safe integer conversion", "passed"]
+      ]
+    },
+    {
+      "file": "packages/database/tests/integration/push.test.ts",
+      "tests": [
+        ["rejects unsafe SSRF endpoints and non-HTTPS schemes", "passed"],
+        [
+          "enforces subscription uniqueness, ownership, delivery deduplication, and expiry cleanup",
+          "passed"
+        ]
+      ]
+    },
+    {
+      "file": "packages/database/tests/migrations/migrations.test.ts",
+      "tests": [
+        ["materializes all 24 physical tables plus _prisma_migrations", "passed"],
+        ["applies the initial migration cleanly in _prisma_migrations", "passed"],
+        [
+          "includes required partial indexes, standings index, and composite foreign keys",
+          "passed"
+        ],
+        ["registers the immutable_balls trigger on balls", "passed"]
+      ]
+    },
+    {
+      "file": "packages/database/tests/constraints/constraints.test.ts",
+      "tests": [
+        ["rejects duplicate normalized email and invalid role/name in users", "passed"],
+        ["rejects invalid innings, over, and prediction bucket/status/points", "passed"],
+        ["enforces duplicate prediction prevention", "passed"],
+        ["enforces cross-match cycle FK, duplicate seq, and invalid extras on balls", "passed"],
+        ["enforces immutable_balls trigger on UPDATE and DELETE", "passed"],
+        [
+          "enforces leaderboard consistency, commentary uniqueness, ready summary 3-highlight check, and notification deduplication",
+          "passed"
+        ]
+      ]
+    },
+    {
+      "file": "apps/api/src/modules/auth/tests/auth.test.ts",
+      "tests": [
+        [
+          "AUTH-001 & AUTH-024: fresh signup returns 201 session, Argon2id hash, and HttpOnly SameSite=Lax cookie",
+          "passed"
+        ],
+        ["AUTH-002 & AUTH-003: normalizes email case and trims whitespace", "passed"],
+        ["AUTH-004: repeat signup with same normalized email returns 409 EMAIL_TAKEN", "passed"],
+        ["AUTH-005: simultaneous duplicate signups produce exactly one 201 and one 409", "passed"],
+        [
+          "AUTH-006 to AUTH-013: validates email, display name boundaries (1..50), and password boundaries (8..128)",
+          "passed"
+        ],
+        [
+          "AUTH-014 to AUTH-017: preserves password whitespace and returns generic 401 INVALID_CREDENTIALS",
+          "passed"
+        ],
+        ["AUTH-018: rejects expired access token with 401 INVALID_TOKEN", "passed"],
+        [
+          "AUTH-019 to AUTH-023: refresh rotation, reuse family revocation, logout, and foreign origin denial",
+          "passed"
+        ],
+        [
+          "supports GET /api/auth/me and PATCH /api/auth/profile with safe avatar validation",
+          "passed"
+        ],
+        ["AUTH-025: throttles failed login bursts with 429 RATE_LIMITED and Retry-After", "passed"]
+      ]
+    },
+    {
+      "file": "apps/api/src/modules/auth/tests/roles.test.ts",
+      "tests": [
+        ["ROLE-001: signup with injected role=admin is rejected with 400", "passed"],
+        ["ROLE-002: PATCH /api/auth/profile with role=admin is rejected with 400", "passed"],
+        [
+          "ROLE-003, ROLE-004, ROLE-006: guest gets 401 and fan gets 403 on POST /api/matches/demo/simulate",
+          "passed"
+        ],
+        [
+          "allows authenticated admin past RolesGuard and enforces live DB role revocation",
+          "passed"
+        ],
+        ["keeps public health accessible without authentication", "passed"]
+      ]
+    },
+    {
+      "file": "apps/api/src/modules/auth/tests/sessions.test.ts",
+      "tests": [
+        [
+          "serializes concurrent refresh rotation across two separate database connections",
+          "passed"
+        ]
+      ]
+    },
+    {
+      "file": "packages/cricket-engine/tests/engine.test.ts",
+      "tests": [
+        ["ENG-001: 0/0 after 0 legal + dot", "passed"],
+        ["ENG-002: 0/0 after 0 legal + single", "passed"],
+        ["ENG-003: 0/0 after 0 legal + two", "passed"],
+        ["ENG-004: 0/0 after 0 legal + three", "passed"],
+        ["ENG-005: 0/0 after 0 legal + four", "passed"],
+        ["ENG-006: 0/0 after 0 legal + six", "passed"],
+        ["ENG-007: 0/0 after 0 legal + wide", "passed"],
+        ["ENG-008: 0/0 after 0 legal + no-ball plus four", "passed"],
+        ["ENG-009: 0/0 after 0 legal + two byes", "passed"],
+        ["ENG-010: 0/0 after 0 legal + leg bye", "passed"],
+        ["ENG-011: 0/0 after 5 legal + dot", "passed"],
+        ["ENG-012: 0/0 after 5 legal + single", "passed"],
+        ["ENG-013: 0/0 after 5 legal + two", "passed"],
+        ["ENG-014: 0/0 after 5 legal + three", "passed"],
+        ["ENG-015: 0/0 after 5 legal + four", "passed"],
+        ["ENG-016: 0/0 after 5 legal + six", "passed"],
+        ["ENG-017: 0/0 after 5 legal + wide", "passed"],
+        ["ENG-018: 0/0 after 5 legal + no-ball plus four", "passed"],
+        ["ENG-019: 0/0 after 5 legal + two byes", "passed"],
+        ["ENG-020: 0/0 after 5 legal + leg bye", "passed"],
+        ["ENG-021: 0/0 after 6 legal + dot", "passed"],
+        ["ENG-022: 0/0 after 6 legal + single", "passed"],
+        ["ENG-023: 0/0 after 6 legal + two", "passed"],
+        ["ENG-024: 0/0 after 6 legal + three", "passed"],
+        ["ENG-025: 0/0 after 6 legal + four", "passed"],
+        ["ENG-026: 0/0 after 6 legal + six", "passed"],
+        ["ENG-027: 0/0 after 6 legal + wide", "passed"],
+        ["ENG-028: 0/0 after 6 legal + no-ball plus four", "passed"],
+        ["ENG-029: 0/0 after 6 legal + two byes", "passed"],
+        ["ENG-030: 0/0 after 6 legal + leg bye", "passed"],
+        ["ENG-031: 0/0 after 88 legal + dot", "passed"],
+        ["ENG-032: 0/0 after 88 legal + single", "passed"],
+        ["ENG-033: 0/0 after 88 legal + two", "passed"],
+        ["ENG-034: 0/0 after 88 legal + three", "passed"],
+        ["ENG-035: 0/0 after 88 legal + four", "passed"],
+        ["ENG-036: 0/0 after 88 legal + six", "passed"],
+        ["ENG-037: 0/0 after 88 legal + wide", "passed"],
+        ["ENG-038: 0/0 after 88 legal + no-ball plus four", "passed"],
+        ["ENG-039: 0/0 after 88 legal + two byes", "passed"],
+        ["ENG-040: 0/0 after 88 legal + leg bye", "passed"],
+        ["ENG-041: 0/0 after 119 legal + dot", "passed"],
+        ["ENG-042: 0/0 after 119 legal + single", "passed"],
+        ["ENG-043: 0/0 after 119 legal + two", "passed"],
+        ["ENG-044: 0/0 after 119 legal + three", "passed"],
+        ["ENG-045: 0/0 after 119 legal + four", "passed"],
+        ["ENG-046: 0/0 after 119 legal + six", "passed"],
+        ["ENG-047: 0/0 after 119 legal + wide", "passed"],
+        ["ENG-048: 0/0 after 119 legal + no-ball plus four", "passed"],
+        ["ENG-049: 0/0 after 119 legal + two byes", "passed"],
+        ["ENG-050: 0/0 after 119 legal + leg bye", "passed"],
+        ["ENG-051 single", "passed"],
+        ["ENG-052 double", "passed"],
+        ["ENG-053 sixth single", "passed"],
+        ["ENG-054 sixth dot", "passed"],
+        ["ENG-055 penalty", "passed"],
+        ["ENG-056 running wide", "passed"],
+        ["ENG-057 no ball", "passed"],
+        ["ENG-058 carry", "passed"],
+        ["ENG-059 clear", "passed"],
+        ["ENG-060 free hit catch", "passed"],
+        ["ENG-061 free hit run-out", "passed"],
+        ["ENG-062 no ball bowled", "passed"],
+        ["ENG-063 stumped wide", "passed"],
+        ["ENG-064 run-out", "passed"],
+        ["ENG-065 caught", "passed"],
+        ["ENG-066 bye", "passed"],
+        ["ENG-067 leg bye", "passed"],
+        ["ENG-068 no ball six", "passed"],
+        ["ENG-070 maiden", "passed"],
+        ["ENG-071 partnership", "passed"],
+        ["ENG-072 all out", "passed"],
+        ["ENG-073 winning wide", "passed"],
+        ["ENG-074 tie", "passed"],
+        ["ENG-075 RRR", "passed"],
+        ["ENG-076 strike", "passed"],
+        ["ENG-077 economy", "passed"],
+        ["ENG-078 no denominator", "passed"],
+        ["PICK-001 0-5 at 0 awards 10", "passed"],
+        ["PICK-002 0-5 at 5 awards 10", "passed"],
+        ["PICK-003 0-5 at 6 awards 3", "passed"],
+        ["PICK-004 0-5 at 10 awards 3", "passed"],
+        ["PICK-005 0-5 at 11 awards 0", "passed"],
+        ["PICK-006 0-5 at 36 awards 0", "passed"],
+        ["PICK-007 6-10 at 0 awards 3", "passed"],
+        ["PICK-008 6-10 at 5 awards 3", "passed"],
+        ["PICK-009 6-10 at 6 awards 10", "passed"],
+        ["PICK-010 6-10 at 10 awards 10", "passed"],
+        ["PICK-011 6-10 at 11 awards 3", "passed"],
+        ["PICK-012 6-10 at 36 awards 3", "passed"],
+        ["PICK-013 11+ at 0 awards 0", "passed"],
+        ["PICK-014 11+ at 5 awards 0", "passed"],
+        ["PICK-015 11+ at 6 awards 3", "passed"],
+        ["PICK-016 11+ at 10 awards 3", "passed"],
+        ["PICK-017 11+ at 11 awards 10", "passed"],
+        ["PICK-018 11+ at 36 awards 10", "passed"]
+      ]
+    },
+    {
+      "file": "packages/cricket-engine/tests/golden.test.ts",
+      "tests": [
+        [
+          "ENG-079 transitions 145/4 at 15.5 + wide -> 146/4 at 15.5, then + six -> 152/4 at 16.0 (CRR 9.50)",
+          "passed"
+        ]
+      ]
+    },
+    {
+      "file": "packages/cricket-engine/tests/property.test.ts",
+      "tests": [
+        [
+          "preserves all 20 T20 scoring and quota invariants across 25 full deterministic matches",
+          "passed"
+        ],
+        ["reproduces identical outcomes given the same seed and rngPosition", "passed"]
+      ]
+    },
+    {
+      "file": "packages/database/tests/integration/simulation.test.ts",
+      "tests": [
+        [
+          "prevents duplicate scheduled deliveries when two writers contend for the same due time",
+          "passed"
+        ],
+        [
+          "executes two complete T20 match cycles end-to-end with continuous seq and reconciliation",
+          "passed"
+        ]
+      ]
+    },
+    {
+      "file": "apps/api/src/modules/matches/tests/match-api-ws.test.ts",
+      "tests": [
+        ["GET /api/matches and GET /api/matches/demo return consistent live snapshots", "passed"],
+        [
+          "GET /api/matches/demo/balls enforces strict cursor rules (0, omitted, invalid 400, future 409, unknown 404)",
+          "passed"
+        ],
+        [
+          "GET /api/matches/demo/scorecard, /partnerships, /statistics return valid persisted structures",
+          "passed"
+        ],
+        ["WS /ws?matchId=demo&since=0 replays ordered balls and emits sync_complete", "passed"],
+        [
+          "WS rejects missing matchId (400), unknown match (404), and future cursor (409) before upgrade",
+          "passed"
+        ]
+      ]
+    },
+    {
+      "file": "apps/api/src/modules/websocket/tests/distributed-realtime.test.ts",
+      "tests": [
+        [
+          "TEST A: delivers identical committed ball via Redis to clients on api-a and api-b with X-Instance-Id headers",
+          "passed"
+        ],
+        [
+          "TEST B: exact ordered cross-instance replay (120 -> commit 121..125 -> reconnect api-b with 126 injected during replay)",
+          "passed"
+        ],
+        [
+          "TEST D & Idempotency: watermark polling recovers missed publication without next ball, and suppresses duplicates + ignores heartbeat seq",
+          "passed"
+        ],
+        ["enforces admin RBAC on GET /api/realtime/diagnostics and exposes hub counters", "passed"]
+      ]
+    },
+    {
+      "file": "apps/web/tests/unit/checkpoint.test.ts",
+      "tests": [
+        ["falls back gracefully without throwing when indexedDB is unavailable", "passed"],
+        ["writes and reads coherent checkpoints and rejects regressive writes", "passed"]
+      ]
+    },
+    {
+      "file": "apps/web/tests/components/match-centre.test.tsx",
+      "tests": [
+        ["renders delayed state with last updated timestamp and Retry button", "passed"],
+        ["renders offline state with saved score timestamp", "passed"],
+        ["allows pausing and resuming live screen-reader score announcements", "passed"]
+      ]
+    },
+    {
+      "file": "packages/cricket-engine/tests/predictions.test.ts",
+      "tests": [
+        ["classifies over run boundaries accurately (0, 5, 6, 10, 11, 36+)", "passed"],
+        ["enforces the complete 3x3 scoring matrix (10 exact, 3 adjacent, 0 opposite)", "passed"],
+        ["computes accuracy percentages and evaluates achievement milestones", "passed"]
+      ]
+    },
+    {
+      "file": "packages/database/tests/integration/predictions-race.test.ts",
+      "tests": [
+        [
+          "enforces stale cycle guard (Case E) and concurrent duplicate prevention (Case C & D)",
+          "passed"
+        ],
+        ["locks over on first attempted delivery (Case B)", "passed"],
+        ["settles completed over idempotently, computes leaderboard & reconciles", "passed"]
+      ]
+    },
+    {
+      "file": "apps/api/src/modules/predictions/tests/predictions-api.test.ts",
+      "tests": [
+        [
+          "rejects unauthenticated submission (401), unknown fields (400), and invalid bucket (400)",
+          "passed"
+        ],
+        [
+          "accepts valid prediction (201), rejects duplicate (409), and returns /me, /me/stats, /distribution & /leaderboard",
+          "passed"
+        ]
+      ]
+    },
+    {
+      "file": "packages/ai/tests/ask-intent.test.ts",
+      "tests": [
+        [
+          "blocks prompt injection, SQL injection, and secret retrieval as UNSUPPORTED (Tests K, L, M)",
+          "passed"
+        ],
+        [
+          "resolves English and Hindi cricket questions deterministically during provider outage (Test P)",
+          "passed"
+        ]
+      ]
+    },
+    {
+      "file": "packages/ai/tests/commentary-summary.test.ts",
+      "tests": [
+        [
+          "rejects fabricated sixes, wickets, score mismatches, and unknown players (Tests C, D, E)",
+          "passed"
+        ],
+        [
+          "handles provider timeout -> fallback, validation retry, and budget exhaustion (Tests F, G, O)",
+          "passed"
+        ],
+        [
+          "enforces exactly 3 distinct evidence-linked highlights on innings summaries (Tests M, N)",
+          "passed"
+        ]
+      ]
+    },
+    {
+      "file": "packages/ai/tests/moderation.test.ts",
+      "tests": [
+        ["normalizes leetspeak, zero-width chars, and repeated letters", "passed"],
+        [
+          "blocks English, Hinglish, and Devanagari Hindi abuse while allowing cricket banter",
+          "passed"
+        ],
+        [
+          "falls back from primary provider to secondary provider and fails closed (503) when all fail",
+          "passed"
+        ]
+      ]
+    },
+    {
+      "file": "apps/api/src/modules/chat/tests/chat-distributed.test.ts",
+      "tests": [
+        [
+          "blocks abusive messages with 422, enforces shared 5-in-10s rate limit across api-a and api-b, and supports report + admin delete",
+          "passed"
+        ]
+      ]
+    },
+    {
+      "file": "packages/database/tests/integration/ai-reconciliation.test.ts",
+      "tests": [
+        [
+          "creates durable ai_commentary outbox intents, preserves historical facts, enforces conditional idempotency, and reconciles missing work",
+          "passed"
+        ]
+      ]
+    },
+    {
+      "file": "apps/api/src/modules/ask/tests/ask-oracle.test.ts",
+      "tests": [
+        [
+          "returns exact grounded answers for joint top scorers, joint wicket takers, chase equation, and refusals",
+          "passed"
+        ]
+      ]
+    },
+    {
+      "file": "apps/web/tests/unit/voice.test.ts",
+      "tests": [
+        ["formats cricket scores, overs, and run rates cleanly for speech synthesis", "passed"]
+      ]
+    },
+    {
+      "file": "packages/database/tests/integration/push.test.ts",
+      "tests": [
+        ["rejects unsafe SSRF endpoints and non-HTTPS schemes", "passed"],
+        [
+          "enforces subscription uniqueness, ownership, delivery deduplication, and expiry cleanup",
+          "passed"
+        ]
+      ]
+    },
+    {
+      "file": "packages/cricket-engine/tests/analytics.test.ts",
+      "tests": [
+        ["computes Manhattan with extras and partial-over labels accurately", "passed"],
+        [
+          "never outputs NaN/Infinity for undefined run rates and reconciles scoring distribution",
+          "passed"
+        ],
+        ["preserves unknown shot directions and computes 12-legal-ball momentum", "passed"]
+      ]
+    },
+    {
+      "file": "apps/web/tests/unit/i18n.test.ts",
+      "tests": [
+        [
+          "translates all core keys cleanly into English and Devanagari Hindi without raw keys",
+          "passed"
+        ]
+      ]
+    },
+    {
+      "file": "apps/api/src/modules/admin/tests/admin-authorization.test.ts",
+      "tests": [
+        [
+          "denies guest (401) and fan (403) from all admin routes while allowing verified admin",
+          "passed"
+        ],
+        ["enforces posting restrictions in chat and audited single-step idempotency", "passed"]
+      ]
+    },
+    {
+      "file": "tests/unit/workspace.test.ts",
+      "tests": [
+        ["validates exact health contract strictly", "passed"],
+        ["exposes approved editorial design tokens and cn helper", "passed"],
+        [
+          "resolves implemented package exports, pending AI skeleton status, and config/logger helpers",
+          "passed"
+        ]
+      ]
+    },
+    {
+      "file": "packages/config/tests/config.test.ts",
+      "tests": [
+        ["accepts a valid development configuration without optional AI keys", "passed"],
+        ["rejects missing required DATABASE_URL and REDIS_URL", "passed"],
+        ["rejects invalid API_PORT", "passed"],
+        ["rejects invalid WEB_PORT", "passed"],
+        ["rejects invalid DATABASE_URL without leaking secret values", "passed"],
+        ["rejects invalid REDIS_URL without leaking credentials", "passed"],
+        ["rejects invalid LOG_LEVEL", "passed"],
+        ["enforces distinct 32+ char JWT secrets in production mode", "passed"],
+        ["parses worker and simulator configs with defaults", "passed"],
+        ["splits and trims comma-separated origins", "passed"]
+      ]
+    },
+    {
+      "file": "packages/logger/tests/logger.test.ts",
+      "tests": [
+        [
+          "redacts sensitive keys including password, authorization, token, apiKey, and cookie",
+          "passed"
+        ],
+        ["redacts database and redis URL credentials in free text", "passed"],
+        ["emits structured JSON in production with redaction applied", "passed"],
+        ["filters messages below configured log level", "passed"]
+      ]
+    },
+    {
+      "file": "apps/api/tests/contract/health.contract.test.ts",
+      "tests": [
+        [
+          "returns HTTP 200 and EXACT {\"status\":\"ok\"} with JSON Content-Type and no wrapper",
+          "passed"
+        ],
+        ["returns HTTP 404 with standardized error envelope on unknown routes", "passed"],
+        ["returns HTTP 200 {\"status\":\"ready\"} when dependencies are healthy", "passed"],
+        ["returns HTTP 503 when PostgreSQL is unavailable while liveness remains 200", "passed"],
+        ["returns HTTP 503 when Redis is unavailable while liveness remains 200", "passed"]
+      ]
+    },
+    {
+      "file": "apps/api/tests/contract/validation-errors.contract.test.ts",
+      "tests": [
+        [
+          "rejects role injection and unknown properties with standardized 400 INVALID_BODY",
+          "passed"
+        ],
+        ["normalizes valid inputs through ZodValidationPipe without wrapping response", "passed"],
+        ["formats AppApiException with machine code and requestId", "passed"]
+      ]
+    },
+    {
+      "file": "packages/ui/tests/components.test.tsx",
+      "tests": [
+        [
+          "renders Button variants, disabled state, and loading state with accessible label",
+          "passed"
+        ],
+        [
+          "wires FormField label, hint, error association, and PasswordInput visibility toggle",
+          "passed"
+        ],
+        ["opens Dialog, traps focus, closes with Escape, and restores focus to trigger", "passed"],
+        [
+          "maps typographic PredictionPanel labels while preserving ASCII wire bucket values",
+          "passed"
+        ],
+        [
+          "formats ScoreHeader, OverStrip wrapping with >6 balls, wickets, wides, no-balls, and accessible labels",
+          "passed"
+        ],
+        [
+          "renders ScorecardTable with long player names, EmptyState, and suppresses LiveLamp glow in reduced motion/offline",
+          "passed"
+        ]
+      ]
+    },
+    {
+      "file": "apps/web/tests/components/auth.test.tsx",
+      "tests": [
+        ["sanitizes returnTo paths safely", "passed"],
+        ["renders LoginForm with labels, password visibility toggle, and validation", "passed"],
+        ["renders SignupForm and validates password confirmation", "passed"],
+        ["renders AccountMenu for guest and authenticated user", "passed"]
+      ]
+    },
+    {
+      "file": "apps/web/tests/components/match-centre.test.tsx",
+      "tests": [
+        ["renders delayed state with last updated timestamp and Retry button", "passed"],
+        ["renders offline state with saved score timestamp", "passed"],
+        ["allows pausing and resuming live screen-reader score announcements", "passed"]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "since": 209,
+    "connection": "c77d8a29-d5af-445a-b4da-da700f86648b",
+    "open": 71.49075,
+    "upgrade": 101,
+    "hub": "api-b",
+    "sync": 72.074334,
+    "watermark": 209,
+    "last": 211,
+    "intentional": true,
+    "close": 5598.1875,
+    "code": 1005
+  },
+  {
+    "id": 2,
+    "since": 211,
+    "connection": "b1c75f58-98a5-4318-a6ed-5060820f9acb",
+    "open": 18605.303875,
+    "upgrade": 101,
+    "hub": "api-a",
+    "last": 226,
+    "replayed": 6,
+    "sync": 18611.396709,
+    "watermark": 217,
+    "close": 41704.39025,
+    "code": 1000
+  }
+]
