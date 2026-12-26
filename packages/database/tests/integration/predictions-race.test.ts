@@ -180,10 +180,23 @@ describe("Predictions Atomic Locking, Concurrency & Idempotent Settlement (PICK 
   it("locks over on first attempted delivery (Case B)", async () => {
     const commitRes = await commitNextDelivery(prismaA, {
       matchId,
-      trigger: "manual",
+      trigger: "test",
+      overrideOutcome: {
+        batRuns: 0,
+        wideRuns: 1,
+        noBallPenalty: 0,
+        byeRuns: 0,
+        legByeRuns: 0,
+        extraType: "wide",
+        isLegal: false,
+        wicket: null,
+        shot: null,
+        physicalRuns: 0,
+      },
     });
     expect(commitRes.committed).toBe(true);
-    expect(commitRes.ball?.over).toBe(1);
+    if (!commitRes.committed) throw Error("wide not committed");
+    expect(commitRes.ball).toMatchObject({ over: 1, isLegal: false, extraType: "wide" });
 
     // Over 1 must be locked on first attempted delivery regardless of legal/extra outcome!
     await expect(
@@ -225,9 +238,9 @@ describe("Predictions Atomic Locking, Concurrency & Idempotent Settlement (PICK 
     for (let i = 0; i < 12; i++) {
       const res = await commitNextDelivery(prismaA, {
         matchId,
-        trigger: "manual",
+        trigger: "test",
       });
-      if (res.ball) lastSeq = BigInt(res.ball.seq);
+      if (res.committed) lastSeq = BigInt(res.ball.seq);
       const over1 = await prismaA.over.findUnique({
         where: { cycle_id_innings_over_no: { cycle_id: cycleId, innings: 1, over_no: 1 } },
       });

@@ -18,7 +18,7 @@ function legalOutcome(batRuns: number): DeliveryOutcome {
 }
 
 describe("Mandatory Golden Scoring Fixture (145/4 at 15.5 -> wide -> six -> 152/4 at 16.0)", () => {
-  it("transitions 145/4 at 15.5 + wide -> 146/4 at 15.5, then + six -> 152/4 at 16.0 (CRR 9.50)", () => {
+  it("ENG-079 transitions 145/4 at 15.5 + wide -> 146/4 at 15.5, then + six -> 152/4 at 16.0 (CRR 9.50)", () => {
     const base = createInningsInitialState({
       roster: TEST_ROSTER,
       innings: 1,
@@ -74,6 +74,8 @@ describe("Mandatory Golden Scoring Fixture (145/4 at 15.5 -> wide -> six -> 152/
       runRate: 9.5,
     });
     expect(sixRes.overCompleted).toBe(true);
+    expect(sixRes.overRunsTotal).toBe(15);
+    expect(sixRes.delivery.deliveryInOver).toBe(wideRes.delivery.deliveryInOver + 1);
     expect(sixRes.nextState.over).toBe(17);
     expect(sixRes.nextState.legalInOver).toBe(0);
     // Sixth legal ball rotates strike at over end

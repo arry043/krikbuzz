@@ -1,3 +1,4 @@
+import { createInningsInitialState, type MatchRoster } from "@krikbuzz/cricket-engine";
 import crypto from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -43,7 +44,7 @@ describe("Authoritative Delivery Writer, Golden Fixture & Two-Cycle Rollover (SI
         team_b: demoState.ref_cycle_id.team_b,
         roster: demoState.ref_cycle_id.roster as object,
         rules_version: "t20-sim-v1",
-        seed: `${simMatchId}-cycle-1`,
+        seed: "phase15-replay-1",
         start_seq: 1n,
       },
     });
@@ -71,7 +72,15 @@ describe("Authoritative Delivery Writer, Golden Fixture & Two-Cycle Rollover (SI
         last_seq: 0n,
         next_due_at: new Date(Date.now() - 1000),
         rng_position: 0n,
-        snapshot: demoState.snapshot as object,
+        snapshot: {
+          ...createInningsInitialState({
+            roster: demoState.ref_cycle_id.roster as unknown as MatchRoster,
+            innings: 1,
+            battingTeamId: demoState.ref_cycle_id.team_a,
+            bowlingTeamId: demoState.ref_cycle_id.team_b,
+            target: null,
+          }),
+        },
         window: { cycleId: 1, innings: 1, over: 1, status: "open" },
       },
     });
@@ -135,6 +144,21 @@ describe("Authoritative Delivery Writer, Golden Fixture & Two-Cycle Rollover (SI
       highWatermark: BigInt(lastSeq),
     });
     expect(balls.length).toBe(lastSeq);
+    let scope = "";
+    let runs = 0,
+      wickets = 0,
+      legalBalls = 0;
+    for (const ball of balls) {
+      const key = ball.cycleId + "/" + ball.innings;
+      if (scope !== key) {
+        scope = key;
+        runs = wickets = legalBalls = 0;
+      }
+      runs += ball.batRuns + ball.extras;
+      wickets += Number(ball.dismissal !== null);
+      legalBalls += Number(ball.isLegal);
+      expect(ball.score).toMatchObject({ runs, wickets, legalBalls });
+    }
     for (let i = 0; i < balls.length; i++) {
       expect(balls[i]!.seq).toBe(i + 1);
     }

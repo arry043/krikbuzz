@@ -117,23 +117,33 @@ export function applyDelivery(
   const newOverRuns = (prevState.overRuns ?? 0) + totalRuns;
   const newOverBowlerConceded = (prevState.overBowlerConceded ?? 0) + bowlerConcededOnBall;
 
-  // Dismissal handling
+  // Apply dismissal restrictions here as well as in the generator. Replays and
+  // explicit outcomes must agree on wickets, replacements and partnerships.
+  const candidate = outcome.wicket;
+  const wicket =
+    candidate?.kind === "run_out"
+      ? candidate
+      : prevState.freeHit || outcome.noBallPenalty > 0
+        ? null
+        : outcome.wideRuns > 0 && candidate?.kind !== "stumped" && candidate?.kind !== "hit_wicket"
+          ? null
+          : candidate;
   const dismissedSet = new Set(prevState.dismissedPlayerIds ?? []);
   let dismissalFact: DismissalFact | null = null;
   let newWickets = prevState.wickets;
 
-  if (outcome.wicket) {
-    const dismissedPlayer = outcome.wicket.dismissedRole === "nonStriker" ? nonStriker : striker;
-    const isBowlerCredited = outcome.wicket.kind !== "run_out";
+  if (wicket) {
+    const dismissedPlayer = wicket.dismissedRole === "nonStriker" ? nonStriker : striker;
+    const isBowlerCredited = wicket.kind !== "run_out";
     dismissedSet.add(dismissedPlayer.id);
     newWickets += 1;
     dismissalFact = {
-      kind: outcome.wicket.kind,
+      kind: wicket.kind,
       batter: dismissedPlayer.name,
       dismissedPlayerId: dismissedPlayer.id,
       creditedBowler: isBowlerCredited ? bowler.name : null,
       creditedBowlerId: isBowlerCredited ? bowler.id : null,
-      fielders: outcome.wicket.fielderName ? [outcome.wicket.fielderName] : [],
+      fielders: wicket.fielderName ? [wicket.fielderName] : [],
     };
   }
 
@@ -167,12 +177,12 @@ export function applyDelivery(
   let nextStrikerId = prevState.strikerId;
   let nextNonStrikerId = prevState.nonStrikerId;
 
-  if (outcome.wicket && !inningsCompleted) {
+  if (wicket && !inningsCompleted) {
     const survivingId =
-      outcome.wicket.dismissedRole === "nonStriker" ? prevState.strikerId : prevState.nonStrikerId;
+      wicket.dismissedRole === "nonStriker" ? prevState.strikerId : prevState.nonStrikerId;
     const incoming = selectNextBatter(roster, prevState.battingTeamId, dismissedSet, survivingId);
     if (incoming) {
-      if (outcome.wicket.dismissedRole === "nonStriker") {
+      if (wicket.dismissedRole === "nonStriker") {
         nextNonStrikerId = incoming.id;
       } else {
         nextStrikerId = incoming.id;
@@ -296,10 +306,8 @@ export function applyDelivery(
     overBowlerConceded: nextOverBowlerConcededReset,
     dismissedPlayerIds: Array.from(dismissedSet),
     bowlerLegalBalls: nextBowlerLegalBalls,
-    currentPartnershipRuns: outcome.wicket
-      ? 0
-      : (prevState.currentPartnershipRuns ?? 0) + totalRuns,
-    currentPartnershipBalls: outcome.wicket
+    currentPartnershipRuns: wicket ? 0 : (prevState.currentPartnershipRuns ?? 0) + totalRuns,
+    currentPartnershipBalls: wicket
       ? 0
       : (prevState.currentPartnershipBalls ?? 0) + (outcome.isLegal ? 1 : 0),
     extras: nextExtras,
@@ -323,7 +331,7 @@ export function applyDelivery(
       extras,
       extraType: outcome.extraType,
       isLegal: outcome.isLegal,
-      isWicket: outcome.wicket !== null,
+      isWicket: wicket !== null,
       dismissal: dismissalFact,
       shot: outcome.shot,
       score: scoreFact,

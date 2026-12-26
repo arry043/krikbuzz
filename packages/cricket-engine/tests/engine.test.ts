@@ -3,10 +3,9 @@ import {
   applyDelivery,
   computeEconomy,
   computeRequiredRunRate,
-  computeRunRate,
   computeStrikeRate,
   createInningsInitialState,
-  formatOvers,
+  scorePrediction,
   type DeliveryOutcome,
 } from "../src/index";
 import { TEST_AUSTRALIA_ID, TEST_INDIA_ID, TEST_ROSTER } from "./fixtures/test-roster";
@@ -128,82 +127,107 @@ describe("Cricket Engine Unit Suite (ENG-001 to ENG-080)", () => {
         };
         const res = applyDelivery(state, TEST_ROSTER, item.outcome);
         const expectedLegal = pos.legalBalls + item.addLegal;
+        expect(res.delivery.score.wickets).toBe(0);
         expect(res.delivery.score.runs).toBe(item.addRuns);
         expect(res.delivery.score.legalBalls).toBe(expectedLegal);
-        expect(res.delivery.score.overs).toBe(formatOvers(expectedLegal));
-        expect(res.delivery.score.runRate).toBe(computeRunRate(item.addRuns, expectedLegal));
+        expect(res.delivery.score.overs).toBe(
+          Math.floor(expectedLegal / 6) + "." + (expectedLegal % 6),
+        );
+        expect(res.delivery.score.runRate).toBe(
+          expectedLegal ? Number(((item.addRuns * 6) / expectedLegal).toFixed(2)) : null,
+        );
       });
     }
   }
 
-  it("ENG-051 to ENG-060: free-hit activation, preservation on wide/no-ball, and clearing on legal ball", () => {
-    const nb = applyDelivery(freshBase, TEST_ROSTER, NO_BALL_FOUR);
-    expect(nb.nextState.freeHit).toBe(true);
-
-    const wOnFh = applyDelivery(nb.nextState, TEST_ROSTER, WIDE);
-    expect(wOnFh.nextState.freeHit).toBe(true);
-
-    const legalOnFh = applyDelivery(wOnFh.nextState, TEST_ROSTER, makeLegal(1));
-    expect(legalOnFh.nextState.freeHit).toBe(false);
+  const dot = makeLegal(0);
+  const sixth = { ...freshBase, legalBalls: 5, legalInOver: 5, overAttempts: 5 };
+  const free = { ...freshBase, freeHit: true };
+  const noBall = { ...NO_BALL_FOUR, batRuns: 0 };
+  const chase = { ...freshBase, innings: 2 as const, target: 150, runs: 149 };
+  const play = (o: DeliveryOutcome, state = freshBase) => applyDelivery(state, TEST_ROSTER, o);
+  const dismiss = (
+    kind: NonNullable<DeliveryOutcome["wicket"]>["kind"],
+    o = dot,
+  ): DeliveryOutcome => ({ ...o, wicket: { kind, dismissedRole: "striker" } });
+  const { strikerId: a, nonStrikerId: b } = freshBase;
+  it("ENG-051 single", () => expect(play(makeLegal(1)).nextState.strikerId).toBe(b));
+  it("ENG-052 double", () => expect(play(makeLegal(2)).nextState.strikerId).toBe(a));
+  it("ENG-053 sixth single", () => expect(play(makeLegal(1), sixth).nextState.strikerId).toBe(a));
+  it("ENG-054 sixth dot", () => expect(play(dot, sixth).nextState.strikerId).toBe(b));
+  it("ENG-055 penalty", () => expect(play(WIDE).nextState.strikerId).toBe(a));
+  it("ENG-056 running wide", () =>
+    expect(play({ ...WIDE, wideRuns: 2, physicalRuns: 1 }).nextState.strikerId).toBe(b));
+  it("ENG-057 no ball", () => expect(play(noBall).nextState.freeHit).toBe(true));
+  it("ENG-058 carry", () => expect(play(WIDE, free).nextState.freeHit).toBe(true));
+  it("ENG-059 clear", () => expect(play(dot, free).nextState.freeHit).toBe(false));
+  it("ENG-060 free hit catch", () =>
+    expect(play(dismiss("caught"), free)).toMatchObject({
+      delivery: { isWicket: false, dismissal: null },
+      nextState: { strikerId: a, wickets: 0 },
+    }));
+  it("ENG-061 free hit run-out", () =>
+    expect(play(dismiss("run_out"), free).nextState.wickets).toBe(1));
+  it("ENG-062 no ball bowled", () =>
+    expect(play(dismiss("bowled", noBall))).toMatchObject({
+      delivery: { isWicket: false },
+      nextState: { wickets: 0, freeHit: true },
+    }));
+  it("ENG-063 stumped wide", () =>
+    expect(play(dismiss("stumped", WIDE)).nextState).toMatchObject({ wickets: 1, legalBalls: 0 }));
+  it("ENG-064 run-out", () => {
+    const res = play({ ...dot, wicket: { kind: "run_out", dismissedRole: "nonStriker" } });
+    expect(res.delivery.dismissal?.creditedBowlerId).toBeNull();
+    expect(res.nextState.nonStrikerId).toBe("ind-3");
   });
-
-  it("ENG-061 to ENG-070: strike rotation on odd/even runs, boundaries, and end-of-over", () => {
-    const single = applyDelivery(freshBase, TEST_ROSTER, makeLegal(1));
-    expect(single.nextState.strikerId).toBe(freshBase.nonStrikerId);
-
-    const dbl = applyDelivery(freshBase, TEST_ROSTER, makeLegal(2));
-    expect(dbl.nextState.strikerId).toBe(freshBase.strikerId);
-
-    const four = applyDelivery(freshBase, TEST_ROSTER, makeLegal(4));
-    expect(four.nextState.strikerId).toBe(freshBase.strikerId);
-
-    // Sixth legal ball dot swaps ends
-    const at5 = { ...freshBase, legalBalls: 5, legalInOver: 5, overAttempts: 5 };
-    const sixthDot = applyDelivery(at5, TEST_ROSTER, makeLegal(0));
-    expect(sixthDot.overCompleted).toBe(true);
-    expect(sixthDot.nextState.strikerId).toBe(freshBase.nonStrikerId);
+  it("ENG-065 caught", () =>
+    expect(play(dismiss("caught")).delivery.dismissal?.creditedBowlerId).toBe(freshBase.bowlerId));
+  it("ENG-066 bye", () => expect(play(TWO_BYES).nextState.overBowlerConceded).toBe(0));
+  it("ENG-067 leg bye", () => expect(play(LEG_BYE).nextState.overBowlerConceded).toBe(0));
+  it("ENG-068 no ball six", () =>
+    expect(play({ ...noBall, batRuns: 6 }).delivery).toMatchObject({ runs: 7, batRuns: 6 }));
+  it("ENG-070 maiden", () => {
+    let res = play(dot);
+    for (let i = 1; i < 6; i++) res = play(dot, res.nextState);
+    expect(res.isMaidenOver).toBe(true);
   });
-
-  it("ENG-071 to ENG-075: dismissals (bowled, caught, lbw, stumped, run_out) and bowler credit", () => {
-    const bowled = applyDelivery(freshBase, TEST_ROSTER, {
-      ...makeLegal(0),
-      wicket: { kind: "bowled", dismissedRole: "striker" },
-    });
-    expect(bowled.delivery.isWicket).toBe(true);
-    expect(bowled.delivery.dismissal?.creditedBowlerId).toBe(freshBase.bowlerId);
-    expect(bowled.nextState.strikerId).toBe("ind-3"); // Virat Kohli enters at #3
-
-    const runOut = applyDelivery(freshBase, TEST_ROSTER, {
-      ...makeLegal(0),
-      wicket: { kind: "run_out", dismissedRole: "nonStriker", fielderName: "Pat Cummins" },
-    });
-    expect(runOut.delivery.dismissal?.creditedBowlerId).toBeNull();
-    expect(runOut.nextState.nonStrikerId).toBe("ind-3");
+  it("ENG-071 partnership", () =>
+    expect(play(dismiss("bowled"), play(makeLegal(2)).nextState).nextState).toMatchObject({
+      currentPartnershipBalls: 0,
+      currentPartnershipRuns: 0,
+      strikerId: "ind-3",
+    }));
+  it("ENG-072 all out", () => {
+    let s = freshBase;
+    for (let i = 0; i < 10; i++) {
+      const r = play(dismiss("bowled"), s);
+      expect(r.inningsCompleted).toBe(i === 9);
+      s = r.nextState;
+    }
   });
-
-  it("ENG-076 to ENG-080: chase completion, winning wide, tie, and rate helpers", () => {
-    const chaseState = createInningsInitialState({
-      roster: TEST_ROSTER,
-      innings: 2,
-      battingTeamId: TEST_AUSTRALIA_ID,
-      bowlingTeamId: TEST_INDIA_ID,
-      target: 150,
-    });
-
-    const nearWin = { ...chaseState, runs: 149, legalBalls: 100, over: 17, legalInOver: 4 };
-    const winByWide = applyDelivery(nearWin, TEST_ROSTER, WIDE);
-    expect(winByWide.inningsCompleted).toBe(true);
-    expect(winByWide.matchCompleted).toBe(true);
-    expect(winByWide.matchResult?.outcome).toBe("win");
-    expect(winByWide.matchResult?.marginText).toContain("10 wickets");
-
-    const tieAt119 = { ...chaseState, runs: 149, legalBalls: 119, over: 20, legalInOver: 5 };
-    const tieBall = applyDelivery(tieAt119, TEST_ROSTER, makeLegal(0));
-    expect(tieBall.matchCompleted).toBe(true);
-    expect(tieBall.matchResult?.outcome).toBe("tie");
-
-    expect(computeRequiredRunRate(43, 32)).toBe(8.06);
-    expect(computeStrikeRate(45, 30)).toBe(150);
-    expect(computeEconomy(24, 24)).toBe(6);
-  });
+  it("ENG-073 winning wide", () =>
+    expect(play(WIDE, chase)).toMatchObject({
+      matchCompleted: true,
+      matchResult: { outcome: "win", marginText: expect.stringContaining("10 wickets") },
+      nextState: { legalBalls: 0 },
+    }));
+  it("ENG-074 tie", () =>
+    expect(
+      play(dot, { ...chase, over: 20, legalBalls: 119, legalInOver: 5 }).matchResult?.outcome,
+    ).toBe("tie"));
+  it("ENG-075 RRR", () => expect(computeRequiredRunRate(12, 8)).toBe(9));
+  it("ENG-076 strike", () => expect(computeStrikeRate(30, 20)).toBe(150));
+  it("ENG-077 economy", () => expect(computeEconomy(20, 15)).toBe(8));
+  it("ENG-078 no denominator", () => expect(computeStrikeRate(0, 0)).toBeNull());
+  for (const [i, bucket] of (["0-5", "6-10", "11+"] as const).entries()) {
+    for (const [j, total] of [0, 5, 6, 10, 11, 36].entries()) {
+      const award = [
+        [10, 10, 3, 3, 0, 0],
+        [3, 3, 10, 10, 3, 3],
+        [0, 0, 3, 3, 10, 10],
+      ][i]![j];
+      it(`PICK-${String(i * 6 + j + 1).padStart(3, "0")} ${bucket} at ${total} awards ${award}`, () =>
+        expect(scorePrediction(bucket, total).points).toBe(award));
+    }
+  }
 });
