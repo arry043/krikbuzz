@@ -36,6 +36,11 @@ test.describe("PHASE-09 Moderated Fan Chat Journeys", () => {
     const uniqueMsg = `What a cover drive! #${crypto.randomBytes(3).toString("hex")}`;
     await input.fill(uniqueMsg);
     await expect(input).toHaveValue(uniqueMsg);
+    // Avoid low-contrast intermediate frames when the disabled palette swaps.
+    await expect(page.getByRole("button", { name: "Send" })).toHaveCSS(
+      "transition-property",
+      "none",
+    );
     await page.getByRole("button", { name: "Send" }).click({ timeout: 5_000 });
     await expect(page.getByText(uniqueMsg)).toBeVisible({ timeout: 10_000 });
 

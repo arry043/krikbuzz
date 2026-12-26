@@ -332,6 +332,7 @@ export function ChatView({ matchId }: { matchId: string }) {
                   />
                   <Button
                     variant="primary"
+                    className="transition-none"
                     disabled={sending || cooldownSec > 0 || text.trim().length === 0}
                     onClick={() => void handleSend()}
                   >
