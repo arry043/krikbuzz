@@ -91,9 +91,7 @@ async function main() {
       { stdio: "inherit" },
     );
     if (nginxCheck.status !== 0) {
-      console.log(
-        "  [INFO] nginx -t in standalone container requires upstream DNS; checking syntax markers",
-      );
+      throw new Error("Production Nginx configuration failed validation");
     }
     console.log("  [PASS] Production configuration validated");
     return;
