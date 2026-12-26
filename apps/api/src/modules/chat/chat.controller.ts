@@ -14,6 +14,8 @@ import {
 } from "@nestjs/common";
 import type { Response } from "express";
 import {
+  AdminRemoveChatRequestSchema,
+  type AdminRemoveChatRequest,
   PostChatRequestSchema,
   ReportChatMessageRequestSchema,
   type ChatHistoryResponse,
@@ -71,12 +73,13 @@ export class ChatController {
 
   @Roles("admin")
   @Delete(":messageId")
-  @HttpCode(HttpStatus.OK)
-  removeMessageAdmin(
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async removeMessageAdmin(
     @Param("id") matchId: string,
     @Param("messageId") messageId: string,
     @CurrentUser() user: AuthUserContext,
-  ): Promise<{ removed: boolean; messageId: string }> {
-    return this.chatService.removeMessageAdmin(matchId, messageId, user.id);
+    @Body(new ZodValidationPipe(AdminRemoveChatRequestSchema)) body: AdminRemoveChatRequest,
+  ): Promise<void> {
+    await this.chatService.removeMessageAdmin(matchId, messageId, user.id, body.reason);
   }
 }

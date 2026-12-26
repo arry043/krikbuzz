@@ -79,6 +79,13 @@ describe("Predictions & Leaderboard REST API (PICK & RANK)", () => {
       });
     expect(extraField.status).toBe(400);
 
+    for (const invalid of [{ over: 0 }, { over: 21 }, { innings: 3 }, { over: "1" }]) {
+      const response = await request(baseUrl)
+        .post("/api/matches/demo/predictions")
+        .set("Authorization", `Bearer ${fanToken}`)
+        .send({ innings: openInnings, over: openOver, bucket: "6-10", ...invalid });
+      expect(response.status).toBe(400);
+    }
     const badBucket = await request(baseUrl)
       .post("/api/matches/demo/predictions")
       .set("Authorization", `Bearer ${fanToken}`)
@@ -105,6 +112,11 @@ describe("Predictions & Leaderboard REST API (PICK & RANK)", () => {
     expect(submitRes.body.bucket).toBe("6-10");
     expect(submitRes.body.status).toBe("pending");
 
+    const same = await request(baseUrl)
+      .post("/api/matches/demo/predictions")
+      .set("Authorization", `Bearer ${fanToken}`)
+      .send({ innings: openInnings, over: openOver, bucket: "6-10", cycleId: currentCycleId });
+    expect(same.status).toBe(409);
     // Duplicate pick for same over rejected with 409 DUPLICATE_PREDICTION
     const dupRes = await request(baseUrl)
       .post("/api/matches/demo/predictions")
@@ -122,6 +134,7 @@ describe("Predictions & Leaderboard REST API (PICK & RANK)", () => {
       .get("/api/matches/demo/predictions/me")
       .set("Authorization", `Bearer ${fanToken}`);
     expect(meRes.status).toBe(200);
+    expect(meRes.body.predictions[0].bucket).toBe("6-10");
     expect(meRes.body.predictions.length).toBeGreaterThanOrEqual(1);
 
     const statsRes = await request(baseUrl)

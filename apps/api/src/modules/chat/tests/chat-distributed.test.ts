@@ -128,8 +128,20 @@ describe("Distributed Chat, Moderation & 5-in-10s Rate Limit (CHAT & MOD)", () =
 
     const adminDel = await request(baseUrlB)
       .delete(`/api/matches/demo/chat/${createdMsgId}`)
-      .set("Authorization", `Bearer ${adminToken}`);
-    expect(adminDel.status).toBe(200);
-    expect(adminDel.body.removed).toBe(true);
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ reason: "Fixture removal" });
+    expect(adminDel.status).toBe(204);
+    expect(adminDel.text).toBe("");
+    expect(
+      await db.prisma.adminAuditLog.findFirst({
+        where: { action: "chat_remove", target: createdMsgId },
+      }),
+    ).toMatchObject({ detail: { reason: "Fixture removal" } });
+    expect(
+      await db.prisma.outboxEvent.count({ where: { event_key: "chat_removed:" + createdMsgId } }),
+    ).toBe(1);
+    const after = await request(baseUrlA).get("/api/matches/demo/chat?limit=20");
+    expect(after.status).toBe(200);
+    expect(after.body.messages.some((m: { id: string }) => m.id === createdMsgId)).toBe(false);
   });
 });

@@ -72,6 +72,14 @@ describe("Match REST API & Native WebSocket Hub A", () => {
     expect(allRes.status).toBe(200);
     expect(allRes.body.balls.length).toBe(lastSeq);
 
+    expect(allRes.body.balls.map((b: { seq: number }) => b.seq)).toEqual(
+      Array.from({ length: lastSeq }, (_, i) => i + 1),
+    );
+    expect((await request(baseUrl).get("/api/matches/demo/balls?since=1&since=2")).status).toBe(
+      400,
+    );
+    const one = await request(baseUrl).get("/api/matches/demo/balls?since=" + (lastSeq - 1));
+    expect(one.body.balls).toEqual([allRes.body.balls.at(-1)]);
     const omittedRes = await request(baseUrl).get("/api/matches/demo/balls");
     expect(omittedRes.status).toBe(200);
     expect(omittedRes.body.balls.length).toBe(lastSeq);
@@ -88,6 +96,7 @@ describe("Match REST API & Native WebSocket Hub A", () => {
     expect(badFloat.status).toBe(400);
 
     const future = await request(baseUrl).get(`/api/matches/demo/balls?since=${lastSeq + 5}`);
+    expect(future.body.details.lastSeq).toBe(lastSeq);
     expect(future.status).toBe(409);
     expect(future.body.code).toBe("CURSOR_AHEAD");
 
@@ -115,6 +124,9 @@ describe("Match REST API & Native WebSocket Hub A", () => {
 
     const frames = await new Promise<Array<Record<string, unknown>>>((resolve, reject) => {
       const ws = new WebSocket(`${wsUrl}/ws?matchId=demo&since=0`);
+      ws.on("upgrade", (res) => {
+        if (res.statusCode !== 101) reject(new Error("upgrade failed"));
+      });
       const collected: Array<Record<string, unknown>> = [];
       const timer = setTimeout(() => {
         ws.close();
@@ -160,6 +172,7 @@ describe("Match REST API & Native WebSocket Hub A", () => {
       });
 
     await checkReject("/ws", 400);
+    await checkReject("/ws?matchId=demo&since=1.2", 400);
     await checkReject("/ws?matchId=unknown-xyz&since=0", 404);
     await checkReject("/ws?matchId=demo&since=9999999", 409);
   });

@@ -156,12 +156,14 @@ export class ChatService {
     matchId: string,
     messageId: string,
     adminUserId: string,
+    reason: string,
   ): Promise<{ removed: boolean; messageId: string }> {
     try {
       return await removeChatMessageAdmin(this.db.prisma, {
         matchId,
         messageId,
         adminUserId,
+        reason,
         requestId: crypto.randomUUID(),
       });
     } catch (err) {
