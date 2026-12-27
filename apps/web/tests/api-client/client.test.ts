@@ -135,4 +135,53 @@ describe("Frontend typed API client", () => {
       expect(fetchMock).toHaveBeenCalledTimes(1);
     },
   );
+
+  it("refreshes once and retries an authenticated request after a rotated-session 401", async () => {
+    // Regression: refresh rotation revokes the previous session id, so a tab
+    // holding the pre-rotation access token gets 401 "Session has been
+    // revoked or expired" on chat/prediction posts. includeAuth requests
+    // must refresh once and retry with the new token instead of failing.
+    let accessToken: string | null = "stale-token";
+    const seenAuth: Array<string | undefined> = [];
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      const headers = (init?.headers ?? {}) as Record<string, string>;
+      seenAuth.push(headers.Authorization);
+      if (headers.Authorization === "Bearer stale-token") {
+        return new Response(
+          JSON.stringify({
+            statusCode: 401,
+            code: "INVALID_TOKEN",
+            message: "Session has been revoked or expired.",
+            requestId: "req-stale",
+          }),
+          { status: 401, headers: { "content-type": "application/json" } },
+        );
+      }
+      return new Response(JSON.stringify({ status: "ok" }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    });
+    const onUnauthorizedRefresh = vi.fn(async () => {
+      accessToken = "fresh-token";
+      return accessToken;
+    });
+
+    const client = createApiClient({
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      getAccessToken: () => accessToken,
+      onUnauthorizedRefresh,
+    });
+    const data = await client.request({
+      method: "POST",
+      path: "/api/matches/demo/chat",
+      body: { text: "hi" },
+      includeAuth: true,
+      responseSchema: HealthResponseSchema,
+    });
+
+    expect(data).toEqual({ status: "ok" });
+    expect(onUnauthorizedRefresh).toHaveBeenCalledTimes(1);
+    expect(seenAuth).toEqual(["Bearer stale-token", "Bearer fresh-token"]);
+  });
 });

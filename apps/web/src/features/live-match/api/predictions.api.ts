@@ -11,9 +11,17 @@ import {
   type PredictionDistributionResponse,
   type SubmitPredictionRequest,
 } from "@krikbuzz/contracts";
+import { performSingleFlightRefresh } from "@/features/auth/api/auth.api";
+import { useAuthStore } from "@/features/auth/stores/auth.store";
 import { createApiClient } from "@/services/api/client";
 
-const client = createApiClient({ timeoutMs: 8000 });
+// includeAuth enables one refresh-and-retry on 401 (rotated session), instead
+// of failing with a stale access token. See chat.api.ts.
+const client = createApiClient({
+  timeoutMs: 8000,
+  getAccessToken: () => useAuthStore.getState().accessToken,
+  onUnauthorizedRefresh: performSingleFlightRefresh,
+});
 
 export interface AchievementDto {
   id: string;
@@ -49,20 +57,20 @@ export interface PersonalPredictionStatsDto {
 export async function submitPredictionApi(
   matchId: string,
   body: SubmitPredictionRequest,
-  token: string,
+  _token: string,
 ): Promise<Prediction> {
   return client.request<Prediction>({
     method: "POST",
     path: `/api/matches/${encodeURIComponent(matchId)}/predictions`,
     body,
-    headers: { Authorization: `Bearer ${token}` },
+    includeAuth: true,
     responseSchema: PredictionSchema,
   });
 }
 
 export async function fetchMyPredictionsApi(
   matchId: string,
-  token: string,
+  _token: string,
   params: {
     cycleId?: number;
     innings?: 1 | 2;
@@ -79,7 +87,7 @@ export async function fetchMyPredictionsApi(
   return client.request<MyPredictionsResponse>({
     method: "GET",
     path: `/api/matches/${encodeURIComponent(matchId)}/predictions/me`,
-    headers: { Authorization: `Bearer ${token}` },
+    includeAuth: true,
     query: Object.keys(query).length > 0 ? query : undefined,
     signal,
     responseSchema: MyPredictionsResponseSchema,
@@ -88,13 +96,13 @@ export async function fetchMyPredictionsApi(
 
 export async function fetchMyPredictionStatsApi(
   matchId: string,
-  token: string,
+  _token: string,
   signal?: AbortSignal,
 ): Promise<PersonalPredictionStatsDto> {
   return client.request<PersonalPredictionStatsDto>({
     method: "GET",
     path: `/api/matches/${encodeURIComponent(matchId)}/predictions/me/stats`,
-    headers: { Authorization: `Bearer ${token}` },
+    includeAuth: true,
     signal,
   });
 }

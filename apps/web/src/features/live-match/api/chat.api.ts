@@ -6,9 +6,18 @@ import {
   type ChatMessage,
   type ReportChatMessageResponse,
 } from "@krikbuzz/contracts";
+import { performSingleFlightRefresh } from "@/features/auth/api/auth.api";
+import { useAuthStore } from "@/features/auth/stores/auth.store";
 import { createApiClient } from "@/services/api/client";
 
-const client = createApiClient({ timeoutMs: 10000 });
+// Authenticated calls must go through includeAuth so a 401 (e.g. the access
+// token's session was rotated by a refresh in another tab) triggers one
+// refresh-and-retry instead of surfacing "Session has been revoked".
+const client = createApiClient({
+  timeoutMs: 10000,
+  getAccessToken: () => useAuthStore.getState().accessToken,
+  onUnauthorizedRefresh: performSingleFlightRefresh,
+});
 
 export async function fetchChatHistoryApi(
   matchId: string,
@@ -30,13 +39,13 @@ export async function fetchChatHistoryApi(
 export async function postChatMessageApi(
   matchId: string,
   text: string,
-  token: string,
+  _token: string,
 ): Promise<ChatMessage> {
   return client.request<ChatMessage>({
     method: "POST",
     path: `/api/matches/${encodeURIComponent(matchId)}/chat`,
     body: { text },
-    headers: { Authorization: `Bearer ${token}` },
+    includeAuth: true,
     responseSchema: ChatMessageSchema,
   });
 }
@@ -45,13 +54,13 @@ export async function reportChatMessageApi(
   matchId: string,
   messageId: string,
   reason: string,
-  token: string,
+  _token: string,
 ): Promise<ReportChatMessageResponse> {
   return client.request<ReportChatMessageResponse>({
     method: "POST",
     path: `/api/matches/${encodeURIComponent(matchId)}/chat/${encodeURIComponent(messageId)}/report`,
     body: { reason },
-    headers: { Authorization: `Bearer ${token}` },
+    includeAuth: true,
     responseSchema: ReportChatMessageResponseSchema,
   });
 }
@@ -59,11 +68,11 @@ export async function reportChatMessageApi(
 export async function removeChatMessageAdminApi(
   matchId: string,
   messageId: string,
-  token: string,
+  _token: string,
 ): Promise<{ removed: boolean; messageId: string }> {
   return client.request<{ removed: boolean; messageId: string }>({
     method: "DELETE",
     path: `/api/matches/${encodeURIComponent(matchId)}/chat/${encodeURIComponent(messageId)}`,
-    headers: { Authorization: `Bearer ${token}` },
+    includeAuth: true,
   });
 }

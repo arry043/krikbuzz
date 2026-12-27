@@ -1,4 +1,5 @@
 import { AskQuestionResponseSchema, type AskQuestionRequest } from "@krikbuzz/contracts";
+import { performSingleFlightRefresh } from "@/features/auth/api/auth.api";
 import { ApiClientError } from "@/services/api/errors";
 
 export interface AskAnswerWithMeta {
@@ -17,16 +18,22 @@ export async function askMatchApi(
   token?: string | null,
   signal?: AbortSignal,
 ): Promise<AskAnswerWithMeta> {
-  const res = await fetch(`/api/matches/${encodeURIComponent(matchId)}/ask`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: JSON.stringify(body),
-    signal,
-    credentials: "include",
-  });
+  const doFetch = (authToken: string | null | undefined) =>
+    fetch(`/api/matches/${encodeURIComponent(matchId)}/ask`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+      },
+      body: JSON.stringify(body),
+      signal,
+      credentials: "include",
+    });
+  let res = await doFetch(token);
+  if (res.status === 401 && token) {
+    const fresh = await performSingleFlightRefresh();
+    if (fresh && fresh !== token) res = await doFetch(fresh);
+  }
 
   const json = (await res.json().catch(() => null)) as Record<string, unknown> | null;
   if (!res.ok) {

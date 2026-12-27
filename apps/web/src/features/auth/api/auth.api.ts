@@ -24,7 +24,7 @@ export async function performSingleFlightRefresh(): Promise<string | null> {
     return inflightRefresh;
   }
 
-  inflightRefresh = (async () => {
+  const runRefresh = async (): Promise<string | null> => {
     const store = useAuthStore.getState();
     const hadSession = store.status === "authenticated" || store.accessToken !== null;
     if (hadSession) {
@@ -56,7 +56,15 @@ export async function performSingleFlightRefresh(): Promise<string | null> {
     } finally {
       inflightRefresh = null;
     }
-  })();
+  };
+
+  // Serialize refresh across tabs: two tabs refreshing with the same cookie
+  // would otherwise race, and the loser's reuse revokes the whole session
+  // family server-side, logging every tab out.
+  inflightRefresh =
+    typeof navigator !== "undefined" && "locks" in navigator
+      ? (async () => navigator.locks.request("krikbuzz-auth-refresh", runRefresh))()
+      : runRefresh();
 
   return inflightRefresh;
 }

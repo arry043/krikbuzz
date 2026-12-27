@@ -1,20 +1,28 @@
+import { performSingleFlightRefresh } from "@/features/auth/api/auth.api";
 import { useAuthStore } from "@/features/auth/stores/auth.store";
 
-function authHeaders(): Record<string, string> {
-  const token = useAuthStore.getState().accessToken;
+function authHeaders(token: string | null): Record<string, string> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
 async function adminFetch<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
-    ...init,
-    headers: {
-      ...(init?.body ? { "Content-Type": "application/json" } : {}),
-      ...authHeaders(),
-      ...(init?.headers ?? {}),
-    },
-    credentials: "include",
-  });
+  const doFetch = (token: string | null) =>
+    fetch(url, {
+      ...init,
+      headers: {
+        ...(init?.body ? { "Content-Type": "application/json" } : {}),
+        ...authHeaders(token),
+        ...(init?.headers ?? {}),
+      },
+      credentials: "include",
+    });
+  // One refresh-and-retry on 401 (session rotated by another tab).
+  const token = useAuthStore.getState().accessToken;
+  let res = await doFetch(token);
+  if (res.status === 401 && token) {
+    const fresh = await performSingleFlightRefresh();
+    if (fresh && fresh !== token) res = await doFetch(fresh);
+  }
   const json = await res.json().catch(() => null);
   if (!res.ok) {
     const msg =
