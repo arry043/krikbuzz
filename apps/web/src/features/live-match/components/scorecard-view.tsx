@@ -73,7 +73,7 @@ export function ScorecardView({ matchId }: { matchId: string }) {
         }
       }
     },
-    [matchId, selectedCycleId, inningsManuallyChosen],
+    [matchId, selectedCycleId, selectedInnings, inningsManuallyChosen],
   );
 
   useEffect(() => {
@@ -96,7 +96,12 @@ export function ScorecardView({ matchId }: { matchId: string }) {
   }, [liveSeq, selectedCycleId, liveMatch, loadScorecard]);
 
   const activeInningsCard = scorecard?.innings.find((i) => i.innings === selectedInnings) ?? null;
-  const activePartnerships = partnerships?.partnerships ?? [];
+  const activePartnerships =
+    partnerships &&
+    partnerships.innings === selectedInnings &&
+    (selectedCycleId === undefined || partnerships.cycleId === selectedCycleId)
+      ? partnerships.partnerships
+      : [];
 
   return (
     <PageContainer className="space-y-6 py-6">

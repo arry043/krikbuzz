@@ -142,9 +142,11 @@ export function computeScoringDistribution(balls: DeliveryAnalyticsInput[]): Sco
 
     extras.totalExtras += ball.extras;
     if (ball.extraType === "wide") extras.wides += ball.extras;
-    else if (ball.extraType === "noball") extras.noBalls += ball.extras;
+    else if (ball.extraType === "no_ball" || ball.extraType === "noball")
+      extras.noBalls += ball.extras;
     else if (ball.extraType === "bye") extras.byes += ball.extras;
-    else if (ball.extraType === "legbye") extras.legByes += ball.extras;
+    else if (ball.extraType === "leg_bye" || ball.extraType === "legbye")
+      extras.legByes += ball.extras;
   }
 
   return {

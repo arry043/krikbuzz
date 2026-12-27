@@ -116,6 +116,8 @@ export const useLiveMatchStore = create<LiveMatchStoreState>((set) => ({
       return {
         matchId: snapshot.id,
         match: snapshot,
+        resultBanner:
+          state.match && state.match.cycleId !== snapshot.cycleId ? null : state.resultBanner,
         recentBalls: [...recentBalls].sort((a, b) => b.seq - a.seq).slice(0, MAX_RECENT_BALLS),
         appliedSeq: snapshot.lastSeq,
         freeHit,
@@ -145,6 +147,8 @@ export const useLiveMatchStore = create<LiveMatchStoreState>((set) => ({
       return {
         matchId: snapshot.id,
         match: snapshot,
+        resultBanner:
+          state.match && state.match.cycleId !== snapshot.cycleId ? null : state.resultBanner,
         scorecard: scorecard ?? state.scorecard,
         recentBalls: deduped.length > 0 ? deduped : state.recentBalls,
         appliedSeq: snapshot.lastSeq,
@@ -180,6 +184,8 @@ export const useLiveMatchStore = create<LiveMatchStoreState>((set) => ({
 
       return {
         match: updatedMatch,
+        resultBanner:
+          existingMatch && existingMatch.cycleId !== ball.cycleId ? null : state.resultBanner,
         recentBalls: nextRecent,
         appliedSeq: ball.seq,
         lastUpdatedAt: Date.now(),
@@ -194,6 +200,7 @@ export const useLiveMatchStore = create<LiveMatchStoreState>((set) => ({
       }
       return {
         freeHit: sync.freeHit,
+        resultBanner: state.match.cycleId !== sync.cycleId ? null : state.resultBanner,
         match: {
           ...state.match,
           cycleId: sync.cycleId,

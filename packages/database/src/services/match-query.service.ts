@@ -490,6 +490,9 @@ export type CommentaryFilter = "all" | "wickets" | "boundaries" | "sixes" | "fou
 
 export interface MatchCycleListItem {
   cycleId: number;
+  uuid: string;
+  teamA: string;
+  teamB: string;
   status: string;
   resultText: string | null;
   startedAt: string;
@@ -548,6 +551,9 @@ export async function getMatchCycles(
           : null;
       return {
         cycleId: c.cycle_no,
+        uuid: c.id,
+        teamA: teamNames.get(c.team_a) ?? "Team A",
+        teamB: teamNames.get(c.team_b) ?? "Team B",
         status: c.end_seq !== null ? "completed" : "live",
         resultText: resultObj?.marginText ?? null,
         startedAt: c.created_at.toISOString(),

@@ -178,7 +178,10 @@ export default defineConfig({
         test: {
           name: "checkpoint",
           environment: "node",
-          include: ["apps/web/tests/unit/checkpoint.test.ts"],
+          include: [
+            "apps/web/tests/unit/checkpoint.test.ts",
+            "apps/web/tests/unit/live-match-store.test.ts",
+          ],
         },
       },
       {

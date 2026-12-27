@@ -342,12 +342,35 @@ export async function executeGroundedAskQuery(
           activeInnings.legal_balls > 0
             ? round2((activeInnings.runs * 6) / activeInnings.legal_balls)
             : "0.00";
+        const snapshot = state.snapshot as {
+          strikerId?: string;
+          nonStrikerId?: string;
+        } | null;
+        const isCurrentCycle = cycle.id === state.cycle_id;
+        const strikerName =
+          isCurrentCycle && snapshot?.strikerId
+            ? (rosterPlayers.find((p) => p.id === snapshot.strikerId)?.name ??
+              playerMap.get(snapshot.strikerId)?.name ??
+              null)
+            : null;
+        const nonStrikerName =
+          isCurrentCycle && snapshot?.nonStrikerId
+            ? (rosterPlayers.find((p) => p.id === snapshot.nonStrikerId)?.name ??
+              playerMap.get(snapshot.nonStrikerId)?.name ??
+              null)
+            : null;
+        const battersText =
+          strikerName && nonStrikerName
+            ? input.language === "hi"
+              ? ` ${strikerName} और ${nonStrikerName} बल्लेबाज़ी कर रहे हैं।`
+              : ` ${strikerName} and ${nonStrikerName} are batting.`
+            : "";
         const answer =
           input.intent === "CURRENT_RUN_RATE"
             ? `${teamName} have a current run rate of ${crr} (${activeInnings.runs}/${activeInnings.wickets} in ${overs} overs).`
             : input.language === "hi"
-              ? `${teamName} का स्कोर ${overs} ओवर में ${activeInnings.runs}/${activeInnings.wickets} है (रन रेट ${crr})।`
-              : `${teamName} are ${activeInnings.runs}/${activeInnings.wickets} after ${overs} overs (CRR ${crr}).`;
+              ? `${teamName} का स्कोर ${overs} ओवर में ${activeInnings.runs}/${activeInnings.wickets} है (रन रेट ${crr})।${battersText}`
+              : `${teamName} are ${activeInnings.runs}/${activeInnings.wickets} after ${overs} overs (CRR ${crr}).${battersText}`;
         return {
           status: "answered",
           answer,
@@ -358,6 +381,8 @@ export async function executeGroundedAskQuery(
             wickets: activeInnings.wickets,
             overs,
             crr: Number(crr),
+            striker: strikerName,
+            nonStriker: nonStrikerName,
           }),
         };
       }

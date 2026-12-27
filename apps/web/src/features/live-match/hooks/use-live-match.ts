@@ -147,6 +147,7 @@ export function useLiveMatch(matchId = "demo") {
           useLiveMatchStore.getState().setResultBanner(evt.result.marginText);
           useLiveMatchStore.getState().bumpPredictionVersion();
         } else if (evt.type === "match_started") {
+          useLiveMatchStore.getState().setResultBanner(null);
           void refreshScorecard(evt.cycleId);
           useLiveMatchStore.getState().bumpPredictionVersion();
         } else if (evt.type === "prediction_locked" || evt.type === "over_complete") {

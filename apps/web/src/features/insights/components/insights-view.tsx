@@ -116,7 +116,11 @@ export function InsightsView({ matchId }: { matchId: string }) {
   }, [insights]);
 
   return (
-    <main id="main-content" tabIndex={-1} className="space-y-6 focus:outline-none">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto w-full max-w-[1440px] min-w-0 space-y-6 overflow-x-clip px-4 py-6 focus:outline-none sm:px-6"
+    >
       {/* Header & Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--kb-rule)] pb-4">
         <div>
@@ -180,7 +184,7 @@ export function InsightsView({ matchId }: { matchId: string }) {
               setHistoricalSnapshot(null);
               void loadBase(nextCycle, 1);
             }}
-            className="min-h-[36px] rounded border border-[var(--kb-rule)] bg-[var(--kb-paper)] px-2 text-xs text-[var(--kb-ink)]"
+            className="min-h-[36px] max-w-full rounded border border-[var(--kb-rule)] bg-[var(--kb-paper)] px-2 text-xs text-[var(--kb-ink)]"
           >
             {cycles.map((c) => (
               <option key={c.uuid} value={c.cycleId}>
@@ -450,7 +454,7 @@ export function InsightsView({ matchId }: { matchId: string }) {
           </section>
 
           {/* Worm & Run-Rate Summary (X2) */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2 [&>*]:min-w-0">
             <section className="space-y-3 rounded border border-[var(--kb-rule)] bg-[var(--kb-sheet)] p-4">
               <SectionHeader
                 title="Worm — Cumulative Progression"
@@ -538,7 +542,7 @@ export function InsightsView({ matchId }: { matchId: string }) {
           </div>
 
           {/* Recorded Shot Wagon Wheel (X4) & Rolling 12-Legal-Ball Momentum (X5) */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2 [&>*]:min-w-0">
             <section className="space-y-3 rounded border border-[var(--kb-rule)] bg-[var(--kb-sheet)] p-4">
               <SectionHeader
                 title="Recorded Shot Wagon Wheel"

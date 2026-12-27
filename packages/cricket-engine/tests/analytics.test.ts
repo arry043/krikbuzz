@@ -169,6 +169,24 @@ describe("PHASE-13 Deterministic Cricket Analytics Oracle (X2, X3, X4, X5)", () 
         totalRunsAfter: 9,
         legalBallsAfter: 2,
       }),
+      makeBall({
+        seq: 4,
+        innings: 2,
+        extras: 1,
+        extraType: "no_ball",
+        isLegal: false,
+        totalRunsAfter: 10,
+        legalBallsAfter: 2,
+      }),
+      makeBall({
+        seq: 5,
+        innings: 2,
+        extras: 1,
+        extraType: "leg_bye",
+        isLegal: true,
+        totalRunsAfter: 11,
+        legalBallsAfter: 3,
+      }),
     ];
 
     const rrr = computeRunRateSeries(balls, 150, 120);
@@ -180,8 +198,13 @@ describe("PHASE-13 Deterministic Cricket Analytics Oracle (X2, X3, X4, X5)", () 
     expect(dist.batterRuns.totalBatRuns).toBe(4);
     expect(dist.extras.wides).toBe(1);
     expect(dist.extras.byes).toBe(4);
-    expect(dist.extras.totalExtras).toBe(5);
-    expect(dist.batterRuns.totalBatRuns + dist.extras.totalExtras).toBe(9);
+    expect(dist.extras.noBalls).toBe(1);
+    expect(dist.extras.legByes).toBe(1);
+    expect(dist.extras.totalExtras).toBe(7);
+    expect(dist.extras.wides + dist.extras.noBalls + dist.extras.byes + dist.extras.legByes).toBe(
+      dist.extras.totalExtras,
+    );
+    expect(dist.batterRuns.totalBatRuns + dist.extras.totalExtras).toBe(11);
   });
 
   it("preserves unknown shot directions and computes 12-legal-ball momentum", () => {
