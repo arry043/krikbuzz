@@ -42,9 +42,13 @@ CMD ["pnpm", "--filter", "@krikbuzz/web", "exec", "next", "dev", "--hostname", "
 FROM deps AS builder
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
-ARG NEXT_PUBLIC_APP_URL=http://localhost:8080
-ARG NEXT_PUBLIC_APP_PHASE=PHASE-00
+ARG NEXT_PUBLIC_APP_URL=https://krikbuzz.arrry.in
+ARG NEXT_PUBLIC_API_URL=https://krikbuzz.arrry.in
+ARG NEXT_PUBLIC_WS_URL=wss://krikbuzz.arrry.in
+ARG NEXT_PUBLIC_APP_PHASE=PHASE-16
 ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_WS_URL=$NEXT_PUBLIC_WS_URL
 ENV NEXT_PUBLIC_APP_PHASE=$NEXT_PUBLIC_APP_PHASE
 COPY packages ./packages
 COPY apps/web ./apps/web

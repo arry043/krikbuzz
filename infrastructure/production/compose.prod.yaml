@@ -145,6 +145,11 @@ services:
     build:
       context: ../..
       dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-https://krikbuzz.arrry.in}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://krikbuzz.arrry.in}
+        NEXT_PUBLIC_WS_URL: ${NEXT_PUBLIC_WS_URL:-wss://krikbuzz.arrry.in}
+        NEXT_PUBLIC_APP_PHASE: ${NEXT_PUBLIC_APP_PHASE:-PHASE-16}
     restart: unless-stopped
     environment:
       NODE_ENV: production
