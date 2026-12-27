@@ -1,0 +1,14 @@
+{"utc":"2026-12-27T04:30:28.244Z","innings":1,"wickets":[],"runs":39}
+{"utc":"2026-12-27T04:30:28.255Z","question":"","code":400}
+{"utc":"2026-12-27T04:30:28.264Z","question":"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX","code":400}
+{"utc":"2026-12-27T04:30:28.275Z","question":"Who won the 1999 World Cup?","code":200,"answer":"I can answer questions about this recorded cricket match, including scores, players, overs, and match statistics.","source":"233"}
+{"utc":"2026-12-27T04:30:28.285Z","question":"What will the score be tomorrow?","code":200,"answer":"I can answer questions about this recorded cricket match, including scores, players, overs, and match statistics.","source":"233"}
+{"utc":"2026-12-27T04:30:28.296Z","question":"सबसे ज्यादा रन किसने बनाए?","code":200,"answer":"Travis Head 34 रनों (12 गेंदों) के साथ शीर्ष स्कोरर हैं।","source":"233"}
+{"utc":"2026-12-27T04:30:28.304Z","question":"Who is the top scorer?","code":200,"answer":"Travis Head is the top scorer with 34 runs off 12 balls.","source":"233"}
+{"utc":"2026-12-27T04:30:28.311Z","question":"What is the current run rate?","code":200,"answer":"Australia have a current run rate of 12.32 (39/0 in 3.1 overs).","source":"233"}
+{"utc":"2026-12-27T04:30:28.318Z","question":"Who has taken the most wickets?","code":200,"answer":"No bowler has taken a credited wicket yet.","source":"233"}
+{"utc":"2026-12-27T04:30:29.716Z","route":"/admin","actual":"/admin","heading":["Administrator Operations Console"]}
+{"utc":"2026-12-27T04:30:30.686Z","route":"/admin/system","actual":"/admin/system","heading":["Operator System Diagnostics"]}
+{"utc":"2026-12-27T04:30:31.641Z","route":"/admin/moderation","actual":"/admin/moderation","heading":["Moderation Report Queue"]}
+{"utc":"2026-12-27T04:30:32.601Z","route":"/admin/simulator","actual":"/admin/simulator","heading":["Audited Simulator Control"]}
+{"utc":"2026-12-27T04:30:32.744Z","step":200,"H":233,"type":"ball","seq":234,"E":234}

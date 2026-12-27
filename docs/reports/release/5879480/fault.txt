@@ -1,0 +1,303 @@
+BEGIN simulator
+Sun Dec 27 04:25:36 UTC 2026
+{"status":"ready"} http=200
+2026-12-27 04:25:36.795754+00|135|135|135|1|2026-12-27 04:25:36.611+00|{"runs": 18, "overs": "2.2", "runRate": 7.71, "wickets": 2, "legalBalls": 14}
+fallback|135
+ Container kr15_fault28-simulator-1 Stopping
+ Container kr15_fault28-simulator-1 Stopped
+Sun Dec 27 04:25:46 UTC 2026
+{"status":"ready"} http=200
+2026-12-27 04:25:46.320057+00|135|135|135|1|2026-12-27 04:25:36.611+00|{"runs": 18, "overs": "2.2", "runRate": 7.71, "wickets": 2, "legalBalls": 14}
+fallback|135
+ Container kr15_fault28-postgres-1 Waiting
+ Container kr15_fault28-postgres-1 Healthy
+ Container kr15_fault28-migrate-1 Starting
+ Container kr15_fault28-migrate-1 Started
+ Container kr15_fault28-migrate-1 Waiting
+ Container kr15_fault28-migrate-1 Exited
+ Container kr15_fault28-simulator-1 Starting
+ Container kr15_fault28-simulator-1 Started
+Sun Dec 27 04:25:57 UTC 2026
+{"status":"ready"} http=200
+2026-12-27 04:25:57.666166+00|139|139|139|1|2026-12-27 04:25:55.152+00|{"runs": 25, "overs": "3.0", "runRate": 8.33, "wickets": 3, "legalBalls": 18}
+fallback|139
+t|7|142.524000
+api seq 140
+END simulator
+BEGIN relay
+Sun Dec 27 04:25:57 UTC 2026
+{"status":"ready"} http=200
+2026-12-27 04:25:57.866543+00|140|140|140|1|2026-12-27 04:25:57.654+00|{"runs": 25, "overs": "3.1", "runRate": 7.89, "wickets": 3, "legalBalls": 19}
+fallback|140
+ Container kr15_fault28-relay-1 Stopping
+ Container kr15_fault28-relay-1 Stopped
+Sun Dec 27 04:26:05 UTC 2026
+{"status":"ready"} http=200
+2026-12-27 04:26:05.1648+00|142|142|142|1|2026-12-27 04:26:02.658+00|{"runs": 31, "overs": "3.3", "runRate": 8.86, "wickets": 4, "legalBalls": 21}
+realtime|ball|2
+realtime|match_state|2
+fallback|142
+ Container kr15_fault28-redis-1 Waiting
+ Container kr15_fault28-postgres-1 Waiting
+ Container kr15_fault28-redis-1 Healthy
+ Container kr15_fault28-postgres-1 Healthy
+ Container kr15_fault28-migrate-1 Starting
+ Container kr15_fault28-migrate-1 Started
+ Container kr15_fault28-migrate-1 Waiting
+ Container kr15_fault28-migrate-1 Exited
+ Container kr15_fault28-relay-1 Starting
+ Container kr15_fault28-relay-1 Started
+Sun Dec 27 04:26:17 UTC 2026
+{"status":"ready"} http=200
+2026-12-27 04:26:17.496178+00|147|147|147|1|2026-12-27 04:26:15.178+00|{"runs": 41, "overs": "4.2", "runRate": 9.46, "wickets": 4, "legalBalls": 26}
+fallback|147
+t|7|142.524000
+api seq 147
+END relay
+BEGIN worker
+Sun Dec 27 04:26:17 UTC 2026
+{"status":"ready"} http=200
+2026-12-27 04:26:17.74745+00|148|148|148|1|2026-12-27 04:26:17.682+00|{"runs": 42, "overs": "4.2", "runRate": 9.69, "wickets": 4, "legalBalls": 26}
+ai|ai_commentary|1
+pending|1
+fallback|147
+ Container kr15_fault28-worker-1 Stopping
+ Container kr15_fault28-worker-1 Stopped
+Sun Dec 27 04:26:25 UTC 2026
+{"status":"ready"} http=200
+2026-12-27 04:26:25.236096+00|151|151|151|1|2026-12-27 04:26:25.195+00|{"runs": 45, "overs": "4.5", "runRate": 9.31, "wickets": 4, "legalBalls": 29}
+ai|ai_commentary|3
+realtime|ball|1
+realtime|match_state|1
+pending|3
+fallback|148
+ Container kr15_fault28-postgres-1 Waiting
+ Container kr15_fault28-redis-1 Waiting
+ Container kr15_fault28-redis-1 Healthy
+ Container kr15_fault28-postgres-1 Healthy
+ Container kr15_fault28-migrate-1 Starting
+ Container kr15_fault28-migrate-1 Started
+ Container kr15_fault28-migrate-1 Waiting
+ Container kr15_fault28-migrate-1 Exited
+ Container kr15_fault28-worker-1 Starting
+ Container kr15_fault28-worker-1 Started
+Sun Dec 27 04:26:37 UTC 2026
+{"status":"ready"} http=200
+2026-12-27 04:26:37.246723+00|155|155|155|1|2026-12-27 04:26:35.213+00|{"runs": 50, "overs": "5.3", "runRate": 9.09, "wickets": 4, "legalBalls": 33}
+fallback|155
+t|7|142.524000
+api seq 155
+END worker
+BEGIN redis
+Sun Dec 27 04:26:37 UTC 2026
+{"status":"ready"} http=200
+2026-12-27 04:26:37.565774+00|155|155|155|1|2026-12-27 04:26:35.213+00|{"runs": 50, "overs": "5.3", "runRate": 9.09, "wickets": 4, "legalBalls": 33}
+fallback|155
+ Container kr15_fault28-redis-1 Stopping
+ Container kr15_fault28-redis-1 Stopped
+Sun Dec 27 04:26:45 UTC 2026
+{"status":"not_ready","checks":{"postgres":"ok","redis":"unavailable"}} http=503
+2026-12-27 04:26:47.539617+00|159|159|159|1|2026-12-27 04:26:45.303+00|{"runs": 55, "overs": "6.1", "runRate": 8.92, "wickets": 4, "legalBalls": 37}
+ai|ai_commentary|3
+realtime|ball|3
+realtime|match_state|3
+realtime|over_complete|1
+realtime|prediction_locked|1
+pending|4
+fallback|155
+ Container kr15_fault28-redis-1 Starting
+ Container kr15_fault28-redis-1 Started
+Sun Dec 27 04:26:57 UTC 2026
+{"status":"ready"} http=200
+2026-12-27 04:26:57.78519+00|163|163|163|1|2026-12-27 04:26:55.322+00|{"runs": 63, "overs": "6.5", "runRate": 9.22, "wickets": 4, "legalBalls": 41}
+pending|1
+fallback|162
+t|7|142.524000
+api seq 164
+END redis
+BEGIN api-a
+Sun Dec 27 04:26:57 UTC 2026
+{"status":"ready"} http=200
+2026-12-27 04:26:57.950507+00|164|164|164|1|2026-12-27 04:26:57.826+00|{"runs": 65, "overs": "7.0", "runRate": 9.29, "wickets": 4, "legalBalls": 42}
+pending|1
+fallback|163
+ Container kr15_fault28-api-a-1 Stopping
+ Container kr15_fault28-api-a-1 Stopped
+Sun Dec 27 04:27:05 UTC 2026
+{"status":"ready"} http=200
+2026-12-27 04:27:05.23348+00|166|166|166|1|2026-12-27 04:27:02.836+00|{"runs": 69, "overs": "7.2", "runRate": 9.41, "wickets": 5, "legalBalls": 44}
+pending|1
+fallback|165
+ Container kr15_fault28-api-a-1 Recreate
+ Container kr15_fault28-api-a-1 Recreated
+ Container kr15_fault28-api-a-1 Starting
+ Container kr15_fault28-api-a-1 Started
+ Container kr15_fault28-api-a-1 Waiting
+ Container kr15_fault28-api-a-1 Healthy
+Sun Dec 27 04:27:26 UTC 2026
+{"status":"ready"} http=200
+2026-12-27 04:27:26.246942+00|175|175|175|1|2026-12-27 04:27:25.375+00|{"runs": 79, "overs": "8.5", "runRate": 8.94, "wickets": 6, "legalBalls": 53}
+pending|1
+fallback|174
+t|7|142.524000
+api seq 175
+END api-a
+BEGIN api-b
+Sun Dec 27 04:27:26 UTC 2026
+{"status":"ready"} http=200
+2026-12-27 04:27:26.415562+00|175|175|175|1|2026-12-27 04:27:25.375+00|{"runs": 79, "overs": "8.5", "runRate": 8.94, "wickets": 6, "legalBalls": 53}
+pending|1
+fallback|174
+ Container kr15_fault28-api-b-1 Stopping
+ Container kr15_fault28-api-b-1 Stopped
+Sun Dec 27 04:27:33 UTC 2026
+{"status":"ready"} http=200
+2026-12-27 04:27:33.712703+00|178|178|178|1|2026-12-27 04:27:32.893+00|{"runs": 86, "overs": "9.2", "runRate": 9.21, "wickets": 7, "legalBalls": 56}
+fallback|178
+ Container kr15_fault28-api-b-1 Recreate
+ Container kr15_fault28-api-b-1 Recreated
+ Container kr15_fault28-api-b-1 Starting
+ Container kr15_fault28-api-b-1 Started
+ Container kr15_fault28-api-b-1 Waiting
+ Container kr15_fault28-api-b-1 Healthy
+Sun Dec 27 04:27:54 UTC 2026
+{"status":"ready"} http=200
+2026-12-27 04:27:54.560808+00|186|186|186|1|2026-12-27 04:27:52.925+00|{"runs": 95, "overs": "10.3", "runRate": 9.05, "wickets": 7, "legalBalls": 63}
+fallback|186
+t|7|142.524000
+api seq 186
+END api-b
+BEGIN postgres
+Sun Dec 27 04:27:54 UTC 2026
+{"status":"ready"} http=200
+2026-12-27 04:27:54.731138+00|186|186|186|1|2026-12-27 04:27:52.925+00|{"runs": 95, "overs": "10.3", "runRate": 9.05, "wickets": 7, "legalBalls": 63}
+fallback|186
+ Container kr15_fault28-postgres-1 Stopping
+ Container kr15_fault28-postgres-1 Stopped
+{"status":"not_ready","checks":{"postgres":"unavailable","redis":"ok"}} http=503
+ Container kr15_fault28-postgres-1 Starting
+ Container kr15_fault28-postgres-1 Started
+Sun Dec 27 04:28:12 UTC 2026
+{"status":"ready"} http=200
+2026-12-27 04:28:12.311811+00|190|190|190|1|2026-12-27 04:28:10.026+00|{"runs": 100, "overs": "11.1", "runRate": 8.96, "wickets": 7, "legalBalls": 67}
+fallback|190
+t|8|142.524000
+api seq 190
+END postgres
+BEGIN full
+Sun Dec 27 04:28:12 UTC 2026
+{"status":"ready"} http=200
+2026-12-27 04:28:12.498932+00|190|190|190|1|2026-12-27 04:28:10.026+00|{"runs": 100, "overs": "11.1", "runRate": 8.96, "wickets": 7, "legalBalls": 67}
+fallback|190
+ Container kr15_fault28-worker-1 Stopping
+ Container kr15_fault28-proxy-1 Stopping
+ Container kr15_fault28-simulator-1 Stopping
+ Container kr15_fault28-relay-1 Stopping
+ Container kr15_fault28-relay-1 Stopped
+ Container kr15_fault28-proxy-1 Stopped
+ Container kr15_fault28-web-1 Stopping
+ Container kr15_fault28-api-b-1 Stopping
+ Container kr15_fault28-worker-1 Stopped
+ Container kr15_fault28-web-1 Stopped
+ Container kr15_fault28-api-a-1 Stopping
+ Container kr15_fault28-api-b-1 Stopped
+ Container kr15_fault28-api-a-1 Stopped
+ Container kr15_fault28-redis-1 Stopping
+ Container kr15_fault28-redis-1 Stopped
+ Container kr15_fault28-simulator-1 Stopped
+ Container kr15_fault28-migrate-1 Stopping
+ Container kr15_fault28-migrate-1 Stopped
+ Container kr15_fault28-postgres-1 Stopping
+ Container kr15_fault28-postgres-1 Stopped
+ Container kr15_fault28-redis-1 Starting
+ Container kr15_fault28-postgres-1 Starting
+ Container kr15_fault28-redis-1 Started
+ Container kr15_fault28-redis-1 Waiting
+ Container kr15_fault28-postgres-1 Started
+ Container kr15_fault28-postgres-1 Waiting
+ Container kr15_fault28-postgres-1 Healthy
+ Container kr15_fault28-migrate-1 Starting
+ Container kr15_fault28-migrate-1 Started
+ Container kr15_fault28-migrate-1 Waiting
+ Container kr15_fault28-redis-1 Healthy
+ Container kr15_fault28-migrate-1 Exited
+ Container kr15_fault28-worker-1 Starting
+ Container kr15_fault28-relay-1 Starting
+ Container kr15_fault28-simulator-1 Starting
+ Container kr15_fault28-api-a-1 Starting
+ Container kr15_fault28-api-b-1 Starting
+ Container kr15_fault28-worker-1 Started
+ Container kr15_fault28-relay-1 Started
+ Container kr15_fault28-simulator-1 Started
+ Container kr15_fault28-api-a-1 Started
+ Container kr15_fault28-api-a-1 Waiting
+ Container kr15_fault28-api-b-1 Started
+ Container kr15_fault28-api-b-1 Waiting
+ Container kr15_fault28-api-a-1 Healthy
+ Container kr15_fault28-web-1 Starting
+ Container kr15_fault28-web-1 Started
+ Container kr15_fault28-web-1 Waiting
+ Container kr15_fault28-api-b-1 Healthy
+ Container kr15_fault28-web-1 Healthy
+ Container kr15_fault28-proxy-1 Starting
+ Container kr15_fault28-proxy-1 Started
+ Container kr15_fault28-proxy-1 Waiting
+ Container kr15_fault28-redis-1 Waiting
+ Container kr15_fault28-migrate-1 Waiting
+ Container kr15_fault28-relay-1 Waiting
+ Container kr15_fault28-api-a-1 Waiting
+ Container kr15_fault28-simulator-1 Waiting
+ Container kr15_fault28-worker-1 Waiting
+ Container kr15_fault28-postgres-1 Waiting
+ Container kr15_fault28-web-1 Waiting
+ Container kr15_fault28-api-b-1 Waiting
+ Container kr15_fault28-migrate-1 Exited
+ Container kr15_fault28-simulator-1 Healthy
+ Container kr15_fault28-worker-1 Healthy
+ Container kr15_fault28-web-1 Healthy
+ Container kr15_fault28-api-b-1 Healthy
+ Container kr15_fault28-redis-1 Healthy
+ Container kr15_fault28-relay-1 Healthy
+ Container kr15_fault28-api-a-1 Healthy
+ Container kr15_fault28-postgres-1 Healthy
+ Container kr15_fault28-proxy-1 Healthy
+Sun Dec 27 04:29:04 UTC 2026
+{"status":"ready"} http=200
+2026-12-27 04:29:04.711201+00|208|208|208|1|2026-12-27 04:29:02.999+00|{"runs": 126, "overs": "14.1", "runRate": 8.89, "wickets": 8, "legalBalls": 85}
+fallback|208
+t|9|142.524000
+api seq 208
+END full
+BEGIN race
+Sun Dec 27 04:29:04 UTC 2026
+{"status":"ready"} http=200
+2026-12-27 04:29:04.88107+00|208|208|208|1|2026-12-27 04:29:02.999+00|{"runs": 126, "overs": "14.1", "runRate": 8.89, "wickets": 8, "legalBalls": 85}
+fallback|208
+ Container kr15_fault28-simulator-1 Running
+ Container kr15_fault28-simulator-2 Creating
+ Container kr15_fault28-simulator-2 Created
+ Container kr15_fault28-simulator-2 Starting
+ Container kr15_fault28-simulator-2 Started
+Sun Dec 27 04:29:23 UTC 2026
+{"status":"ready"} http=200
+2026-12-27 04:29:23.179257+00|216|216|216|2|2026-12-27 04:29:23.025+00|{"runs": 8, "overs": "0.2", "runRate": 24, "wickets": 0, "legalBalls": 2}
+fallback|216
+ Container kr15_fault28-simulator-1 Stopping
+ Container kr15_fault28-simulator-2 Stopping
+ Container kr15_fault28-simulator-1 Stopped
+ Container kr15_fault28-simulator-2 Stopped
+ Container kr15_fault28-simulator-2 Stopping
+ Container kr15_fault28-simulator-2 Stopped
+ Container kr15_fault28-simulator-2 Removing
+ Container kr15_fault28-simulator-2 Removed
+ Container kr15_fault28-simulator-1 Starting
+ Container kr15_fault28-simulator-1 Started
+Sun Dec 27 04:29:35 UTC 2026
+{"status":"ready"} http=200
+2026-12-27 04:29:36.058294+00|221|221|221|2|2026-12-27 04:29:36.014+00|{"runs": 22, "overs": "1.1", "runRate": 18.86, "wickets": 0, "legalBalls": 7}
+ai|ai_commentary|1
+pending|1
+fallback|220
+t|9|142.524000
+api seq 221
+END race

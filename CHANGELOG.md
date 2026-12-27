@@ -2,6 +2,13 @@
 
 All notable changes to Krikbuzz Live are documented in this file.
 
+## 2026-12-27 · Phase 15 integration and Phase 16 local rehearsal
+
+- Retry transient wicket push failures through BullMQ and exclude terminal recipients on retry.
+- Reject historical World Cup and future score requests before provider classification. Apply no-store to protected requests including denied requests.
+- Disable unverified moderation fallback in production Compose. Without provider approval chat remains unpublished.
+- Added replay overlap, backpressure and negative measurement tests. The public scripts now require signed deployment metadata and private primary access. See the [operator runbook](docs/PRODUCTION_DEPLOYMENT.md) and [release evidence](docs/reports/PHASE-15-16-CHECKPOINT.md).
+
 ## [0.14.0] — 2026-12-26 (PHASE-14)
 
 ### Added

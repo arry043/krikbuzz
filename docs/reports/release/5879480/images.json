@@ -1,0 +1,102 @@
+[
+  {
+    "ID": "sha256:6e162681b14499380a91115700a5af358bb54404317c8d1c8b164cf8ae39a691",
+    "ContainerName": "kr15_strict27-web-1",
+    "Repository": "kr15_strict27-web",
+    "Tag": "latest",
+    "Platform": "linux/arm64/v8",
+    "Size": 361781164,
+    "Created": "2026-12-27T04:15:35.882124253Z",
+    "LastTagTime": "2026-12-27T04:17:01.139512168Z"
+  },
+  {
+    "ID": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+    "ContainerName": "kr15_strict27-redis-1",
+    "Repository": "redis",
+    "Tag": "7.4-alpine",
+    "Platform": "linux/arm64/v8",
+    "Size": 58770053,
+    "Created": "2026-11-09T20:09:26.701357753Z",
+    "LastTagTime": "2026-12-23T11:21:58.809710839Z"
+  },
+  {
+    "ID": "sha256:6567bca8d7bc8c82c5922425a0baee57be8402df92bae5eacad5f01ae9544daa",
+    "ContainerName": "kr15_strict27-postgres-1",
+    "Repository": "postgres",
+    "Tag": "17.5-alpine",
+    "Platform": "linux/arm64/v8",
+    "Size": 385855913,
+    "Created": "2025-06-06T18:27:47Z",
+    "LastTagTime": "2026-12-23T11:21:58.501649255Z"
+  },
+  {
+    "ID": "sha256:350af30505b96b110a58bcae808f2b5062f8dc5aabfad2469eb0b518cca57fed",
+    "ContainerName": "kr15_strict27-migrate-1",
+    "Repository": "kr15_strict27-migrate",
+    "Tag": "latest",
+    "Platform": "linux/arm64/v8",
+    "Size": 1616045434,
+    "Created": "2026-12-27T03:56:57.725662333Z",
+    "LastTagTime": "2026-12-27T04:17:01.127823793Z"
+  },
+  {
+    "ID": "sha256:e3e39d4ca388e5f6a78d74837e7aa7b7786c532abebcc479e21c4f55eb5c4cf0",
+    "ContainerName": "kr15_strict27-api-b-1",
+    "Repository": "kr15_strict27-api-b",
+    "Tag": "latest",
+    "Platform": "linux/arm64/v8",
+    "Size": 614787534,
+    "Created": "2026-12-27T04:14:13.891704882Z",
+    "LastTagTime": "2026-12-27T04:17:01.13278371Z"
+  },
+  {
+    "ID": "sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
+    "ContainerName": "kr15_strict27-proxy-1",
+    "Repository": "nginx",
+    "Tag": "1.27-alpine",
+    "Platform": "linux/arm64/v8",
+    "Size": 75893204,
+    "Created": "2025-04-16T14:50:31Z",
+    "LastTagTime": "2026-12-23T11:22:23.971586628Z"
+  },
+  {
+    "ID": "sha256:b40dcfbc34c74510a27fbea76d4eb660824a1397b6d5cff73fea12e3943e0fe2",
+    "ContainerName": "kr15_strict27-api-a-1",
+    "Repository": "kr15_strict27-api-a",
+    "Tag": "latest",
+    "Platform": "linux/arm64/v8",
+    "Size": 614787534,
+    "Created": "2026-12-27T04:14:13.891704882Z",
+    "LastTagTime": "2026-12-27T04:17:01.131817876Z"
+  },
+  {
+    "ID": "sha256:96dd3be23496838098a9f4f66e02e0776a0aa932c7115c4106d4c01a51e7d541",
+    "ContainerName": "kr15_strict27-worker-1",
+    "Repository": "kr15_strict27-worker",
+    "Tag": "latest",
+    "Platform": "linux/arm64/v8",
+    "Size": 603492948,
+    "Created": "2026-12-27T04:14:02.803894502Z",
+    "LastTagTime": "2026-12-27T04:17:01.13104646Z"
+  },
+  {
+    "ID": "sha256:7d50bd13a544e8ae3549d803a5026490b4de9bfc61dec3c5f7a342d8055b3fa8",
+    "ContainerName": "kr15_strict27-relay-1",
+    "Repository": "kr15_strict27-relay",
+    "Tag": "latest",
+    "Platform": "linux/arm64/v8",
+    "Size": 603492947,
+    "Created": "2026-12-27T04:14:02.803894502Z",
+    "LastTagTime": "2026-12-27T04:17:01.129904043Z"
+  },
+  {
+    "ID": "sha256:306b1062adbdfcd4c93139e6cdcf393e77cbfcb951bbd91dc54b9b1716fdd83f",
+    "ContainerName": "kr15_strict27-simulator-1",
+    "Repository": "kr15_strict27-simulator",
+    "Tag": "latest",
+    "Platform": "linux/arm64/v8",
+    "Size": 582456088,
+    "Created": "2026-12-27T04:14:00.981010501Z",
+    "LastTagTime": "2026-12-27T04:17:01.126676751Z"
+  }
+]

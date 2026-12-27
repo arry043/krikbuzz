@@ -1,0 +1,6 @@
+{"utc":"2026-12-27T04:36:03.651Z","focus":["Skip to main content","3px solid rgb(20, 86, 156)"]}
+{"utc":"2026-12-27T04:36:04.604Z","dataSaver":true,"lang":"hi","overflow":false,"diagnostics":true}
+{"utc":"2026-12-27T04:36:04.745Z","permission":"denied","settings":"rowser Support\nSupported\nBrowser Permission\nDenied\nVAPID Server Config\nNot configured (keys missing)\nActive Device Subscriptions\n0\n\nSign in to register this device for background wicket notifications."}
+{"utc":"2026-12-27T04:36:09.007Z","cache":{"keys":["krikbuzz-shell-v1","krikbuzz-assets-v1"],"privateUrls":[]}}
+{"utc":"2026-12-27T04:36:10.064Z","offline":"Skip to main content\nKrikbuzz\nLive\nhome\nSign in\nCreate account\nLive\nScorecard\nCommentary\nPredict\nLeaderboard\nChat\nAsk\nInsights\nMatches\nIndia vs Australia · T20 · Innings 2\n·\nSimulated\nOFFLINE\nIndia\n193/6\n(18.3 ov)\nCRR 10.43\nTarget 204\n\nIndia need 11 runs from 9 balls · RRR 7.20\n\nKrikbuzz Live Match Centre\nShare snapsho"}
+{"utc":"2026-12-27T04:36:16.085Z","online":"Skip to main content\nKrikbuzz\nLive\nhome\nSign in\nCreate account\nLive\nScorecard\nCommentary\nPredict\nLeaderboard\nChat\nAsk\nInsights\nMatches\nIndia vs Australia · T20 · Innings 2\n·\nSimulated\nLIVE\nIndia\n198/6\n(19.0 ov)\nCRR 10.42"}

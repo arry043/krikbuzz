@@ -1,5 +1,7 @@
 # Krikbuzz Live
 
+> **27 December local rehearsal** · [Verification status](docs/reports/PHASE-15-16-CHECKPOINT.md) · [Deployment and rollback](docs/PRODUCTION_DEPLOYMENT.md). Public acceptance remains blocked by OCI capacity. Production chat requires working moderation credentials. Historical local benchmarks do not establish public latency.
+
 **Every Ball. Every Moment. Live.**
 
 Production-grade, real-time cricket match centre with AI.  

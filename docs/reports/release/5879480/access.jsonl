@@ -1,0 +1,33 @@
+{"utc":"2026-12-27T04:25:35.425Z","label":"signup","status":201,"expected":201,"ok":true,"cache":"no-store","secure":true,"source":null,"hub":"api-b"}
+{"utc":"2026-12-27T04:25:35.719Z","label":"other signup","status":201,"expected":201,"ok":true,"cache":"no-store","secure":true,"source":null,"hub":"api-a"}
+{"utc":"2026-12-27T04:25:36.005Z","label":"login","status":200,"expected":200,"ok":true,"cache":"no-store","secure":true,"source":null,"hub":"api-b"}
+{"utc":"2026-12-27T04:25:36.018Z","label":"altered token","status":401,"expected":401,"ok":true,"cache":"private, no-store","source":null,"code":"INVALID_TOKEN","hub":"api-a"}
+{"utc":"2026-12-27T04:25:36.026Z","label":"malformed","status":400,"expected":400,"ok":true,"cache":null,"source":null,"code":"INVALID_BODY","hub":"api-b"}
+{"utc":"2026-12-27T04:25:36.036Z","label":"oversized","status":413,"expected":413,"ok":true,"cache":null,"source":null,"hub":null}
+{"utc":"2026-12-27T04:25:36.055Z","label":"foreign refresh","status":403,"expected":[401,403],"ok":true,"cache":"no-store","source":null,"code":"FORBIDDEN","hub":"api-a"}
+{"utc":"2026-12-27T04:25:36.069Z","label":"private admin","status":403,"expected":403,"ok":true,"cache":"private, no-store","source":null,"code":"ADMIN_REQUIRED","hub":"api-b"}
+{"utc":"2026-12-27T04:25:36.080Z","label":"simulate fan","status":403,"expected":403,"ok":true,"cache":"private, no-store","source":null,"code":"ADMIN_REQUIRED","hub":"api-a"}
+{"utc":"2026-12-27T04:25:36.088Z","label":"bad id","status":404,"expected":404,"ok":true,"cache":"no-store","source":null,"code":"MATCH_NOT_FOUND","hub":"api-b"}
+{"utc":"2026-12-27T04:25:36.093Z","label":"guest chat","status":401,"expected":401,"ok":true,"cache":"private, no-store","source":null,"code":"AUTH_REQUIRED","hub":"api-a"}
+{"utc":"2026-12-27T04:25:36.100Z","label":"guest /matches/demo/predictions/me","status":401,"expected":401,"ok":true,"cache":"private, no-store","source":null,"code":"AUTH_REQUIRED","hub":"api-b"}
+{"utc":"2026-12-27T04:25:36.121Z","label":"fan /matches/demo/predictions/me","status":200,"expected":200,"ok":true,"cache":"private, no-store","source":null,"hub":"api-a"}
+{"utc":"2026-12-27T04:25:36.125Z","label":"guest /matches/demo/ask/history","status":401,"expected":401,"ok":true,"cache":"private, no-store","source":null,"code":"AUTH_REQUIRED","hub":"api-b"}
+{"utc":"2026-12-27T04:25:36.143Z","label":"fan /matches/demo/ask/history","status":200,"expected":200,"ok":true,"cache":"no-store","source":null,"hub":"api-a"}
+{"utc":"2026-12-27T04:25:36.150Z","label":"guest /notifications/status","status":401,"expected":401,"ok":true,"cache":"private, no-store","source":null,"code":"AUTH_REQUIRED","hub":"api-b"}
+{"utc":"2026-12-27T04:25:36.164Z","label":"fan /notifications/status","status":200,"expected":200,"ok":true,"cache":"private, no-store","source":null,"hub":"api-a"}
+{"utc":"2026-12-27T04:25:36.205Z","label":"guest answer","status":200,"expected":200,"ok":true,"cache":"no-store","source":"134","answer":"Yashasvi Jaiswal is the top scorer with 36 runs off 24 balls.","hub":"api-b"}
+{"utc":"2026-12-27T04:25:36.222Z","label":"refusal","status":200,"expected":200,"ok":true,"cache":"no-store","source":"134","answer":"That statistic is not recorded for this simulated match.","hub":"api-a"}
+{"utc":"2026-12-27T04:25:36.244Z","label":"private question","status":200,"expected":200,"ok":true,"cache":"no-store","source":"134","answer":"Yashasvi Jaiswal is the top scorer with 36 runs off 24 balls.","hub":"api-b"}
+{"utc":"2026-12-27T04:25:36.253Z","label":"my history","status":200,"expected":200,"ok":true,"cache":"no-store","source":null,"hub":"api-a"}
+{"utc":"2026-12-27T04:25:36.266Z","label":"other history","status":200,"expected":200,"ok":true,"cache":"no-store","source":null,"hub":"api-b"}
+{"utc":"2026-12-27T04:25:36.316Z","label":"snapshot","status":200,"expected":200,"ok":true,"cache":"no-store","source":null,"hub":"api-a"}
+{"utc":"2026-12-27T04:25:36.343Z","label":"zero","status":400,"expected":400,"ok":true,"cache":"no-store","source":null,"code":"INVALID_BODY","hub":"api-b"}
+{"utc":"2026-12-27T04:25:36.368Z","label":"high","status":400,"expected":400,"ok":true,"cache":"no-store","source":null,"code":"INVALID_BODY","hub":"api-a"}
+{"utc":"2026-12-27T04:25:36.402Z","label":"innings","status":400,"expected":400,"ok":true,"cache":"no-store","source":null,"code":"INVALID_BODY","hub":"api-b"}
+{"utc":"2026-12-27T04:25:36.418Z","label":"bucket","status":400,"expected":400,"ok":true,"cache":"no-store","source":null,"code":"INVALID_BODY","hub":"api-a"}
+{"utc":"2026-12-27T04:25:36.432Z","label":"string","status":400,"expected":400,"ok":true,"cache":"no-store","source":null,"code":"INVALID_BODY","hub":"api-b"}
+{"utc":"2026-12-27T04:25:36.444Z","label":"extra","status":400,"expected":400,"ok":true,"cache":"no-store","source":null,"code":"INVALID_BODY","hub":"api-a"}
+{"utc":"2026-12-27T04:25:36.471Z","label":"own pick","status":201,"expected":201,"ok":true,"cache":"no-store","source":null,"hub":"api-b"}
+{"utc":"2026-12-27T04:25:36.478Z","label":"other picks","status":200,"expected":200,"ok":true,"cache":"private, no-store","source":null,"hub":"api-a"}
+{"utc":"2026-12-27T04:25:36.487Z","label":"second fan","status":201,"expected":201,"ok":true,"cache":"no-store","source":null,"hub":"api-b"}
+{"utc":"2026-12-27T04:25:36.499Z","label":"ranks","status":200,"expected":200,"ok":true,"cache":"no-store","source":null,"hub":"api-a"}

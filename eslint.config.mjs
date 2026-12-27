@@ -15,6 +15,7 @@ export default tseslint.config(
       "**/.turbo/**",
       "pnpm-lock.yaml",
       "apps/web/next-env.d.ts",
+      "tmp/**",
     ],
   },
   js.configs.recommended,

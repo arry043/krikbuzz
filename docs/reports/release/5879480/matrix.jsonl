@@ -1,0 +1,21 @@
+{"utc":"2026-12-27T04:27:10.523Z","id":2,"cycle":1,"innings":1,"seq":0,"obs":"One scheduled commit across two sessions"}
+{"utc":"2026-12-27T04:27:10.537Z","id":3,"cycle":1,"innings":1,"seq":0,"obs":"Fresh client before due time returned not_due"}
+{"utc":"2026-12-27T04:27:10.562Z","id":4,"cycle":1,"innings":1,"seq":0,"obs":"Audit FK failure rolled back ball and full match state"}
+{"utc":"2026-12-27T04:27:10.596Z","id":5,"cycle":1,"innings":1,"seq":0,"obs":"Pre-rollback delivery matched retry except timestamp"}
+{"utc":"2026-12-27T04:27:10.597Z","id":6,"cycle":1,"innings":1,"seq":0,"obs":"Admin trigger advanced one and moved next due"}
+{"utc":"2026-12-27T04:27:10.598Z","id":8,"cycle":1,"innings":1,"seq":0,"obs":"Ball and commentary outbox rows at 2"}
+{"utc":"2026-12-27T04:27:10.940Z","id":9,"cycle":1,"innings":1,"seq":0,"obs":"Seed preserved full state"}
+{"utc":"2026-12-27T04:27:15.729Z","id":12,"cycle":1,"innings":2,"seq":121,"obs":"One scheduled commit across two sessions"}
+{"utc":"2026-12-27T04:27:15.751Z","id":13,"cycle":1,"innings":2,"seq":121,"obs":"Fresh client before due time returned not_due"}
+{"utc":"2026-12-27T04:27:15.774Z","id":14,"cycle":1,"innings":2,"seq":121,"obs":"Audit FK failure rolled back ball and full match state"}
+{"utc":"2026-12-27T04:27:15.830Z","id":15,"cycle":1,"innings":2,"seq":121,"obs":"Pre-rollback delivery matched retry except timestamp"}
+{"utc":"2026-12-27T04:27:15.832Z","id":16,"cycle":1,"innings":2,"seq":121,"obs":"Admin trigger advanced one and moved next due"}
+{"utc":"2026-12-27T04:27:15.833Z","id":18,"cycle":1,"innings":2,"seq":121,"obs":"Ball and commentary outbox rows at 123"}
+{"utc":"2026-12-27T04:27:16.265Z","id":19,"cycle":1,"innings":2,"seq":121,"obs":"Seed preserved full state"}
+{"utc":"2026-12-27T04:27:20.989Z","id":22,"cycle":2,"innings":1,"seq":214,"obs":"One scheduled commit across two sessions"}
+{"utc":"2026-12-27T04:27:21.002Z","id":23,"cycle":2,"innings":1,"seq":214,"obs":"Fresh client before due time returned not_due"}
+{"utc":"2026-12-27T04:27:21.018Z","id":24,"cycle":2,"innings":1,"seq":214,"obs":"Audit FK failure rolled back ball and full match state"}
+{"utc":"2026-12-27T04:27:21.048Z","id":25,"cycle":2,"innings":1,"seq":214,"obs":"Pre-rollback delivery matched retry except timestamp"}
+{"utc":"2026-12-27T04:27:21.049Z","id":26,"cycle":2,"innings":1,"seq":214,"obs":"Admin trigger advanced one and moved next due"}
+{"utc":"2026-12-27T04:27:21.050Z","id":28,"cycle":2,"innings":1,"seq":214,"obs":"Ball and commentary outbox rows at 216"}
+{"utc":"2026-12-27T04:27:21.361Z","id":29,"cycle":2,"innings":1,"seq":214,"obs":"Seed preserved full state"}

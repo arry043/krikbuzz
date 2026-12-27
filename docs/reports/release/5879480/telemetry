@@ -1,0 +1,544 @@
+Sun Dec 27 04:24:42 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.79% 48.97MiB / 7.748GiB 1.13MB / 4.05MB
+kr15_strict27-api-b-1 0.53% 49.52MiB / 7.748GiB 1.17MB / 4.07MB
+kr15_strict27-postgres-1 2.61% 129.3MiB / 7.748GiB 9.4MB / 9.88MB
+kr15_strict27-proxy-1 1.93% 15.5MiB / 7.748GiB 8.68MB / 8.67MB
+kr15_strict27-redis-1 0.68% 11.11MiB / 7.748GiB 1.76MB / 849kB
+kr15_strict27-relay-1 6.22% 59.34MiB / 7.748GiB 4.45MB / 5.23MB
+kr15_strict27-simulator-1 2.11% 29.99MiB / 7.748GiB 3.02MB / 1.39MB
+kr15_strict27-web-1 0.00% 72.52MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 1.90% 48.15MiB / 7.748GiB 2.12MB / 3.8MB
+2026-12-27 04:24:44.357741+00|177|10505363|60
+fallback|177|441.996741
+PONG
+used_memory:2742768
+instantaneous_ops_per_sec:40
+Sun Dec 27 04:24:59 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 18.84% 48.59MiB / 7.748GiB 1.18MB / 4.26MB
+kr15_strict27-api-b-1 17.81% 49.19MiB / 7.748GiB 1.21MB / 4.28MB
+kr15_strict27-postgres-1 3.16% 130.1MiB / 7.748GiB 9.75MB / 10.3MB
+kr15_strict27-proxy-1 0.38% 10.55MiB / 7.748GiB 9.14MB / 9.12MB
+kr15_strict27-redis-1 0.62% 11.36MiB / 7.748GiB 1.83MB / 881kB
+kr15_strict27-relay-1 5.64% 59.81MiB / 7.748GiB 4.62MB / 5.43MB
+kr15_strict27-simulator-1 3.14% 29.93MiB / 7.748GiB 3.15MB / 1.45MB
+kr15_strict27-web-1 15.55% 72.59MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 2.54% 47.23MiB / 7.748GiB 2.21MB / 3.95MB
+2026-12-27 04:25:01.310122+00|184|10513555|60
+fallback|184|458.949122
+PONG
+used_memory:2863512
+instantaneous_ops_per_sec:52
+Sun Dec 27 04:25:16 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 1.79% 48.98MiB / 7.748GiB 1.22MB / 4.47MB
+kr15_strict27-api-b-1 2.24% 48.82MiB / 7.748GiB 1.25MB / 4.49MB
+kr15_strict27-postgres-1 6.14% 129.6MiB / 7.748GiB 10.1MB / 10.6MB
+kr15_strict27-proxy-1 0.00% 10.56MiB / 7.748GiB 9.52MB / 9.5MB
+kr15_strict27-redis-1 1.20% 11.37MiB / 7.748GiB 1.89MB / 910kB
+kr15_strict27-relay-1 9.05% 60.29MiB / 7.748GiB 4.8MB / 5.64MB
+kr15_strict27-simulator-1 0.65% 29.95MiB / 7.748GiB 3.25MB / 1.49MB
+kr15_strict27-web-1 0.06% 72.66MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 8.48% 48.47MiB / 7.748GiB 2.29MB / 4.09MB
+2026-12-27 04:25:18.938886+00|191|10587283|60
+fallback|191|476.577886
+PONG
+used_memory:2778152
+instantaneous_ops_per_sec:40
+Sun Dec 27 04:25:34 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.82% 49.01MiB / 7.748GiB 1.26MB / 4.68MB
+kr15_strict27-api-b-1 1.12% 49.43MiB / 7.748GiB 1.3MB / 4.7MB
+kr15_strict27-postgres-1 2.16% 129.7MiB / 7.748GiB 10.5MB / 11MB
+kr15_strict27-proxy-1 0.37% 10.56MiB / 7.748GiB 10MB / 10MB
+kr15_strict27-redis-1 0.77% 11.37MiB / 7.748GiB 1.95MB / 942kB
+kr15_strict27-relay-1 7.27% 60.33MiB / 7.748GiB 4.98MB / 5.85MB
+kr15_strict27-simulator-1 3.98% 29.95MiB / 7.748GiB 3.39MB / 1.56MB
+kr15_strict27-web-1 0.01% 72.71MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 4.19% 48.7MiB / 7.748GiB 2.37MB / 4.23MB
+2026-12-27 04:25:37.12384+00|198|10620051|60
+fallback|198|494.762840
+PONG
+used_memory:2775928
+instantaneous_ops_per_sec:46
+Sun Dec 27 04:25:52 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.30% 49.12MiB / 7.748GiB 1.32MB / 4.87MB
+kr15_strict27-api-b-1 0.38% 49.11MiB / 7.748GiB 1.34MB / 4.89MB
+kr15_strict27-postgres-1 1.40% 129.5MiB / 7.748GiB 10.9MB / 11.4MB
+kr15_strict27-proxy-1 0.28% 10.56MiB / 7.748GiB 10.4MB / 10.4MB
+kr15_strict27-redis-1 0.28% 11.62MiB / 7.748GiB 2MB / 968kB
+kr15_strict27-relay-1 5.50% 59.86MiB / 7.748GiB 5.16MB / 6.07MB
+kr15_strict27-simulator-1 1.05% 29.95MiB / 7.748GiB 3.51MB / 1.61MB
+kr15_strict27-web-1 0.00% 72.74MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 1.62% 48.71MiB / 7.748GiB 2.45MB / 4.37MB
+2026-12-27 04:25:54.511633+00|205|10620051|60
+fallback|205|512.150633
+PONG
+used_memory:2795208
+instantaneous_ops_per_sec:46
+Sun Dec 27 04:26:09 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.58% 51.35MiB / 7.748GiB 1.36MB / 5.11MB
+kr15_strict27-api-b-1 0.41% 49.18MiB / 7.748GiB 1.39MB / 5.13MB
+kr15_strict27-postgres-1 2.63% 130MiB / 7.748GiB 11.2MB / 11.8MB
+kr15_strict27-proxy-1 0.21% 10.56MiB / 7.748GiB 11MB / 10.9MB
+kr15_strict27-redis-1 0.75% 11.39MiB / 7.748GiB 2.07MB / 1MB
+kr15_strict27-relay-1 5.91% 60.54MiB / 7.748GiB 5.34MB / 6.28MB
+kr15_strict27-simulator-1 1.64% 29.95MiB / 7.748GiB 3.63MB / 1.67MB
+kr15_strict27-web-1 0.01% 72.75MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 2.59% 48.74MiB / 7.748GiB 2.53MB / 4.51MB
+2026-12-27 04:26:11.759708+00|212|10636435|59
+fallback|212|529.398708
+PONG
+used_memory:2814112
+instantaneous_ops_per_sec:84
+Sun Dec 27 04:26:26 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.68% 51.21MiB / 7.748GiB 1.42MB / 5.36MB
+kr15_strict27-api-b-1 1.24% 49.33MiB / 7.748GiB 1.44MB / 5.38MB
+kr15_strict27-postgres-1 3.82% 130.9MiB / 7.748GiB 11.6MB / 12.2MB
+kr15_strict27-proxy-1 0.43% 10.57MiB / 7.748GiB 11.5MB / 11.5MB
+kr15_strict27-redis-1 0.70% 11.14MiB / 7.748GiB 2.15MB / 1.04MB
+kr15_strict27-relay-1 6.35% 60.07MiB / 7.748GiB 5.52MB / 6.5MB
+kr15_strict27-simulator-1 3.27% 29.97MiB / 7.748GiB 3.77MB / 1.73MB
+kr15_strict27-web-1 0.00% 72.84MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 2.90% 49.11MiB / 7.748GiB 2.64MB / 4.67MB
+2026-12-27 04:26:29.561711+00|219|10693779|60
+fallback|219|547.200711
+PONG
+used_memory:2736416
+instantaneous_ops_per_sec:41
+Sun Dec 27 04:26:44 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.56% 51.34MiB / 7.748GiB 1.46MB / 5.57MB
+kr15_strict27-api-b-1 0.40% 49.92MiB / 7.748GiB 1.48MB / 5.56MB
+kr15_strict27-postgres-1 3.88% 131.9MiB / 7.748GiB 12MB / 12.6MB
+kr15_strict27-proxy-1 0.37% 10.57MiB / 7.748GiB 11.9MB / 11.9MB
+kr15_strict27-redis-1 0.77% 11.14MiB / 7.748GiB 2.2MB / 1.07MB
+kr15_strict27-relay-1 7.41% 60.05MiB / 7.748GiB 5.7MB / 6.7MB
+kr15_strict27-simulator-1 0.00% 30MiB / 7.748GiB 3.86MB / 1.78MB
+kr15_strict27-web-1 0.01% 72.89MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 2.69% 48.86MiB / 7.748GiB 2.72MB / 4.83MB
+2026-12-27 04:26:46.98199+00|226|10734739|60
+fallback|226|564.620990
+PONG
+used_memory:2823744
+instantaneous_ops_per_sec:51
+Sun Dec 27 04:27:02 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.49% 51.48MiB / 7.748GiB 1.51MB / 5.79MB
+kr15_strict27-api-b-1 0.46% 49.58MiB / 7.748GiB 1.53MB / 5.81MB
+kr15_strict27-postgres-1 2.30% 132.1MiB / 7.748GiB 12.4MB / 13MB
+kr15_strict27-proxy-1 0.00% 10.57MiB / 7.748GiB 12.3MB / 12.3MB
+kr15_strict27-redis-1 0.65% 11.39MiB / 7.748GiB 2.26MB / 1.1MB
+kr15_strict27-relay-1 5.70% 60.97MiB / 7.748GiB 5.88MB / 6.91MB
+kr15_strict27-simulator-1 2.18% 29.99MiB / 7.748GiB 3.99MB / 1.84MB
+kr15_strict27-web-1 0.00% 72.95MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 2.06% 48.89MiB / 7.748GiB 2.8MB / 4.97MB
+2026-12-27 04:27:04.291567+00|233|10783891|60
+fallback|233|581.930567
+PONG
+used_memory:2748064
+instantaneous_ops_per_sec:42
+Sun Dec 27 04:27:19 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.33% 52.07MiB / 7.748GiB 1.55MB / 5.98MB
+kr15_strict27-api-b-1 0.35% 49.93MiB / 7.748GiB 1.56MB / 5.99MB
+kr15_strict27-postgres-1 1.68% 132.7MiB / 7.748GiB 12.7MB / 13.3MB
+kr15_strict27-proxy-1 0.02% 10.82MiB / 7.748GiB 12.8MB / 12.8MB
+kr15_strict27-redis-1 0.47% 11.39MiB / 7.748GiB 2.32MB / 1.13MB
+kr15_strict27-relay-1 5.77% 60.32MiB / 7.748GiB 6.05MB / 7.11MB
+kr15_strict27-simulator-1 0.00% 30.09MiB / 7.748GiB 4.09MB / 1.88MB
+kr15_strict27-web-1 0.00% 72.97MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 1.93% 49.13MiB / 7.748GiB 2.87MB / 5.1MB
+2026-12-27 04:27:20.942268+00|239|10808467|60
+fallback|239|598.581268
+PONG
+used_memory:2874344
+instantaneous_ops_per_sec:0
+Sun Dec 27 04:27:36 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.31% 51.71MiB / 7.748GiB 1.6MB / 6.2MB
+kr15_strict27-api-b-1 0.43% 51.83MiB / 7.748GiB 1.62MB / 6.21MB
+kr15_strict27-postgres-1 2.40% 131.6MiB / 7.748GiB 13.1MB / 13.7MB
+kr15_strict27-proxy-1 0.54% 10.59MiB / 7.748GiB 13.3MB / 13.2MB
+kr15_strict27-redis-1 1.45% 11.39MiB / 7.748GiB 2.38MB / 1.16MB
+kr15_strict27-relay-1 5.32% 61.02MiB / 7.748GiB 6.22MB / 7.31MB
+kr15_strict27-simulator-1 0.00% 30.06MiB / 7.748GiB 4.22MB / 1.95MB
+kr15_strict27-web-1 0.00% 73.05MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 1.19% 49.64MiB / 7.748GiB 2.96MB / 5.24MB
+2026-12-27 04:27:38.288582+00|246|10833043|60
+fallback|246|615.927582
+PONG
+used_memory:2938792
+instantaneous_ops_per_sec:6
+Sun Dec 27 04:27:53 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.18% 51.83MiB / 7.748GiB 1.63MB / 6.41MB
+kr15_strict27-api-b-1 0.23% 51.71MiB / 7.748GiB 1.67MB / 6.43MB
+kr15_strict27-postgres-1 1.35% 131.9MiB / 7.748GiB 13.5MB / 14.1MB
+kr15_strict27-proxy-1 1.19% 10.59MiB / 7.748GiB 13.7MB / 13.7MB
+kr15_strict27-redis-1 0.24% 11.64MiB / 7.748GiB 2.44MB / 1.19MB
+kr15_strict27-relay-1 4.13% 61.07MiB / 7.748GiB 6.41MB / 7.53MB
+kr15_strict27-simulator-1 0.00% 30.06MiB / 7.748GiB 4.34MB / 2MB
+kr15_strict27-web-1 0.00% 73.09MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 1.93% 48.62MiB / 7.748GiB 3.03MB / 5.38MB
+2026-12-27 04:27:55.582649+00|253|10865811|60
+fallback|253|633.221649
+PONG
+used_memory:2911288
+instantaneous_ops_per_sec:0
+Sun Dec 27 04:28:10 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.27% 52.21MiB / 7.748GiB 1.67MB / 6.62MB
+kr15_strict27-api-b-1 0.53% 51.87MiB / 7.748GiB 1.71MB / 6.64MB
+kr15_strict27-postgres-1 1.42% 132MiB / 7.748GiB 13.8MB / 14.5MB
+kr15_strict27-proxy-1 0.00% 10.58MiB / 7.748GiB 14.2MB / 14.1MB
+kr15_strict27-redis-1 0.39% 11.39MiB / 7.748GiB 2.5MB / 1.22MB
+kr15_strict27-relay-1 5.22% 60.3MiB / 7.748GiB 6.57MB / 7.73MB
+kr15_strict27-simulator-1 0.00% 30.2MiB / 7.748GiB 4.45MB / 2.05MB
+kr15_strict27-web-1 0.00% 73.11MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 1.46% 48.85MiB / 7.748GiB 3.12MB / 5.52MB
+2026-12-27 04:28:12.924607+00|260|10890387|60
+fallback|260|650.563607
+PONG
+used_memory:2863704
+instantaneous_ops_per_sec:46
+Sun Dec 27 04:28:28 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.39% 52.15MiB / 7.748GiB 1.72MB / 6.83MB
+kr15_strict27-api-b-1 0.54% 52.23MiB / 7.748GiB 1.75MB / 6.85MB
+kr15_strict27-postgres-1 2.34% 131.6MiB / 7.748GiB 14.2MB / 14.9MB
+kr15_strict27-proxy-1 0.22% 10.59MiB / 7.748GiB 14.6MB / 14.6MB
+kr15_strict27-redis-1 0.59% 11.4MiB / 7.748GiB 2.56MB / 1.25MB
+kr15_strict27-relay-1 8.00% 59.74MiB / 7.748GiB 6.76MB / 7.94MB
+kr15_strict27-simulator-1 1.49% 30.21MiB / 7.748GiB 4.57MB / 2.11MB
+kr15_strict27-web-1 0.00% 73.15MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 2.59% 48.34MiB / 7.748GiB 3.19MB / 5.66MB
+2026-12-27 04:28:29.771864+00|267|10939539|60
+fallback|267|667.410864
+PONG
+used_memory:2885560
+instantaneous_ops_per_sec:48
+Sun Dec 27 04:28:44 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.74% 52.5MiB / 7.748GiB 1.75MB / 7.04MB
+kr15_strict27-api-b-1 0.42% 52.42MiB / 7.748GiB 1.79MB / 7.06MB
+kr15_strict27-postgres-1 3.21% 132.1MiB / 7.748GiB 14.6MB / 15.3MB
+kr15_strict27-proxy-1 0.00% 10.59MiB / 7.748GiB 15MB / 15MB
+kr15_strict27-redis-1 0.54% 11.41MiB / 7.748GiB 2.62MB / 1.28MB
+kr15_strict27-relay-1 7.33% 59.85MiB / 7.748GiB 6.93MB / 8.15MB
+kr15_strict27-simulator-1 0.00% 32.15MiB / 7.748GiB 4.67MB / 2.15MB
+kr15_strict27-web-1 0.01% 73.23MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 2.49% 48.35MiB / 7.748GiB 3.27MB / 5.79MB
+2026-12-27 04:28:47.13491+00|274|10955923|60
+fallback|274|684.773910
+PONG
+used_memory:2783056
+instantaneous_ops_per_sec:41
+Sun Dec 27 04:29:02 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.49% 52.61MiB / 7.748GiB 1.79MB / 7.25MB
+kr15_strict27-api-b-1 0.35% 52.51MiB / 7.748GiB 1.83MB / 7.27MB
+kr15_strict27-postgres-1 1.80% 132.6MiB / 7.748GiB 14.9MB / 15.6MB
+kr15_strict27-proxy-1 0.22% 10.59MiB / 7.748GiB 15.5MB / 15.5MB
+kr15_strict27-redis-1 0.42% 11.16MiB / 7.748GiB 2.68MB / 1.31MB
+kr15_strict27-relay-1 5.03% 60.09MiB / 7.748GiB 7.11MB / 8.36MB
+kr15_strict27-simulator-1 1.04% 32.15MiB / 7.748GiB 4.81MB / 2.21MB
+kr15_strict27-web-1 0.00% 73.26MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 1.50% 49.38MiB / 7.748GiB 3.34MB / 5.92MB
+2026-12-27 04:29:04.491952+00|281|10996883|59
+fallback|281|702.130952
+PONG
+used_memory:2828248
+instantaneous_ops_per_sec:47
+Sun Dec 27 04:29:19 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.43% 52.48MiB / 7.748GiB 1.84MB / 7.47MB
+kr15_strict27-api-b-1 0.70% 52.39MiB / 7.748GiB 1.87MB / 7.49MB
+kr15_strict27-postgres-1 3.04% 131.5MiB / 7.748GiB 15.3MB / 16MB
+kr15_strict27-proxy-1 0.34% 10.59MiB / 7.748GiB 16MB / 15.9MB
+kr15_strict27-redis-1 0.68% 11.41MiB / 7.748GiB 2.73MB / 1.34MB
+kr15_strict27-relay-1 13.58% 59.62MiB / 7.748GiB 7.29MB / 8.57MB
+kr15_strict27-simulator-1 3.31% 32.14MiB / 7.748GiB 4.92MB / 2.26MB
+kr15_strict27-web-1 0.00% 73.34MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 3.05% 48.95MiB / 7.748GiB 3.43MB / 6.07MB
+2026-12-27 04:29:21.880371+00|288|11021459|60
+fallback|288|719.519371
+PONG
+used_memory:2776744
+instantaneous_ops_per_sec:41
+Sun Dec 27 04:29:36 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.47% 52.96MiB / 7.748GiB 1.9MB / 7.69MB
+kr15_strict27-api-b-1 0.36% 52.59MiB / 7.748GiB 1.94MB / 7.72MB
+kr15_strict27-postgres-1 4.02% 131.9MiB / 7.748GiB 15.6MB / 16.4MB
+kr15_strict27-proxy-1 0.39% 10.59MiB / 7.748GiB 16.4MB / 16.3MB
+kr15_strict27-redis-1 2.29% 11.16MiB / 7.748GiB 2.79MB / 1.37MB
+kr15_strict27-relay-1 5.31% 59.88MiB / 7.748GiB 7.46MB / 8.78MB
+kr15_strict27-simulator-1 1.84% 32.17MiB / 7.748GiB 5.04MB / 2.32MB
+kr15_strict27-web-1 0.00% 73.39MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 2.50% 48.79MiB / 7.748GiB 3.51MB / 6.21MB
+2026-12-27 04:29:39.215435+00|295|11054227|60
+fallback|295|736.854435
+PONG
+used_memory:2910976
+instantaneous_ops_per_sec:48
+Sun Dec 27 04:29:54 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.67% 52.79MiB / 7.748GiB 1.95MB / 7.91MB
+kr15_strict27-api-b-1 0.38% 53.2MiB / 7.748GiB 1.99MB / 7.93MB
+kr15_strict27-postgres-1 2.05% 132.4MiB / 7.748GiB 16MB / 16.8MB
+kr15_strict27-proxy-1 0.13% 10.97MiB / 7.748GiB 16.9MB / 16.9MB
+kr15_strict27-redis-1 0.51% 11.66MiB / 7.748GiB 2.85MB / 1.4MB
+kr15_strict27-relay-1 5.79% 60.09MiB / 7.748GiB 7.64MB / 8.99MB
+kr15_strict27-simulator-1 0.94% 32.83MiB / 7.748GiB 5.16MB / 2.37MB
+kr15_strict27-web-1 0.02% 73.45MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 1.51% 48.66MiB / 7.748GiB 3.58MB / 6.34MB
+2026-12-27 04:29:56.582264+00|302|11078803|60
+fallback|302|754.221264
+PONG
+used_memory:2934600
+instantaneous_ops_per_sec:47
+Sun Dec 27 04:30:11 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.41% 53.13MiB / 7.748GiB 1.99MB / 8.1MB
+kr15_strict27-api-b-1 0.61% 53.05MiB / 7.748GiB 2.04MB / 8.12MB
+kr15_strict27-postgres-1 4.43% 132.1MiB / 7.748GiB 16.4MB / 17.1MB
+kr15_strict27-proxy-1 0.02% 10.6MiB / 7.748GiB 17.3MB / 17.3MB
+kr15_strict27-redis-1 0.57% 11.39MiB / 7.748GiB 2.9MB / 1.43MB
+kr15_strict27-relay-1 9.53% 60.44MiB / 7.748GiB 7.82MB / 9.19MB
+kr15_strict27-simulator-1 0.01% 32.18MiB / 7.748GiB 5.26MB / 2.41MB
+kr15_strict27-web-1 0.00% 73.44MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 4.70% 49.66MiB / 7.748GiB 3.66MB / 6.48MB
+2026-12-27 04:30:13.924888+00|308|11111571|60
+fallback|308|771.563888
+PONG
+used_memory:2879672
+instantaneous_ops_per_sec:7
+Sun Dec 27 04:30:29 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.56% 53.44MiB / 7.748GiB 2.04MB / 8.31MB
+kr15_strict27-api-b-1 0.49% 53.46MiB / 7.748GiB 2.08MB / 8.33MB
+kr15_strict27-postgres-1 2.16% 132.8MiB / 7.748GiB 16.7MB / 17.5MB
+kr15_strict27-proxy-1 0.00% 10.6MiB / 7.748GiB 17.8MB / 17.7MB
+kr15_strict27-redis-1 0.53% 11.16MiB / 7.748GiB 2.96MB / 1.46MB
+kr15_strict27-relay-1 7.06% 60.47MiB / 7.748GiB 7.99MB / 9.39MB
+kr15_strict27-simulator-1 0.00% 32.15MiB / 7.748GiB 5.38MB / 2.47MB
+kr15_strict27-web-1 0.00% 73.52MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 2.42% 49.86MiB / 7.748GiB 3.73MB / 6.61MB
+2026-12-27 04:30:30.768183+00|315|11136147|60
+fallback|315|788.407183
+PONG
+used_memory:2854224
+instantaneous_ops_per_sec:40
+Sun Dec 27 04:30:45 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.39% 53.57MiB / 7.748GiB 2.09MB / 8.52MB
+kr15_strict27-api-b-1 0.59% 53.09MiB / 7.748GiB 2.13MB / 8.54MB
+kr15_strict27-postgres-1 1.60% 133MiB / 7.748GiB 17.1MB / 17.9MB
+kr15_strict27-proxy-1 0.00% 10.6MiB / 7.748GiB 18.2MB / 18.2MB
+kr15_strict27-redis-1 0.36% 11.65MiB / 7.748GiB 3.02MB / 1.49MB
+kr15_strict27-relay-1 6.92% 61.36MiB / 7.748GiB 8.15MB / 9.59MB
+kr15_strict27-simulator-1 0.00% 32.18MiB / 7.748GiB 5.5MB / 2.52MB
+kr15_strict27-web-1 0.00% 73.57MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 1.25% 49.38MiB / 7.748GiB 3.81MB / 6.75MB
+2026-12-27 04:30:48.115334+00|322|11136147|60
+fallback|322|805.754334
+PONG
+used_memory:2811544
+instantaneous_ops_per_sec:41
+Sun Dec 27 04:31:03 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.40% 53.49MiB / 7.748GiB 2.14MB / 8.74MB
+kr15_strict27-api-b-1 0.39% 53.44MiB / 7.748GiB 2.18MB / 8.76MB
+kr15_strict27-postgres-1 1.52% 132.1MiB / 7.748GiB 17.4MB / 18.3MB
+kr15_strict27-proxy-1 0.91% 11.97MiB / 7.748GiB 18.7MB / 18.6MB
+kr15_strict27-redis-1 0.52% 11.41MiB / 7.748GiB 3.08MB / 1.52MB
+kr15_strict27-relay-1 7.04% 60.29MiB / 7.748GiB 8.33MB / 9.79MB
+kr15_strict27-simulator-1 0.01% 32.16MiB / 7.748GiB 5.61MB / 2.57MB
+kr15_strict27-web-1 0.00% 73.58MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 1.42% 48.62MiB / 7.748GiB 3.89MB / 6.89MB
+2026-12-27 04:31:05.505266+00|329|11168915|60
+fallback|329|823.144266
+PONG
+used_memory:2823936
+instantaneous_ops_per_sec:40
+Sun Dec 27 04:31:20 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.74% 55.28MiB / 7.748GiB 2.2MB / 8.95MB
+kr15_strict27-api-b-1 1.14% 55.38MiB / 7.748GiB 2.24MB / 8.98MB
+kr15_strict27-postgres-1 2.24% 132.9MiB / 7.748GiB 17.8MB / 18.7MB
+kr15_strict27-proxy-1 0.58% 11.66MiB / 7.748GiB 19.2MB / 19.1MB
+kr15_strict27-redis-1 0.51% 11.15MiB / 7.748GiB 3.14MB / 1.55MB
+kr15_strict27-relay-1 5.96% 60MiB / 7.748GiB 8.51MB / 10MB
+kr15_strict27-simulator-1 1.71% 32.17MiB / 7.748GiB 5.73MB / 2.62MB
+kr15_strict27-web-1 0.04% 73.64MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 2.50% 49.08MiB / 7.748GiB 3.96MB / 7.02MB
+2026-12-27 04:31:22.974228+00|336|11177107|60
+fallback|336|840.613228
+PONG
+used_memory:2815616
+instantaneous_ops_per_sec:61
+Sun Dec 27 04:31:38 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.63% 53.79MiB / 7.748GiB 2.25MB / 9.19MB
+kr15_strict27-api-b-1 0.54% 53.56MiB / 7.748GiB 2.29MB / 9.21MB
+kr15_strict27-postgres-1 4.99% 132.2MiB / 7.748GiB 18.2MB / 19.1MB
+kr15_strict27-proxy-1 0.28% 10.6MiB / 7.748GiB 19.7MB / 19.6MB
+kr15_strict27-redis-1 2.64% 11.42MiB / 7.748GiB 3.21MB / 1.58MB
+kr15_strict27-relay-1 7.90% 60.55MiB / 7.748GiB 8.68MB / 10.2MB
+kr15_strict27-simulator-1 1.88% 32.21MiB / 7.748GiB 5.85MB / 2.68MB
+kr15_strict27-web-1 0.00% 73.7MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 2.45% 49.34MiB / 7.748GiB 4.09MB / 7.2MB
+2026-12-27 04:31:39.821772+00|343|11218067|61
+fallback|343|857.460772
+PONG
+used_memory:2816672
+instantaneous_ops_per_sec:48
+Sun Dec 27 04:31:54 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 11.94% 54.76MiB / 7.748GiB 2.29MB / 9.41MB
+kr15_strict27-api-b-1 11.71% 53.8MiB / 7.748GiB 2.34MB / 9.43MB
+kr15_strict27-postgres-1 3.08% 133.1MiB / 7.748GiB 18.5MB / 19.4MB
+kr15_strict27-proxy-1 0.30% 10.6MiB / 7.748GiB 20.2MB / 20.1MB
+kr15_strict27-redis-1 0.53% 11.68MiB / 7.748GiB 3.27MB / 1.61MB
+kr15_strict27-relay-1 7.06% 60.21MiB / 7.748GiB 8.86MB / 10.4MB
+kr15_strict27-simulator-1 0.00% 32.36MiB / 7.748GiB 5.94MB / 2.72MB
+kr15_strict27-web-1 11.82% 74.39MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 2.07% 49.21MiB / 7.748GiB 4.17MB / 7.34MB
+2026-12-27 04:31:57.238323+00|350|11259027|61
+fallback|350|874.877323
+PONG
+used_memory:2785368
+instantaneous_ops_per_sec:43
+Sun Dec 27 04:32:12 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.55% 54.04MiB / 7.748GiB 2.34MB / 9.62MB
+kr15_strict27-api-b-1 0.66% 53.59MiB / 7.748GiB 2.39MB / 9.64MB
+kr15_strict27-postgres-1 3.76% 133.6MiB / 7.748GiB 18.9MB / 19.8MB
+kr15_strict27-proxy-1 0.18% 10.66MiB / 7.748GiB 20.6MB / 20.6MB
+kr15_strict27-redis-1 1.67% 11.57MiB / 7.748GiB 3.33MB / 1.64MB
+kr15_strict27-relay-1 6.60% 60.61MiB / 7.748GiB 9.03MB / 10.6MB
+kr15_strict27-simulator-1 0.88% 32.36MiB / 7.748GiB 6.08MB / 2.78MB
+kr15_strict27-web-1 0.00% 73.79MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 1.94% 49.74MiB / 7.748GiB 4.24MB / 7.47MB
+2026-12-27 04:32:14.708557+00|357|11332755|61
+fallback|357|892.347557
+PONG
+used_memory:2955552
+instantaneous_ops_per_sec:47
+Sun Dec 27 04:32:29 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.24% 53.8MiB / 7.748GiB 2.38MB / 9.81MB
+kr15_strict27-api-b-1 0.26% 53.55MiB / 7.748GiB 2.44MB / 9.83MB
+kr15_strict27-postgres-1 1.91% 132.5MiB / 7.748GiB 19.3MB / 20.2MB
+kr15_strict27-proxy-1 0.03% 10.85MiB / 7.748GiB 21MB / 21MB
+kr15_strict27-redis-1 0.48% 11.67MiB / 7.748GiB 3.38MB / 1.67MB
+kr15_strict27-relay-1 6.02% 60.71MiB / 7.748GiB 9.2MB / 10.8MB
+kr15_strict27-simulator-1 0.01% 32.36MiB / 7.748GiB 6.19MB / 2.84MB
+kr15_strict27-web-1 0.00% 73.86MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 1.93% 48.81MiB / 7.748GiB 4.32MB / 7.61MB
+2026-12-27 04:32:31.831512+00|364|11340947|61
+pending|1|0.015512
+fallback|363|909.470512
+ai|ai_commentary|1|0
+realtime|ball|1|0
+realtime|match_state|1|0
+PONG
+used_memory:2969000
+instantaneous_ops_per_sec:4
+Sun Dec 27 04:32:46 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.71% 53.83MiB / 7.748GiB 2.44MB / 10MB
+kr15_strict27-api-b-1 0.69% 53.56MiB / 7.748GiB 2.49MB / 10MB
+kr15_strict27-postgres-1 2.28% 132.8MiB / 7.748GiB 19.6MB / 20.6MB
+kr15_strict27-proxy-1 0.00% 10.6MiB / 7.748GiB 21.5MB / 21.4MB
+kr15_strict27-redis-1 0.61% 11.41MiB / 7.748GiB 3.44MB / 1.7MB
+kr15_strict27-relay-1 6.64% 61.19MiB / 7.748GiB 9.37MB / 11MB
+kr15_strict27-simulator-1 0.01% 32.32MiB / 7.748GiB 6.3MB / 2.89MB
+kr15_strict27-web-1 14.07% 73.9MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 2.36% 49.3MiB / 7.748GiB 4.4MB / 7.75MB
+2026-12-27 04:32:49.323992+00|370|11381907|61
+fallback|370|926.962992
+PONG
+used_memory:2927696
+instantaneous_ops_per_sec:0
+Sun Dec 27 04:33:04 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.82% 54.08MiB / 7.748GiB 2.49MB / 10.2MB
+kr15_strict27-api-b-1 0.35% 53.57MiB / 7.748GiB 2.54MB / 10.3MB
+kr15_strict27-postgres-1 2.97% 133.3MiB / 7.748GiB 20MB / 20.9MB
+kr15_strict27-proxy-1 1.68% 10.61MiB / 7.748GiB 22MB / 21.9MB
+kr15_strict27-redis-1 0.65% 11.42MiB / 7.748GiB 3.5MB / 1.73MB
+kr15_strict27-relay-1 7.89% 61.07MiB / 7.748GiB 9.55MB / 11.2MB
+kr15_strict27-simulator-1 0.00% 32.32MiB / 7.748GiB 6.42MB / 2.95MB
+kr15_strict27-web-1 0.00% 73.93MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 2.67% 49.79MiB / 7.748GiB 4.48MB / 7.89MB
+2026-12-27 04:33:06.860992+00|377|11406483|61
+fallback|377|944.499992
+PONG
+used_memory:2943096
+instantaneous_ops_per_sec:4
+Sun Dec 27 04:33:21 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.88% 53.6MiB / 7.748GiB 2.55MB / 10.5MB
+kr15_strict27-api-b-1 0.61% 53.32MiB / 7.748GiB 2.6MB / 10.5MB
+kr15_strict27-postgres-1 1.99% 133MiB / 7.748GiB 20.4MB / 21.3MB
+kr15_strict27-proxy-1 0.00% 10.6MiB / 7.748GiB 22.4MB / 22.4MB
+kr15_strict27-redis-1 0.60% 11.42MiB / 7.748GiB 3.57MB / 1.76MB
+kr15_strict27-relay-1 6.68% 61.4MiB / 7.748GiB 9.72MB / 11.4MB
+kr15_strict27-simulator-1 0.00% 32.36MiB / 7.748GiB 6.54MB / 3MB
+kr15_strict27-web-1 0.02% 74.02MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 2.21% 49.54MiB / 7.748GiB 4.56MB / 8.03MB
+2026-12-27 04:33:24.31423+00|384|11439251|61
+fallback|384|961.953230
+PONG
+used_memory:2814424
+instantaneous_ops_per_sec:0
+Sun Dec 27 04:33:39 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.29% 53.84MiB / 7.748GiB 2.59MB / 10.7MB
+kr15_strict27-api-b-1 0.25% 53.57MiB / 7.748GiB 2.65MB / 10.7MB
+kr15_strict27-postgres-1 2.64% 133.2MiB / 7.748GiB 20.7MB / 21.7MB
+kr15_strict27-proxy-1 0.00% 10.6MiB / 7.748GiB 22.9MB / 22.8MB
+kr15_strict27-redis-1 1.32% 11.44MiB / 7.748GiB 3.63MB / 1.79MB
+kr15_strict27-relay-1 5.07% 60.33MiB / 7.748GiB 9.89MB / 11.6MB
+kr15_strict27-simulator-1 0.00% 32.37MiB / 7.748GiB 6.66MB / 3.06MB
+kr15_strict27-web-1 0.00% 74.06MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 1.68% 49.57MiB / 7.748GiB 4.64MB / 8.17MB
+2026-12-27 04:33:41.829689+00|391|11455635|61
+fallback|391|979.468689
+PONG
+used_memory:2929784
+instantaneous_ops_per_sec:4
+Sun Dec 27 04:33:56 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 16.29% 54.07MiB / 7.748GiB 2.64MB / 10.9MB
+kr15_strict27-api-b-1 0.38% 53.58MiB / 7.748GiB 2.69MB / 10.9MB
+kr15_strict27-postgres-1 2.97% 133.5MiB / 7.748GiB 21.1MB / 22.1MB
+kr15_strict27-proxy-1 0.00% 10.6MiB / 7.748GiB 23.4MB / 23.3MB
+kr15_strict27-redis-1 0.51% 11.43MiB / 7.748GiB 3.69MB / 1.83MB
+kr15_strict27-relay-1 8.04% 60.22MiB / 7.748GiB 10.1MB / 11.8MB
+kr15_strict27-simulator-1 0.00% 32.36MiB / 7.748GiB 6.78MB / 3.11MB
+kr15_strict27-web-1 17.08% 74.58MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 2.13% 49.06MiB / 7.748GiB 4.72MB / 8.32MB
+2026-12-27 04:33:59.385962+00|398|11455635|61
+fallback|398|997.024962
+PONG
+used_memory:2846832
+instantaneous_ops_per_sec:1
+Sun Dec 27 04:34:14 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.21% 53.6MiB / 7.748GiB 2.7MB / 11.1MB
+kr15_strict27-api-b-1 0.33% 53.55MiB / 7.748GiB 2.74MB / 11.1MB
+kr15_strict27-postgres-1 2.96% 132.9MiB / 7.748GiB 21.4MB / 22.5MB
+kr15_strict27-proxy-1 0.00% 10.6MiB / 7.748GiB 23.8MB / 23.8MB
+kr15_strict27-redis-1 1.64% 11.69MiB / 7.748GiB 3.75MB / 1.86MB
+kr15_strict27-relay-1 5.41% 60.03MiB / 7.748GiB 10.2MB / 12MB
+kr15_strict27-simulator-1 0.00% 32.38MiB / 7.748GiB 6.9MB / 3.17MB
+kr15_strict27-web-1 0.00% 74.13MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 2.05% 49.81MiB / 7.748GiB 4.8MB / 8.46MB
+2026-12-27 04:34:16.932438+00|405|11480211|61
+fallback|405|1014.571438
+PONG
+used_memory:2885688
+instantaneous_ops_per_sec:4
+Sun Dec 27 04:34:32 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.78% 53.85MiB / 7.748GiB 2.76MB / 11.3MB
+kr15_strict27-api-b-1 0.34% 53.55MiB / 7.748GiB 2.79MB / 11.3MB
+kr15_strict27-postgres-1 2.18% 133.6MiB / 7.748GiB 21.8MB / 22.9MB
+kr15_strict27-proxy-1 0.00% 10.6MiB / 7.748GiB 24.3MB / 24.2MB
+kr15_strict27-redis-1 0.57% 11.43MiB / 7.748GiB 3.81MB / 1.89MB
+kr15_strict27-relay-1 7.45% 60.97MiB / 7.748GiB 10.4MB / 12.3MB
+kr15_strict27-simulator-1 0.00% 32.41MiB / 7.748GiB 7.02MB / 3.22MB
+kr15_strict27-web-1 0.00% 74.21MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 2.19% 49.8MiB / 7.748GiB 4.88MB / 8.59MB
+2026-12-27 04:34:34.418505+00|412|11512979|61
+fallback|412|1032.057505
+PONG
+used_memory:2988560
+instantaneous_ops_per_sec:0
+Sun Dec 27 04:34:49 UTC 2026
+{"status":"ready"}kr15_strict27-api-a-1 0.32% 53.89MiB / 7.748GiB 2.81MB / 11.5MB
+kr15_strict27-api-b-1 0.68% 53.63MiB / 7.748GiB 2.84MB / 11.6MB
+kr15_strict27-postgres-1 2.79% 132.1MiB / 7.748GiB 22.2MB / 23.3MB
+kr15_strict27-proxy-1 0.00% 10.6MiB / 7.748GiB 24.8MB / 24.7MB
+kr15_strict27-redis-1 0.83% 11.44MiB / 7.748GiB 3.86MB / 1.92MB
+kr15_strict27-relay-1 9.91% 60.29MiB / 7.748GiB 10.6MB / 12.5MB
+kr15_strict27-simulator-1 0.01% 32.4MiB / 7.748GiB 7.14MB / 3.27MB
+kr15_strict27-web-1 0.00% 74.26MiB / 7.748GiB 1.17kB / 126B
+kr15_strict27-worker-1 2.26% 49.55MiB / 7.748GiB 4.95MB / 8.73MB
+2026-12-27 04:34:51.919951+00|419|11545747|61
+fallback|419|1049.558951
+PONG
+used_memory:2998152
+instantaneous_ops_per_sec:0
