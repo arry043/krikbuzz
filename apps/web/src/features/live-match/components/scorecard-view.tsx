@@ -106,9 +106,9 @@ export function ScorecardView({ matchId }: { matchId: string }) {
   return (
     <PageContainer>
       <main id="main-content" tabIndex={-1} className="space-y-6 py-6 focus:outline-none">
-        <h1 className="sr-only">Complete Scorecard</h1>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <SectionHeader
+            heading="h1"
             title="Complete Scorecard"
             subtitle={
               scorecard

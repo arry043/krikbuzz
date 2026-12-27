@@ -138,6 +138,7 @@ export function MainContent({
 }
 
 export function SectionHeader({
+  heading: Heading = "h2",
   title,
   subtitle,
   action,
@@ -148,6 +149,7 @@ export function SectionHeader({
   subtitle?: string;
   action?: React.ReactNode;
   accentRule?: boolean;
+  heading?: "h1" | "h2";
   className?: string;
 }) {
   return (
@@ -159,7 +161,7 @@ export function SectionHeader({
       )}
     >
       <div>
-        <h2 className="kb-type-section text-[var(--kb-ink)]">{title}</h2>
+        <Heading className="kb-type-section text-[var(--kb-ink)]">{title}</Heading>
         {subtitle ? <p className="mt-0.5 text-sm text-[var(--kb-secondary)]">{subtitle}</p> : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
