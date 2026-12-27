@@ -1,6 +1,6 @@
 # Krikbuzz Live - Hackathon Submission Package (20 items)
 
-Deadline 27 Dec 2026, 18:00 IST; internal target 17:00 IST.
+AccioJob portal deadline: 27 Dec 2026, 23:59 IST. Live link must stay up until 31 Jan 2027.
 No external submission has been made. Only a real submission receipt
 establishes submission. Final evidence: docs/reports/FINAL_ACCEPTANCE_REPORT_2026-12-27.md
 
@@ -27,27 +27,41 @@ From PRD.md / AGENTS.md / IMPLEMENTATION.md and the 27 Dec work report:
   100k-fan discussion, supporting evidence (API docs, load/reconnect
   report, accessibility, device proof per bonus, deployment/rollback,
   walkthrough recording), incognito live link with no platform auth.
-- Phase-17 exit: final release traceable to tested build; submit through
-  the authorized channel by 17:00 IST and retain confirmation.
+- Phase-17 exit: final release traceable to tested build; submit on the AccioJob portal by 23:59 IST on 27 Dec 2026 and retain
+  the receipt.
 
-## Missing external requirements - FLAG, confirm before submitting
+## AccioJob portal fields (confirmed) - exact values to enter
 
-These were NOT found in the repo/report and must not be guessed:
+- Deadline: 27 Dec 2026, 23:59 IST. Do not submit from this package alone;
+  retain the portal receipt - only a real receipt establishes submission.
+- GitHub public repo (created 23 Dec 2026, after 21 Dec):
+  https://github.com/arry043/krikbuzz
+- Live link (opens signed out / incognito, no platform login):
+  https://krikbuzz.arrry.in - keep it live until 31 Jan 2027 (AWS below).
+- What did you build? (3 lines, max 600 characters - the text below is
+  exactly 3 lines and 578 characters including the two line breaks):
 
-1. Submission portal/channel, URL, login, and exact form fields.
-2. Title/description word or character limits; required sections/tags.
-3. Team name, team members, roles, college/organization fields.
-4. Demo video length limit, hosting (YouTube/Drive/upload), thumbnail rules.
-5. Screenshot count/size/format requirements.
-6. Exact evaluator tool/function identifiers, if any (PRD says none was
-   supplied; check portal and copy verbatim if present).
-7. Deadline timezone confirmation (IST is the working assumption).
-8. License decision for the public repo.
-9. Evaluator admin-access procedure and production sandbox fan logins
-   (dev-only fan accounts in audit README must not be published as
-   production credentials without verification).
-10. Whether hosting must stay up for a defined evaluation window, and
-    whether a submission receipt/confirmation ID is issued.
+```text
+Krikbuzz Live is a real-time simulated T20 match centre: a ball every 2.5s over two WebSocket hubs with ordered replay, scorecard, next-over predictions, leaderboard and moderated fan chat.
+AI commentary, 3-highlight innings summaries and Ask the Match are grounded in the PostgreSQL delivery ledger (Gemini/Groq with deterministic fallback), plus wicket push, offline PWA and voice Ask.
+Built as a TypeScript monorepo (Next.js, NestJS, Prisma/PostgreSQL, Redis, Docker) on AWS EC2; public 50-client/600s test: 12,000/12,000 balls, max latency 693.62ms, zero loss or duplicates.
+```
+
+- Checkbox: README and ARCHITECTURE read and every line understood -
+  tick only after Arif has read both files in full.
+
+## AWS hosting until 31 Jan 2027 (no Paid upgrade)
+
+- AWS Free Plan account with USD 100 credits (verified at signup); the
+  Free Plan runs 183 days / until credits run out. Never upgrade to Paid.
+- Instance m7i-flex.large (ap-south-1) at USD 0.10075/hour = USD 2.42/day.
+  27 Dec to 31 Jan is about 35 days: instance about USD 84.63, plus public
+  IPv4 (about USD 4.20 at USD 0.005/hour), 80 GiB gp3 EBS, data transfer
+  and snapshots. Total is estimated within the USD 100 credits, but the
+  margin is thin - read the actual balance in Billing/Cost Explorer,
+  keep billing/credit alerts on, and do not add paid services. If credits
+  run low before 31 Jan, shrink/stop non-essential resources rather than
+  upgrading to Paid, and tell Arif first.
 
 ---
 
@@ -228,19 +242,19 @@ per portal rules (Arif to confirm). Appendix below.
 
 ## 19. Known limitations
 
-Simulated data only; Ask has no current-batters or last-6-balls intent
-and did not refuse a future final-score question; moderation spam/link
+Simulated data only; Ask last-6-balls returns only a generic refusal
+and a future final-score question is not refused; moderation spam/link
 and repeat messages not blocked; Gemini quota exhaustion made
 commentary fallback-heavy; push/PWA/voice device proof BLOCKED pending
 Arif; signed-out browser evidence and human release decision pending;
 two hubs share one host; 100k-fan figures are estimates; Free Plan
-hosting planned for the evaluation week. Full list:
+hosting kept live until 31 Jan 2027 within credits (see AWS note above). Full list:
 docs/KNOWN_LIMITATIONS.md.
 
 ## 20. Future work
 
 Cross-host hubs with managed PostgreSQL/Redis, 100/500-client controlled
-load validation, chat room sharding, more Ask intents (current batters
+load validation, chat room sharding, more Ask intents (last-6-balls
 first), real-match data provider integration behind the same ledger,
 richer personalization, native apps reusing the same contracts, and
 cost-optimized AI batching with quota dashboards.

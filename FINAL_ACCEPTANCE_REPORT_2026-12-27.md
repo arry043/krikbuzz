@@ -1,7 +1,7 @@
 # Krikbuzz Live - Final Acceptance Report - 27 December 2026
 
-Deadline: 27 December 2026, 18:00 IST. Internal submission-ready target:
-17:00 IST. No external submission has been made by the verification
+AccioJob portal deadline: 27 December 2026, 23:59 IST. Live link must
+stay up until 31 January 2027. No external submission has been made by the verification
 agents; only a real submission receipt establishes submission.
 
 - Live: https://krikbuzz.arrry.in (simulated match, labelled as such)
@@ -131,8 +131,8 @@ USD 16.93/7 days, USD 72.54/30 days instance-only; USD 100 covers about
 data transfer out and any snapshot storage - verify each in
 Billing/Cost Explorer; rates for those were not verified here. Actual
 billed amount must be read from Billing. Never upgrade to Paid and
-never terminate without Arif's explicit approval. Hosting is planned
-for about one evaluation week.
+never terminate without Arif's explicit approval. Hosting is kept live until 31 January 2027 (see portal/AWS update at
+the end of this report).
 
 ## Remaining defects and blockers
 
@@ -227,3 +227,28 @@ for about one evaluation week.
 - Screenshots/demo recording: BLOCKED (no live-browser agent in this
   run); script, shot list and signed-out checklist are ready in
   `docs/HACKATHON_SUBMISSION.md`. No fake assets were created.
+
+## AccioJob portal update (27 December 2026, evening)
+
+- Portal actuals: deadline 27 Dec 2026, 23:59 IST; live link stays up
+  until 31 Jan 2027; fields are GitHub public repo created after 21 Dec,
+  live link opening in incognito, "what built" in 3 lines / max 600
+  characters, and a checkbox that README + ARCHITECTURE are read and
+  every line understood. No portal submission has been made by the
+  verification agents.
+- Repo check: https://github.com/arry043/krikbuzz is public, created
+  23 Dec 2026 (after 21 Dec), default branch `main`.
+- Exact 3-line portal answer (578 characters including line breaks):
+
+```text
+Krikbuzz Live is a real-time simulated T20 match centre: a ball every 2.5s over two WebSocket hubs with ordered replay, scorecard, next-over predictions, leaderboard and moderated fan chat.
+AI commentary, 3-highlight innings summaries and Ask the Match are grounded in the PostgreSQL delivery ledger (Gemini/Groq with deterministic fallback), plus wicket push, offline PWA and voice Ask.
+Built as a TypeScript monorepo (Next.js, NestJS, Prisma/PostgreSQL, Redis, Docker) on AWS EC2; public 50-client/600s test: 12,000/12,000 balls, max latency 693.62ms, zero loss or duplicates.
+```
+
+- AWS until 31 Jan 2027: Free Plan, USD 100 credits, 183-day Free Plan
+  window, no Paid upgrade. Instance USD 0.10075/hour = USD 2.42/day;
+  about 35 days (27 Dec-31 Jan) is about USD 84.63 instance-only, plus
+  public IPv4 (about USD 4.20), 80 GiB gp3 EBS, transfer and snapshots -
+  estimated within the USD 100 credits with a thin margin. Actual
+  balance must be read in Billing; keep alerts on and do not upgrade.

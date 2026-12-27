@@ -2,7 +2,9 @@
 
 **Design v1.0 · 23 December 2026 · Companion to [PRD.md](./PRD.md)**
 
-This is the proposed implementation for the 27 December submission. The deployment topology, budgets and release checks below are design targets. Record observed results and the actual deployed revision in the README and test reports.
+Sections 1-12 are the design as built for the 27 December submission; section 13 records the actual deployed topology and trade-offs on AWS, and the
+final acceptance report (`docs/reports/FINAL_ACCEPTANCE_REPORT_2026-12-27.md`) records observed results. Budgets and the 100,000-fan figures are design
+targets/estimates unless a measured result is cited.
 
 **Core decision.** PostgreSQL assigns each delivery its permanent position in the match. Both WebSocket instances read that same history. Redis distributes fresh events quickly, and a fan can always recover a committed delivery from PostgreSQL. Scoring never waits for an AI response.
 
