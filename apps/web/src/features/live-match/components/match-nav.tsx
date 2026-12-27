@@ -54,7 +54,7 @@ export function MatchNav({ matchId }: MatchNavProps) {
   return (
     <nav
       aria-label="Match sections"
-      className="border-b border-[var(--kb-rule)] bg-[var(--kb-sheet)]"
+      className="hidden border-b border-[var(--kb-rule)] bg-[var(--kb-sheet)] md:block"
     >
       <div className="mx-auto flex max-w-[1440px] items-center gap-1 overflow-x-auto px-3 sm:px-4">
         {links.map((item) => (

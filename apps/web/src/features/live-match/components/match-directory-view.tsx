@@ -80,7 +80,7 @@ export function MatchDirectoryView() {
       <PageContainer className="space-y-6 py-6">
         <SectionHeader
           title="Live & Completed Matches"
-          subtitle="Authoritative simulated T20 matches and persisted cycle history."
+          subtitle="Live simulated match and recent match results."
           accentRule
         />
 
@@ -171,12 +171,12 @@ export function MatchDirectoryView() {
                 id="completed-cycles-heading"
                 className="font-display text-lg font-bold uppercase tracking-wide text-[var(--kb-ink)]"
               >
-                Completed Cycles
+                Recent Matches
               </h2>
               {completedCycles.length === 0 ? (
                 <EmptyState
-                  title="No completed cycles yet"
-                  description="Completed simulated match cycles will appear here once an innings chase finishes."
+                  title="No recent matches yet"
+                  description="Completed simulated matches will appear here once an innings chase finishes."
                 />
               ) : (
                 <div className="divide-y divide-[var(--kb-rule)] rounded-[var(--kb-radius-md)] border border-[var(--kb-rule)] bg-[var(--kb-sheet)]">

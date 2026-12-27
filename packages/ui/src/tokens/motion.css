@@ -5,33 +5,54 @@
   --kb-motion-panel: 180ms;
 }
 
-.live-lamp[data-state="live"] {
+@keyframes kb-live-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  45% {
+    transform: scale(1.7);
+    opacity: 0.18;
+  }
+  100% {
+    transform: scale(2.3);
+    opacity: 0;
+  }
+}
+
+.live-lamp {
+  position: relative;
   display: inline-block;
   width: 8px;
   height: 8px;
   border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.live-lamp[data-state="live"] {
   background: var(--kb-lamp);
-  box-shadow:
-    0 0 0 3px rgb(255 120 130 / 14%),
-    0 0 10px rgb(255 120 130 / 28%);
+}
+
+.live-lamp[data-state="live"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--kb-lamp);
+  animation: kb-live-pulse 1600ms ease-out infinite;
+  pointer-events: none;
+}
+
+.live-lamp[data-state="reconnecting"] {
+  background: var(--kb-marker);
 }
 
 .live-lamp[data-state="inactive"] {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
   background: var(--kb-on-pitch-muted);
-  box-shadow: none;
 }
 
 .live-lamp[data-state="offline"] {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
   background: var(--kb-control);
-  box-shadow: none;
 }
 
 @keyframes kb-score-fade {
@@ -55,18 +76,84 @@
   }
 }
 
+@keyframes kb-four-flash {
+  0% {
+    background-color: rgba(7, 60, 50, 0.12);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@keyframes kb-six-flash {
+  0% {
+    background-color: rgba(245, 160, 68, 0.18);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@keyframes kb-wicket-flash {
+  0% {
+    background-color: rgba(179, 30, 51, 0.14);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@keyframes kb-delivery-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes kb-chat-enter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .kb-animate-score {
-  animation: kb-score-fade var(--kb-motion-score) ease-out;
+  animation: kb-score-fade 180ms ease-out;
 }
 
 .kb-animate-boundary {
   animation: kb-boundary-pop var(--kb-motion-boundary) ease-out;
 }
 
+.kb-animate-four {
+  animation: kb-four-flash 450ms ease-out;
+}
+
+.kb-animate-six {
+  animation: kb-six-flash 520ms ease-out;
+}
+
 .kb-animate-wicket {
+  animation: kb-wicket-flash 600ms ease-out;
   transition:
     background-color var(--kb-motion-wicket) ease-out,
     border-color var(--kb-motion-wicket) ease-out;
+}
+
+.kb-animate-delivery {
+  animation: kb-delivery-enter 160ms ease-out;
+}
+
+.kb-animate-chat-msg {
+  animation: kb-chat-enter 180ms ease-out;
 }
 
 .kb-animate-panel {
@@ -75,27 +162,43 @@
     transform var(--kb-motion-panel) ease-out;
 }
 
-[data-saver="true"] .live-lamp,
-[data-motion="reduced"] .live-lamp {
-  box-shadow: none;
+[data-saver="true"] .live-lamp::after,
+[data-motion="reduced"] .live-lamp::after {
+  animation: none !important;
+  opacity: 0 !important;
 }
 
 [data-saver="true"] .kb-animate-score,
 [data-saver="true"] .kb-animate-boundary,
+[data-saver="true"] .kb-animate-four,
+[data-saver="true"] .kb-animate-six,
+[data-saver="true"] .kb-animate-wicket,
+[data-saver="true"] .kb-animate-delivery,
+[data-saver="true"] .kb-animate-chat-msg,
 [data-motion="reduced"] .kb-animate-score,
-[data-motion="reduced"] .kb-animate-boundary {
+[data-motion="reduced"] .kb-animate-boundary,
+[data-motion="reduced"] .kb-animate-four,
+[data-motion="reduced"] .kb-animate-six,
+[data-motion="reduced"] .kb-animate-wicket,
+[data-motion="reduced"] .kb-animate-delivery,
+[data-motion="reduced"] .kb-animate-chat-msg {
   animation: none !important;
   transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .live-lamp[data-state="live"] {
-    box-shadow: none;
+  .live-lamp[data-state="live"]::after {
+    animation: none !important;
+    opacity: 0 !important;
   }
 
   .kb-animate-score,
   .kb-animate-boundary,
+  .kb-animate-four,
+  .kb-animate-six,
   .kb-animate-wicket,
+  .kb-animate-delivery,
+  .kb-animate-chat-msg,
   .kb-animate-panel {
     animation: none !important;
     transition: none !important;

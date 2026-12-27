@@ -29,7 +29,7 @@ test.describe("PHASE-09 Moderated Fan Chat Journeys", () => {
       timeout: 15_000,
     });
 
-    await page.getByRole("link", { name: "Chat" }).click();
+    await page.getByRole("link", { name: "Chat", exact: true }).click();
     await expect(page).toHaveURL(/\/matches\/demo\/chat$/, { timeout: 15_000 });
     await expect(page.getByRole("heading", { name: "Live Fan Chat" }).first()).toBeVisible({
       timeout: 10_000,

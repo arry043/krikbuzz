@@ -6,7 +6,6 @@ import { Badge, Button, EmptyState, PageContainer, SectionHeader } from "@krikbu
 
 import { useAuth } from "@/features/auth";
 import { askMatchApi, type AskAnswerWithMeta } from "@/features/live-match/api/ask.api";
-import { useLiveMatch } from "@/features/live-match/hooks/use-live-match";
 import { useLiveMatchStore } from "@/features/live-match/stores/live-match.store";
 import { useVoiceAsk, type VoiceLanguage } from "../hooks/use-voice-ask";
 
@@ -17,8 +16,6 @@ interface AskConversationItem extends AskAnswerWithMeta {
 }
 
 export function AskView({ matchId }: { matchId: string }) {
-  useLiveMatch(matchId);
-
   const { accessToken } = useAuth();
   const match = useLiveMatchStore((s) => s.match);
   const liveSeq = useLiveMatchStore((s) => s.appliedSeq);
@@ -108,7 +105,7 @@ export function AskView({ matchId }: { matchId: string }) {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <SectionHeader
               title="Ask the Match"
-              subtitle="Grounded answers computed strictly from persisted match statistics."
+              subtitle="Ask anything about this match."
               accentRule
             />
 

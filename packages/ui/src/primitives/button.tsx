@@ -45,8 +45,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ) => {
     const isDisabled = disabled || loading;
     const buttonClasses = cn(
-      "inline-flex min-h-[48px] min-w-[44px] items-center justify-center gap-2 rounded-[6px] px-4 text-base leading-5 font-semibold transition-colors",
-      "disabled:cursor-not-allowed disabled:border-[var(--kb-rule)] disabled:bg-[var(--kb-paper)] disabled:text-[var(--kb-secondary)]",
+      "inline-flex min-h-[44px] min-w-[44px] flex-row items-center justify-center gap-2 whitespace-nowrap rounded-[var(--kb-radius-sm,8px)] px-4 text-base leading-[1.2] font-semibold align-middle transition-[colors,transform] duration-100 active:scale-[0.98] motion-reduce:active:scale-100 [&>svg]:block [&>svg]:shrink-0",
+      "disabled:cursor-not-allowed disabled:border-[var(--kb-rule)] disabled:bg-[var(--kb-paper)] disabled:text-[var(--kb-secondary)] disabled:active:scale-100",
       VARIANT_CLASSES[variant],
       selected &&
         variant === "secondary" &&
@@ -86,7 +86,9 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {!loading && selected && variant === "secondary" && (
           <Check className="h-4 w-4 shrink-0 text-[var(--kb-pitch)]" aria-hidden="true" />
         )}
-        <span>{loading && loadingLabel ? loadingLabel : children}</span>
+        <span className="inline-flex items-center justify-center gap-2 whitespace-nowrap [&>svg]:block [&>svg]:shrink-0">
+          {loading && loadingLabel ? loadingLabel : children}
+        </span>
       </button>
     );
   },
