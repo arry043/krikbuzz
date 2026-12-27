@@ -35,6 +35,9 @@ import {
   type HistoricalSnapshotPayload,
 } from "@/features/insights/insights.api";
 import { ShareSnapshotButton } from "@/features/insights/components/share-snapshot-button";
+import { CricketEventOverlay } from "@/features/cricket-animations/components/CricketEventOverlay";
+import { CricketEventStage } from "@/features/cricket-animations/components/CricketEventStage";
+import { useCricketEventAnimation } from "@/features/cricket-animations/use-cricket-event-animation";
 import { InstallAppButton } from "@/features/pwa/install-app-button";
 import { PredictionWidget } from "@/features/predictions/components/prediction-widget";
 import { usePreferencesStore } from "@/stores/preferences.store";
@@ -118,6 +121,7 @@ function LiveMatchContent({
   const [mobileSheet, setMobileSheet] = useState<"ask" | "chat" | null>(null);
   const [expandedOvers, setExpandedOvers] = useState<Record<string, boolean>>({});
   const [isDesktop, setIsDesktop] = useState(false);
+  const animationStageRef = useRef<HTMLDivElement | null>(null);
   const scoreHeaderRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -137,6 +141,17 @@ function LiveMatchContent({
   const seqParam = seqParamRaw && /^\d+$/.test(seqParamRaw) ? Number(seqParamRaw) : null;
   const isHistoricalQuery =
     cycleParam !== null && seqParam !== null && cycleParam >= 1 && seqParam >= 1;
+
+  const { frame: animationFrame } = useCricketEventAnimation({
+    latestBall: recentBalls[0] ?? null,
+    isHistoricalQuery,
+    isReconnectReplay: feedStatus === "catching_up" || feedStatus === "replay",
+    reducedMotion,
+    animationsEnabled: !dataSaver,
+    compact: !isDesktop,
+    stageRef: animationStageRef,
+    scoreboardRef: scoreHeaderRef,
+  });
 
   const [historicalSnapshot, setHistoricalSnapshot] = useState<HistoricalSnapshotPayload | null>(
     null,
@@ -276,6 +291,8 @@ function LiveMatchContent({
 
       <StickyCompactBar targetRef={scoreHeaderRef} match={match} feedStatus={feedStatus} />
 
+      <CricketEventOverlay frame={animationFrame} />
+
       <div ref={scoreHeaderRef}>
         {isHistoricalQuery && historicalSnapshot ? (
           <ScoreHeader
@@ -320,6 +337,13 @@ function LiveMatchContent({
             dataSaver={dataSaver}
             animateScore={!reducedMotion && !dataSaver}
             actions={headerActions}
+            stageSlot={
+              <CricketEventStage
+                stageRef={animationStageRef}
+                frame={animationFrame}
+                compact={!isDesktop}
+              />
+            }
           />
         ) : (
           <section
