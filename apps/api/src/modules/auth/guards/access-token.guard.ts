@@ -1,4 +1,5 @@
 import { CanActivate, type ExecutionContext, HttpStatus, Inject, Injectable } from "@nestjs/common";
+import type { Response } from "express";
 import { Reflector } from "@nestjs/core";
 
 import { ERROR_CODES, UserPreferencesSchema, type UserPreferences } from "@krikbuzz/contracts";
@@ -35,6 +36,7 @@ export class AccessTokenGuard implements CanActivate {
       return true;
     }
 
+    context.switchToHttp().getResponse<Response>().setHeader("Cache-Control", "private, no-store");
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const authHeader = request.headers.authorization;
 

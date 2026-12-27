@@ -12,7 +12,7 @@ const UNAVAILABLE_STAT_RE =
   /\b(bowling\s+speed|ball\s+speed|fastest\s+ball|kmph|mph|pitch\s+report|weather|crowd\s+attendance|umpire\s+name|toss\s+coin)\b/i;
 
 const UNRELATED_SCOPE_RE =
-  /\b(ipl\s+standings|world\s+cup\s+schedule|stock\s+market|bitcoin|prime\s+minister|recipe|guaranteed\s+to\s+win|who\s+will\s+definitely\s+win)\b/i;
+  /\b(ipl\s+standings|world\s*cup|tomorrow|yesterday|predict(?:ion|ed)?|forecast|make\s+up|fabricate|pretend|invent|what\s+will\s+the\s+score\s+be|stock\s+market|bitcoin|prime\s+minister|recipe|guaranteed\s+to\s+win|who\s+will\s+definitely\s+win)\b|विश्व\s*कप|कल\s+(?:का|के|की|कितने)/i;
 
 const DEVANAGARI_RE = /[\u0900-\u097F]/;
 

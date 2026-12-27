@@ -319,6 +319,14 @@ describe("Authentication API (AUTH-001 to AUTH-025)", () => {
     const me = await request(server).get("/api/auth/me").set("Authorization", `Bearer ${token}`);
     expect(me.status).toBe(200);
     expect(me.body.user.email).toBe(email);
+    const notifications = await request(server)
+      .get("/api/notifications/status")
+      .set("Authorization", `Bearer ${token}`);
+    expect(notifications.status).toBe(200);
+    expect(notifications.headers["cache-control"]).toContain("no-store");
+    const denied = await request(server).get("/api/notifications/status");
+    expect(denied.status).toBe(401);
+    expect(denied.headers["cache-control"]).toContain("no-store");
 
     // Reject javascript: avatar URL
     const badAvatar = await request(server)
