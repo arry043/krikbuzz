@@ -227,3 +227,29 @@ for about one evaluation week.
 - Screenshots/demo recording: BLOCKED (no live-browser agent in this
   run); script, shot list and signed-out checklist are ready in
   `docs/HACKATHON_SUBMISSION.md`. No fake assets were created.
+
+## Walkthrough defect fixes (27 Dec 2026, c55e4ae)
+
+- Commit `c55e4ae6c6c33895e07a833000faaee18dea57cd` pushed to main;
+  GitHub Actions run 52090516830 completed successfully (15m5s).
+- Fixed: stale previous-cycle result banner cleared on cycle change /
+  match_started; scorecard partnerships refetch on innings change and
+  stale innings/cycle responses are not rendered; Insights page gets
+  a bounded container with min-width guards and cycle labels now
+  receive teamA/teamB/uuid from the cycles API; analytics extras
+  breakdown accepts persisted `no_ball`/`leg_bye` spellings so the
+  breakdown sums to total extras; Ask MATCH_SCORE names the current
+  batters for the live cycle.
+- Tests: analytics 3 passed, checkpoint/store 4 passed, unit 17
+  passed; lint clean on changed files; typecheck passed for web,
+  database and cricket-engine.
+- Redeploy: pre-change DB backup
+  `pre-defect-20261227-095158.sql` (13 MB) on server, previous SHA
+  `b25873e`, checkout `c55e4ae`, Compose build and `up -d --wait`,
+  migrate exited 0, all containers healthy/running, health ok/ready,
+  simulator seq advancing (4662 to 4664 in verification window).
+- Public verification: cycles payload includes teamA/teamB; insights
+  extras breakdown sums to total; partnerships returned innings 2
+  for the live cycle; Ask answered with score plus named batters;
+  chat endpoint HTTP 200. Full 50-client acceptance was not rerun
+  for this delta.
