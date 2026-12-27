@@ -47,7 +47,7 @@ export class AiDiagnosticsController {
     return {
       providers: {
         primary: process.env.AI_PROVIDER || "gemini",
-        model: process.env.AI_MODEL || "gemini-2.5-flash",
+        model: process.env.GEMINI_MODEL || process.env.AI_MODEL || "gemini-3.5-flash-lite",
         geminiConfigured: Boolean(this.env.GEMINI_API_KEY),
         groqConfigured: Boolean(this.env.GROQ_API_KEY),
       },

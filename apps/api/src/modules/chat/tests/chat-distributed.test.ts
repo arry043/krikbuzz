@@ -28,8 +28,16 @@ describe("Distributed Chat, Moderation & 5-in-10s Rate Limit (CHAT & MOD)", () =
       },
     );
 
-    const setupA = await createAuthTestApp({ INSTANCE_ID: "api-a", AUTH_RATE_LIMIT_MAX: 100 });
-    const setupB = await createAuthTestApp({ INSTANCE_ID: "api-b", AUTH_RATE_LIMIT_MAX: 100 });
+    const setupA = await createAuthTestApp({
+      INSTANCE_ID: "api-a",
+      AUTH_RATE_LIMIT_MAX: 100,
+      MODERATION_ALLOW_LOCAL_RULES: true,
+    });
+    const setupB = await createAuthTestApp({
+      INSTANCE_ID: "api-b",
+      AUTH_RATE_LIMIT_MAX: 100,
+      MODERATION_ALLOW_LOCAL_RULES: true,
+    });
     appA = setupA.app;
     appB = setupB.app;
     db = appA.get(DatabaseService);

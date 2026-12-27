@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   AiProviderError,
+  GeminiProvider,
+  GroqProvider,
   ModerationService,
   ModerationUnavailableError,
   normalizeModerationText,
@@ -8,6 +10,49 @@ import {
 } from "../src/index";
 
 describe("AI Moderation & Multilingual Normalization (MOD-01..MOD-15)", () => {
+  afterEach(() => {
+    delete process.env.MODERATION_ALLOW_LOCAL_RULES;
+    vi.unstubAllGlobals();
+  });
+
+  it("fails closed by default and only uses local rules when explicitly enabled", async () => {
+    delete process.env.MODERATION_ALLOW_LOCAL_RULES;
+    await expect(
+      new ModerationService({ providers: [] }).moderateMessage("Great cover drive!"),
+    ).rejects.toBeInstanceOf(ModerationUnavailableError);
+    process.env.MODERATION_ALLOW_LOCAL_RULES = "true";
+    const decision = await new ModerationService({ providers: [] }).moderateMessage(
+      "Great cover drive!",
+    );
+    expect(decision.allowed).toBe(true);
+    expect(decision.provider).toBe("local_rules");
+  });
+
+  it("uses current Gemini and Groq model defaults", async () => {
+    const calls: Array<{ url: string; body: string }> = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init: { body: string }) => {
+        calls.push({ url: String(url), body: init.body });
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            candidates: [{ content: { parts: [{ text: '{"allowed":true}' }] } }],
+            choices: [{ message: { content: '{"allowed":true}' } }],
+          }),
+        };
+      }),
+    );
+    const req = { systemPrompt: "s", userPrompt: "u" };
+    const gemini = await new GeminiProvider("test-key").generateJson(req);
+    const groq = await new GroqProvider("test-key").generateJson(req);
+    expect(gemini.model).toBe("gemini-3.5-flash-lite");
+    expect(calls[0]?.url).toContain("gemini-3.5-flash-lite");
+    expect(groq.model).toBe("openai/gpt-oss-20b");
+    expect(calls[1]?.body).toContain("openai/gpt-oss-20b");
+    expect(calls[1]?.body).toContain('"reasoning_effort":"low"');
+  });
   it("normalizes leetspeak, zero-width chars, and repeated letters", () => {
     const { cleaned, compact } = normalizeModerationText("f\u200Bu\u200B@ck1ng b.a.s.t.4.r.d");
     expect(cleaned).toContain("b.a.s.t.a.r.d");

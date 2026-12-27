@@ -26,6 +26,9 @@ describe("@krikbuzz/config", () => {
     expect(env.LOG_LEVEL).toBe("info");
     expect(env.GEMINI_API_KEY).toBeUndefined();
     expect(env.GROQ_API_KEY).toBeUndefined();
+    expect(env.GEMINI_MODEL).toBe("gemini-3.5-flash-lite");
+    expect(env.GROQ_MODEL).toBe("openai/gpt-oss-20b");
+    expect(env.MODERATION_ALLOW_LOCAL_RULES).toBe(false);
   });
 
   it("rejects missing required DATABASE_URL and REDIS_URL", () => {
@@ -116,7 +119,14 @@ describe("@krikbuzz/config", () => {
   it("parses worker and simulator configs with defaults", () => {
     const worker = loadWorkerEnv(VALID_DEV_ENV);
     expect(worker.AI_PROVIDER).toBe("gemini");
+    expect(worker.AI_MODEL).toBe("gemini-3.5-flash-lite");
+    expect(worker.GEMINI_MODEL).toBe("gemini-3.5-flash-lite");
+    expect(worker.GROQ_MODEL).toBe("openai/gpt-oss-20b");
     expect(worker.AI_TIMEOUT_MS).toBe(8000);
+    expect(
+      loadApiEnv({ ...VALID_DEV_ENV, MODERATION_ALLOW_LOCAL_RULES: "true" })
+        .MODERATION_ALLOW_LOCAL_RULES,
+    ).toBe(true);
 
     const sim = loadSimulatorEnv({
       ...VALID_DEV_ENV,

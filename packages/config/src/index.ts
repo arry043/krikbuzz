@@ -17,6 +17,12 @@ const optionalNonEmptyString = z.preprocess(
   z.string().min(1).optional(),
 );
 
+const modelWithDefault = (fallback: string) =>
+  z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+    z.string().min(1).default(fallback),
+  );
+
 const booleanStringSchema = z.preprocess((value) => {
   if (typeof value === "boolean") return value;
   if (typeof value === "string") {
@@ -149,7 +155,10 @@ export const apiEnvSchema = baseServiceSchema
       return v;
     }, z.number().int().min(1000).max(3600000).default(60000)),
     GEMINI_API_KEY: optionalNonEmptyString,
+    GEMINI_MODEL: modelWithDefault("gemini-3.5-flash-lite"),
     GROQ_API_KEY: optionalNonEmptyString,
+    GROQ_MODEL: modelWithDefault("openai/gpt-oss-20b"),
+    MODERATION_ALLOW_LOCAL_RULES: booleanStringSchema.default(false),
     VAPID_PUBLIC_KEY: optionalNonEmptyString,
     VAPID_PRIVATE_KEY: optionalNonEmptyString,
     VAPID_SUBJECT: z.string().min(1).default("mailto:notifications@krikbuzz.arrry.in"),
@@ -190,14 +199,16 @@ export const workerEnvSchema = baseServiceSchema.extend({
   DATABASE_URL: postgresUrlSchema,
   REDIS_URL: redisUrlSchema,
   AI_PROVIDER: z.enum(["gemini", "groq"]).default("gemini"),
-  AI_MODEL: z.string().min(1).default("gemini-2.5-flash"),
+  AI_MODEL: modelWithDefault("gemini-3.5-flash-lite"),
   AI_TIMEOUT_MS: z.preprocess((v) => {
     if (typeof v === "number") return v;
     if (typeof v === "string" && /^\d+$/.test(v.trim())) return Number(v.trim());
     return v;
   }, z.number().int().min(500).max(60000).default(8000)),
   GEMINI_API_KEY: optionalNonEmptyString,
+  GEMINI_MODEL: modelWithDefault("gemini-3.5-flash-lite"),
   GROQ_API_KEY: optionalNonEmptyString,
+  GROQ_MODEL: modelWithDefault("openai/gpt-oss-20b"),
   VAPID_PUBLIC_KEY: optionalNonEmptyString,
   VAPID_PRIVATE_KEY: optionalNonEmptyString,
   VAPID_SUBJECT: z.string().min(1).default("mailto:notifications@krikbuzz.arrry.in"),

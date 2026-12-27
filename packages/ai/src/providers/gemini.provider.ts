@@ -10,7 +10,7 @@ export class GeminiProvider implements AiStructuredProvider {
 
   constructor(
     private readonly apiKey: string | undefined = process.env.GEMINI_API_KEY,
-    private readonly model: string = process.env.GEMINI_MODEL || "gemini-2.5-flash",
+    private readonly model: string = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
   ) {}
 
   isConfigured(): boolean {

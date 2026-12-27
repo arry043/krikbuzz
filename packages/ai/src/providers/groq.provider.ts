@@ -10,7 +10,7 @@ export class GroqProvider implements AiStructuredProvider {
 
   constructor(
     private readonly apiKey: string | undefined = process.env.GROQ_API_KEY,
-    private readonly model: string = process.env.GROQ_MODEL || "llama-3.1-8b-instant",
+    private readonly model: string = process.env.GROQ_MODEL || "openai/gpt-oss-20b",
   ) {}
 
   isConfigured(): boolean {
@@ -39,6 +39,10 @@ export class GroqProvider implements AiStructuredProvider {
           model: this.model,
           temperature: req.temperature ?? 0,
           max_tokens: req.maxOutputTokens ?? 256,
+          // gpt-oss reasoning otherwise consumes the whole output budget
+          // (commentary allows 120 tokens) and Groq returns
+          // json_validate_failed instead of the structured answer.
+          ...(this.model.includes("gpt-oss") ? { reasoning_effort: "low" } : {}),
           response_format: { type: "json_object" },
           messages: [
             { role: "system", content: req.systemPrompt },

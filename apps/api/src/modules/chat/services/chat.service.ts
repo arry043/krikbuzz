@@ -20,7 +20,10 @@ import {
   reportChatMessage,
 } from "@krikbuzz/database";
 
+import type { ApiEnv } from "@krikbuzz/config";
+
 import { AppApiException } from "../../../common/exceptions/api.exception";
+import { API_ENV_TOKEN } from "../../../config/app-config.tokens";
 import { DatabaseService } from "../../database/database.service";
 import { ChatRateLimitService } from "./chat-rate-limit.service";
 
@@ -31,9 +34,10 @@ export class ChatService {
   constructor(
     @Inject(DatabaseService) private readonly db: DatabaseService,
     @Inject(ChatRateLimitService) private readonly rateLimit: ChatRateLimitService,
+    @Inject(API_ENV_TOKEN) env: ApiEnv,
   ) {
     this.moderation = new ModerationService({
-      allowLocalRulesFallback: process.env.MODERATION_ALLOW_LOCAL_RULES !== "false",
+      allowLocalRulesFallback: env.MODERATION_ALLOW_LOCAL_RULES,
     });
   }
 
