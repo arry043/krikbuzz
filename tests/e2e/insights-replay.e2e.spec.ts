@@ -9,9 +9,9 @@ test.describe("PHASE-13 Insights, Historical Replay & Public Sharing (X1-X5, X8)
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/matches/demo/insights");
 
-    await expect(
-      page.getByRole("heading", { name: /Analytics, Replay & Turning Points/i }),
-    ).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: /Match Insights & Replay/i })).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(page.getByText(/Manhattan — Runs per Over/i)).toBeVisible();
     await expect(page.getByText(/Worm — Cumulative Progression/i)).toBeVisible();
     await expect(page.getByText(/Recorded Shot Wagon Wheel/i)).toBeVisible();

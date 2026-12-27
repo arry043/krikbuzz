@@ -43,7 +43,7 @@ test.describe("PHASE-07 Predictions, Leaderboard & Personal Analytics Journeys",
     });
 
     // 3. Visit Leaderboard (/matches/demo/leaderboard) via SPA nav link
-    await page.getByRole("link", { name: "Leaderboard" }).click();
+    await page.getByRole("link", { name: "Leaderboard", exact: true }).click();
     await expect(page).toHaveURL(/\/matches\/demo\/leaderboard$/, { timeout: 10_000 });
     await expect(page.getByRole("heading", { name: "Prediction Leaderboard" }).first()).toBeVisible(
       {
