@@ -664,3 +664,36 @@ Each row starts unexecuted. Reset fixtures between cases unless the row describe
 | UX-028 | Voice silence | retry prompt |
 | UX-029 | Edit transcript | only edited question submitted |
 | UX-030 | Spoken answer stop | playback stops |
+
+## Phase-17 final-state addendum (27 December 2026)
+
+- Final inventory: 510 catalogue IDs = 481 PASS / 3 FAIL / 7 PARTIAL /
+  6 NOT RUN / 13 BLOCKED. Per-ID update of the 43 previously BLOCKED
+  rows: `docs/reports/PHASE-17-TEST-INVENTORY.md`. Aggregate numbers
+  alone do not satisfy a gate.
+- Public 50-client 600-second measurement PASS on `33f9b54` (25/25
+  hubs, 12000/12000, zero missing/duplicate/reversed/foreign, latency
+  upper-bound max 693.62 ms, cross-hub reconnect both directions PASS).
+  The WS-036..WS-040 catalogue rows describe a 100-client extension,
+  which was NOT RUN publicly. Release verdict BLOCKED pending
+  signed-out browser evidence and a human release decision.
+- FAIL rows kept with first-failure evidence: moderation repeated spam
+  (MOD-028), Ask missing batting/last-6-balls intent (ASK-056),
+  whole-cycle AI coverage during Gemini quota exhaustion (AI-025).
+- Physical rows stay BLOCKED pending a real device even when automated
+  equivalents pass: PUSH-011..015, PWA-013..015, UX-026..030. Record
+  OS, device, browser and permissions with the evidence.
+- Moderation expectation change: production enables local-rules
+  fallback, so a clean message during provider outage is approved by
+  local rules instead of returning 503 (MOD-032). Blocked-abuse rows
+  (422, unpublished) are unchanged. Do not silently re-mark old 503 rows.
+- Evidence standard per ID: requirement, environment
+  (mock/local/CI/AWS-public/device), UTC time, commit SHA, expected,
+  actual, verdict, evidence path, classification. Keep first failures;
+  rerun failed + adjacent + affected suite after a fix.
+- Latency claims require clock-offset uncertainty in the upper bound.
+  Percentiles never excuse an individual receipt at or above 1000 ms,
+  and replay latency is never counted as live latency.
+- Capacity language: local and public 50-client numbers are measured;
+  100/500-client extensions run only on controlled infrastructure;
+  100,000-fan numbers are estimates, never tested claims.

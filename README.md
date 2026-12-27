@@ -1,13 +1,13 @@
 # Krikbuzz Live
 
-> **27 December local rehearsal** · [Verification status](docs/reports/PHASE-15-16-CHECKPOINT.md) · [Deployment and rollback](docs/PRODUCTION_DEPLOYMENT.md). Public acceptance remains blocked by OCI capacity. Production chat requires working moderation credentials. Historical local benchmarks do not establish public latency.
+> **Live on AWS** · https://krikbuzz.arrry.in (simulated match) · [Final acceptance report](docs/reports/FINAL_ACCEPTANCE_REPORT_2026-12-27.md) · [AWS deployment](docs/AWS_DEPLOYMENT.md) · [Known limitations](docs/KNOWN_LIMITATIONS.md) · [Hackathon submission](docs/HACKATHON_SUBMISSION.md). Public 50-client 600-second measurement PASS on `33f9b54`; release sign-off BLOCKED pending signed-out browser evidence and a human release decision. Push/PWA/voice device proof BLOCKED pending a physical device.
 
 **Every Ball. Every Moment. Live.**
 
 Production-grade, real-time cricket match centre with AI.  
-**Current Phase:** `PHASE-06` — Distributed Multi-Instance Realtime (`api-a` + `api-b` behind Nginx) & Complete Editorial Match Centre (`/matches`, `/matches/[id]`, `/scorecard`, `/commentary`).
+**Current Phase:** `PHASE-17` — Final verification and submission preparation. All M1-M7, G1-G2 and B1-B3 features are implemented; see the feature-status table in the final acceptance report for PASS/FAIL/PARTIAL/BLOCKED per area.
 
-> Predictions/leaderboard scoring, fan chat, AI commentary/Ask, push notifications, and offline PWA remain deferred to PHASE-07+. No unimplemented features are fabricated.
+> Evaluator path: open the live link signed out, or sign up fresh to predict and chat. No admin password is published.
 
 ---
 
@@ -169,3 +169,32 @@ Administrator accounts are provisioned privately via `npm run admin:create` (nev
 
 - Prediction settlement/leaderboard scoring (PHASE-07), fan chat (PHASE-09), AI commentary/Ask (PHASE-10/11), push notifications (B1), offline PWA (B2), and voice input (B3) remain deferred to their designated phases.
 - The 50-client distributed WebSocket baseline (`npm run test:ws:50`) was measured locally against Docker Compose (`ws://127.0.0.1:8080/ws`) and does not replace the PHASE-16 public production evaluation.
+
+---
+
+## Final status - 27 December 2026 (PHASE-17)
+
+- Live demo (simulated India vs Australia T20, labelled as such):
+  https://krikbuzz.arrry.in · API https://krikbuzz.arrry.in/api ·
+  WebSocket `wss://krikbuzz.arrry.in/ws?matchId=demo&since=<seq>`
+- Public realtime measurement PASS on `33f9b54`: 50 clients, 600 s,
+  25/25 hub split, 12000/12000 receipts, zero missing/duplicate/
+  reversed/foreign, latency upper-bound max 693.62 ms, cross-hub
+  reconnect both directions PASS. Release verdict BLOCKED pending
+  signed-out browser evidence and a human release decision.
+- 510 test inventory final: 481 PASS / 3 FAIL / 7 PARTIAL / 6 NOT RUN /
+  13 BLOCKED (`docs/reports/PHASE-17-TEST-INVENTORY.md`).
+- AI: Gemini `gemini-3.5-flash-lite` commentary proven, then free-tier
+  quota 429 made cycles fallback-heavy; Groq `openai/gpt-oss-20b`
+  fallback with deterministic local moderation rules last. Summaries
+  26/26 ready with exactly three highlights. Ask answers only from the
+  saved ledger and refuses unsupported facts (known gaps in
+  `docs/KNOWN_LIMITATIONS.md`).
+- Bonuses B1 push / B2 offline PWA / B3 voice are implemented; physical
+  device proof is BLOCKED pending a real device.
+- Deployment: one AWS EC2 host (ap-south-1, m7i-flex.large), Docker
+  Compose, Caddy HTTPS - `docs/AWS_DEPLOYMENT.md`. Backup/rollback:
+  `docs/BACKUP_AND_RESTORE.md`. Submission package, demo script and
+  browser checklist: `docs/HACKATHON_SUBMISSION.md`.
+- 100,000-fan figures in `ARCHITECTURE.md` are scaling estimates, not a
+  tested claim.

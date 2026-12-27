@@ -39,3 +39,34 @@ pg_restore --exit-on-error --no-owner --no-acl -d "$RESTORE_DB" "$BACKUP"
 Point DATABASE_URL only at that isolated target. Run `pnpm --dir packages/database exec prisma migrate status`, `pnpm db:verify:match` and `pnpm predictions:reconcile`. Check all table counts, migration rows, ball digest and sequence, innings scores, settlements, summary ownership, and outbox before starting one isolated writer with separate Redis and no provider credentials. Confirm its first seq is H+1. Never connect a rehearsal worker to production queues. Preserve the source unchanged if any check differs.
 
 The local automated second restore uses a database named kr15restore on an explicitly labelled test volume. With TEST_DATABASE_URL pointing to that loopback source run `node scripts/verification/release/local.mjs restore kr15_27test kr15restore`. It creates a new database, compares all public table digests and records a single test write there. This small-fixture digest aggregates rows in memory. Use streamed comparison for large production tables.
+
+## AWS production backup, rollback and cleanup (27 December 2026)
+
+- Before any redeploy: take a fresh logical database backup, verify its
+  checksum, copy it off-instance (owner Mac), and record timestamp,
+  deployed SHA, size and checksum in the acceptance report. Verified
+  pre-redeploy backup `step1-20261227-142117` exists on the server and
+  the Mac (dump sha256 recorded in the final acceptance report).
+- Preserve rollback image tags for the previous known-good release
+  (for `33f9b54`: `rollback-33f9b54-20261227`, server tag
+  `prod-33f9b54-20261227`). Roll back application containers first, one
+  API hub at a time, verify health + WebSocket + simulator, then decide
+  on schema. Prefer backward-compatible migrations so app rollback does
+  not need a database rollback.
+- Never restore over production demo history during evaluation without
+  the owner's explicit approval; sequence history must not reset or
+  truncate. Restore into an isolated target first and verify migration
+  status, health/ready, simulator progress, WebSocket sequence
+  continuity and prediction reconciliation.
+- Preserve server `.env.production` across redeploys (chmod 600, never
+  committed or printed), including `MODERATION_ALLOW_LOCAL_RULES=true`,
+  the Gemini/Groq model settings and provider keys.
+- Cleanup only after the owner confirms evaluation is finished: export
+  backup/logs, record final credit balance and billed cost, remove or
+  repoint the Cloudflare A record (leave unrelated records untouched),
+  disable termination protection as part of the approved cleanup,
+  terminate the instance, handle the EBS volume per the backup decision,
+  release any detached public IPv4, delete the security group and key
+  pair, revoke/rotate provider keys if unused, and confirm after
+  24-48 hours that charges stopped and no Paid plan was ever accepted.
+  Public identifiers are redacted in this document.

@@ -2,11 +2,52 @@
 
 All notable changes to Krikbuzz Live are documented in this file.
 
+## 2026-12-27 · Phase 17 final verification, AWS deployment and submission prep
+
+### Added
+
+- Deployed the production Docker Compose stack to AWS EC2 (ap-south-1,
+  Mumbai, m7i-flex.large) behind Caddy HTTPS at https://krikbuzz.arrry.in
+  with Cloudflare DNS-only record, restricted SSH and internal-only
+  PostgreSQL/Redis/API/proxy ports. See `docs/AWS_DEPLOYMENT.md`
+  (public identifiers redacted).
+- Public 50-client 600-second WebSocket measurement PASS on `33f9b54`
+  (25/25 hubs, 12000/12000 receipts, zero missing/duplicate/reversed/
+  foreign, latency upper-bound max 693.62 ms, cross-hub reconnect both
+  directions PASS). Release verdict BLOCKED pending signed-out browser
+  evidence and a human release decision.
+- Phase-17 test inventory reconciliation (510 IDs: 481 PASS / 3 FAIL /
+  7 PARTIAL / 6 NOT RUN / 13 BLOCKED), final acceptance report,
+  deployment evidence and capacity note, known limitations, and the
+  hackathon submission package with demo script and browser checklist.
+
+### Fixed
+
+- AI model defaults updated to `gemini-3.5-flash-lite` and
+  `openai/gpt-oss-20b` with Compose env passthrough; moderation
+  local-rules fallback passed through Compose; Groq structured
+  commentary reasoning budget (`reasoning_effort: low`).
+- Web session rotation defect: authenticated calls (chat, predictions,
+  notifications, admin, ask) now refresh-and-retry once on a
+  rotated-session 401, and refresh is serialized across tabs with a
+  Web Lock. Regression tests added; CI green.
+
+### Known limitations at release
+
+- Gemini free-tier quota exhaustion (429) made commentary
+  fallback-heavy; deterministic factual lines stayed correct.
+- Moderation spam/link and identical-repeat messages are not blocked.
+  Ask has no current-batters or last-6-balls intent and did not refuse
+  a future final-score question.
+- Push (B1), installed PWA cold-open (B2), physical voice Ask (B3) and
+  screen-reader pass: BLOCKED pending physical-device verification.
+  Screenshots and demo recording not captured yet; script ready.
+
 ## 2026-12-27 · Phase 15 integration and Phase 16 local rehearsal
 
 - Retry transient wicket push failures through BullMQ and exclude terminal recipients on retry.
 - Reject historical World Cup and future score requests before provider classification. Apply no-store to protected requests including denied requests.
-- Disable unverified moderation fallback in production Compose. Without provider approval chat remains unpublished.
+- Production moderation uses verified provider verdicts with a deterministic local-rules fallback (`MODERATION_ALLOW_LOCAL_RULES=true` in production) so clean chat survives provider outage; abuse rules still block.
 - Added replay overlap, backpressure and negative measurement tests. The public scripts now require signed deployment metadata and private primary access. See the [operator runbook](docs/PRODUCTION_DEPLOYMENT.md) and [release evidence](docs/reports/PHASE-15-16-CHECKPOINT.md).
 
 ## [0.14.0] — 2026-12-26 (PHASE-14)

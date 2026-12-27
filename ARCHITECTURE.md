@@ -308,3 +308,43 @@ Scale gateways across hosts and regions, serialize each shared event once per hu
 1. Disconnect after 120, restore through another hub and show 121–125 followed by buffered 126.
 2. Show the evidence behind a top-scorer answer, then ask for an invented statistic and show the refusal.
 3. Show measured fan-out latency and explain the difference between average bandwidth and the burst needed to reach every connected fan on time.
+
+## 13. As deployed - 27 December 2026 (PHASE-17)
+
+Single-host production topology on AWS EC2 (ap-south-1 Mumbai,
+m7i-flex.large, 2 vCPU / 8 GiB, Ubuntu 24.04 LTS, 80 GiB gp3 encrypted):
+
+```text
+Fan browser / PWA
+  -> Cloudflare DNS (krikbuzz.arrry.in, DNS only)
+  -> Caddy (80/443, automatic HTTPS) on the EC2 host
+  -> Nginx proxy 127.0.0.1:8080 (Docker, not public)
+       -> web (Next.js)
+       -> api-a / api-b (NestJS REST + native WebSocket hubs)
+  Docker-internal only: PostgreSQL, Redis, simulator (one writer),
+  relay (outbox -> Redis Pub/Sub), worker (AI commentary/summaries/push),
+  migrate (one-shot, exited 0)
+```
+
+Verified in production: HTTPS 200, `/api/health` ok,
+`/api/health/ready` ready, simulator advancing at 2500 ms, WebSocket
+upgrade 101, seed teams=2 / players=22 / demo initialized, containers
+healthy. Public 50-client 600-second measurement PASS on `33f9b54`
+(12000/12000 receipts, latency upper-bound max 693.62 ms, cross-hub
+reconnect both directions PASS, RAM ~1.3 GB/7.8 GB, DB connections
+<= 20, Redis <= 3.97 MB, restarts 0); release verdict BLOCKED pending
+signed-out browser evidence and a human release decision. Final numbers:
+`docs/reports/FINAL_ACCEPTANCE_REPORT_2026-12-27.md`.
+
+| Decision | As deployed | Why / trade-off |
+|---|---|---|
+| Hosting | One AWS EC2 host, Free Plan credits, after Oracle/Google attempts were capacity/billing blocked | Fastest free path before deadline; both hubs share one host failure domain - cross-process fan-out is proven, cross-host availability is not |
+| TLS edge | Caddy on host -> Nginx proxy on loopback | Automatic certificates, internal ports stay private; DNS-only Cloudflare record, proxy mode must not change without rechecking Caddy |
+| Moderation failure mode | Gemini -> Groq -> local deterministic rules (`MODERATION_ALLOW_LOCAL_RULES=true` in production) | Clean chat survives provider outage; abuse wordlists still block. This deliberately softens the original fail-closed 503 design for clean messages |
+| AI models | Gemini `gemini-3.5-flash-lite`, Groq `openai/gpt-oss-20b` | Earlier defaults returned 404 for new keys/accounts; model IDs are env-configurable and passed through Compose. Gemini free-tier quota 429 on 27 Dec made commentary fallback-heavy without affecting scoring |
+| Ask answers | Deterministic grounded templates; model only classifies intent | Numbers always trace to the ledger; new question types need a new allowlisted intent - current batters and last-6-balls are known gaps |
+| Session refresh | Web refresh-and-retry once on rotated-session 401 + cross-tab Web Lock | Fixes open-tab chat breaking after refresh elsewhere; server reuse-revocation semantics unchanged |
+
+The 100,000-fan figures above remain arithmetic estimates and have NOT
+been tested at that scale. Validate progressively at 100 and 500
+clients on controlled infrastructure first.

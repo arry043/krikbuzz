@@ -1,6 +1,6 @@
 # Krikbuzz Live operator runbook
 
-**Hold for operator authorization.** OCI_CAPACITY_BLOCKED in Mumbai. No public release or Phase 17. The locally built application revision is `58794803c67fbf99bd402b1fe45e466859c6e88d`. Keep the [gate report](reports/PHASE-15-16-CHECKPOINT.md) with the deployment record.
+**Production is live on AWS EC2 (ap-south-1) at https://krikbuzz.arrry.in** since 27 December 2026. This runbook is the generic operator procedure; the as-deployed AWS record is `AWS_DEPLOYMENT.md`, backup/rollback is `BACKUP_AND_RESTORE.md`, and final evidence is `reports/FINAL_ACCEPTANCE_REPORT_2026-12-27.md`. Never upgrade the AWS Free Plan to Paid and never terminate the instance without the owner's explicit approval. Production moderation uses `MODERATION_ALLOW_LOCAL_RULES=true` with verified provider verdicts first; AI models are `gemini-3.5-flash-lite` and `openai/gpt-oss-20b`, passed through Compose.
 
 ## Host and private build
 
