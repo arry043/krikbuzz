@@ -11,7 +11,8 @@ x-prod-env: &prod-env
   DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env.production}
   REDIS_URL: ${REDIS_URL:?Set REDIS_URL in .env.production}
 
-x-prod-api-env: &prod-api-env
+x-prod-api-env: &prod-api-env # Never approve unverified chat when both providers are unavailable.
+  MODERATION_ALLOW_LOCAL_RULES: "false"
   <<: *prod-env
   API_PORT: 4000
   WEB_PORT: 3000
