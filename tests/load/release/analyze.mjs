@@ -13,6 +13,7 @@ function stats(xs) {
     min: xs[0],
     mean: xs.reduce((a, b) => a + b, 0) / xs.length,
     p50: q(0.5),
+    p90: q(0.9),
     p95: q(0.95),
     p99: q(0.99),
     max: xs.at(-1),
@@ -40,7 +41,11 @@ function bounds(samples, row, ppm) {
 export function analyze(run, frames) {
   const { S, E, ledger, rest, clients, probes, start, end, stop, ppm } = run;
   assert(safe(S) && safe(E) && E > S && E - S === ledger.length - 2 && S > 0, "ledger span");
-  assert(clients.length === 50 && new Set(clients.map((c) => c.id)).size === 50, "cohort");
+  const extended = run.mode === "extended";
+  const cohort = extended ? run.cohort : 50;
+  const duration = extended ? run.seconds : 600;
+  assert(safe(cohort) && cohort >= 2 && safe(duration) && duration >= 8);
+  assert(clients.length === cohort && new Set(clients.map((c) => c.id)).size === cohort, "cohort");
   assert(Number.isFinite(ppm) && ppm > 0 && ppm <= 1000);
   const hubs = new Set(clients.map((c) => c.hub));
   assert(hubs.size === 2 && hubs.has("api-a") && hubs.has("api-b"), "hub coverage");
@@ -87,6 +92,7 @@ export function analyze(run, frames) {
       if (["error", "invalid", "close", "replay"].includes(row.type)) errors.push(row);
       continue;
     }
+    if (row.wire !== undefined) assert(same(JSON.parse(row.wire), b), "wire mismatch");
     if (!safe(b.seq) || b.matchId !== "demo") {
       errors.push({ id, issue: "foreign or invalid", seq: b.seq });
       continue;
@@ -128,7 +134,7 @@ export function analyze(run, frames) {
   const complete =
     ordinal === run.count &&
     run.complete === true &&
-    end - start >= 600000 &&
+    end - start >= duration * 1000 &&
     stop >= end + 15000 &&
     probes.length >= 3 &&
     probes[0].mono <= start &&
@@ -151,7 +157,7 @@ export function analyze(run, frames) {
     S,
     E,
     elapsed: end - start,
-    expected: 50 * (E - S),
+    expected: cohort * (E - S),
     raw,
     unique: seen.size,
     missing,
@@ -161,6 +167,10 @@ export function analyze(run, frames) {
     maxGap,
     violations,
     worst,
+    uncertain: receipts.filter((x) => x.corrected < 1000 && x.upper >= 1000).length,
+    uncertainty: stats(receipts.map((x) => x.uncertainty)),
+    offset: stats(receipts.map((x) => x.offset)),
+    intervals: stats(gaps),
     ...summary(receipts),
     hubs: Object.fromEntries(
       [...hubs].map((h) => [

@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
 import request from "supertest";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import WebSocket from "ws";
 
 import { commitNextDelivery } from "@krikbuzz/database";
@@ -17,6 +17,18 @@ import {
 } from "../../auth/tests/test-app.helper";
 import { DatabaseService } from "../../database/database.service";
 import { WebsocketService } from "../websocket.service";
+
+const replayBarrier = vi.hoisted(() => vi.fn<() => Promise<void>>());
+vi.mock("@krikbuzz/database", async (load) => {
+  const database = await load<typeof import("@krikbuzz/database")>();
+  return {
+    ...database,
+    findBallsInRange: async (...args: Parameters<typeof database.findBallsInRange>) => {
+      await replayBarrier();
+      return database.findBallsInRange(...args);
+    },
+  };
+});
 
 async function openWs(url: string): Promise<{
   ws: WebSocket;
@@ -165,18 +177,34 @@ describe("Distributed Multi-Instance Realtime & Recovery (WS & REC)", () => {
       committedSeqs.push(res.ball.seq);
     }
 
-    // Commit the 6th ball (baseSeq+6) and publish it to Redis right as client connects to api-b
-    const sixth = await commitNextDelivery(db.prisma, {
-      matchId: "demo",
-      trigger: "test",
+    // Hold the first replay page after H is captured, while the session is buffering.
+    let enter!: () => void;
+    const entered = new Promise<void>((resolve) => {
+      enter = resolve;
     });
-    if (!sixth.committed) throw new Error("Expected sixth committed ball");
-    const channel = getMatchEventsChannel("test", "demo");
-
+    let resume!: () => void;
+    const release = new Promise<void>((resolve) => {
+      resume = resolve;
+    });
+    replayBarrier.mockImplementationOnce(() => {
+      enter();
+      return release;
+    });
     const clientB = await openWs(`${wsUrlB}/ws?matchId=demo&since=${baseSeq}`);
-    // Inject the 6th ball onto api-b during replay/live transition
-    wsServiceB.injectTestRedisMessage(channel, JSON.stringify(sixth.ball));
-
+    const sixth = await (async () => {
+      try {
+        await entered;
+        const next = await commitNextDelivery(db.prisma, { matchId: "demo", trigger: "test" });
+        if (!next.committed) throw new Error("Expected sixth committed ball");
+        wsServiceB.injectTestRedisMessage(
+          getMatchEventsChannel("test", "demo"),
+          JSON.stringify(next.ball),
+        );
+        return next;
+      } finally {
+        resume();
+      }
+    })();
     await waitFor(() => clientB.messages.some((m) => m.type === "sync_complete"));
 
     // Also wait briefly in case watermark poll or live message delivers sixth after sync_complete
@@ -190,6 +218,42 @@ describe("Distributed Multi-Instance Realtime & Recovery (WS & REC)", () => {
 
     expect(receivedSeqs).toEqual([...committedSeqs, sixth.ball.seq]);
     clientB.ws.close();
+  });
+
+  it("closes a backpressured reader with 1013 and retains a healthy peer", async () => {
+    const snap = await request(baseUrlA).get("/api/matches/demo");
+    const cursor = snap.body.lastSeq as number;
+    const slow = await openWs(wsUrlA + "/ws?matchId=demo&since=" + cursor);
+    const fast = await openWs(wsUrlB + "/ws?matchId=demo&since=" + cursor);
+    try {
+      await waitFor(() =>
+        [slow, fast].every((c) => c.messages.some((m) => m.type === "sync_complete")),
+      );
+      const closed = new Promise<number>((resolve) => slow.ws.once("close", resolve));
+      const buffer = vi
+        .spyOn(WebSocket.prototype, "bufferedAmount", "get")
+        .mockImplementation(function (this: WebSocket) {
+          return this === slow.ws || this === fast.ws ? 0 : 100_000_000;
+        });
+      try {
+        const next = await commitNextDelivery(db.prisma, { matchId: "demo", trigger: "test" });
+        if (!next.committed) throw new Error("missing delivery");
+        const line = JSON.stringify(next.ball);
+        const channel = getMatchEventsChannel("test", "demo");
+        wsServiceA.injectTestRedisMessage(channel, line);
+        expect(await closed).toBe(1013);
+        buffer.mockRestore();
+        wsServiceB.injectTestRedisMessage(channel, line);
+        await waitFor(() =>
+          fast.messages.some((m) => m.type === "ball" && m.seq === next.ball.seq),
+        );
+      } finally {
+        buffer.mockRestore();
+      }
+    } finally {
+      slow.ws.terminate();
+      fast.ws.terminate();
+    }
   });
 
   it("TEST D & Idempotency: watermark polling recovers missed publication without next ball, and suppresses duplicates + ignores heartbeat seq", async () => {

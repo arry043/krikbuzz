@@ -71,6 +71,7 @@ export async function processWicketPushJob(
   let skippedOptOut = 0;
   let expired = 0;
   let failed = 0;
+  let retry = false;
   let skip = 0;
   const batchSize = 100;
 
@@ -78,6 +79,7 @@ export async function processWicketPushJob(
     const targets = await getActivePushTargetsForMatch(payload.matchId, batchSize, skip);
     if (targets.length === 0) break;
 
+    let removed = 0;
     for (const target of targets) {
       const stillEnabled = await isSubscriptionStillEnabled(target.subscriptionId);
       if (!stillEnabled) {
@@ -112,10 +114,12 @@ export async function processWicketPushJob(
           await updateNotificationDeliveryStatus(reservation.id, "expired", true);
           await disableExpiredPushSubscription(target.subscriptionId);
           expired += 1;
+          removed++;
         } else if (statusCode >= 400 && statusCode < 500 && statusCode !== 429) {
           await updateNotificationDeliveryStatus(reservation.id, "permanent_failure", true);
           failed += 1;
         } else {
+          retry = true;
           await updateNotificationDeliveryStatus(reservation.id, "retryable_failure", true);
           failed += 1;
         }
@@ -123,9 +127,11 @@ export async function processWicketPushJob(
     }
 
     if (targets.length < batchSize) break;
-    skip += batchSize;
+    skip += batchSize - removed;
   }
 
+  // BullMQ retries only rejected jobs. Terminal reservations are skipped on the next attempt.
+  if (retry) throw new Error("Retry transient wicket push failures");
   return {
     status: failed > 0 && accepted === 0 ? "completed_partial" : "sent",
     accepted,

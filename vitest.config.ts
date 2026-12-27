@@ -260,7 +260,10 @@ export default defineConfig({
         test: {
           name: "push",
           environment: "node",
-          include: ["packages/database/tests/integration/push.test.ts"],
+          include: [
+            "packages/database/tests/integration/push.test.ts",
+            "apps/worker/tests/*.test.ts",
+          ],
           fileParallelism: false,
         },
       },

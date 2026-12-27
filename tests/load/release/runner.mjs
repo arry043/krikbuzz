@@ -13,7 +13,7 @@ const [mode, arg, path] = process.argv.slice(2);
 const env = process.env;
 const local = mode === "local" || mode === "extended" || mode === "local-reconnect";
 const origin = local ? env.CONTROL_URL : env.RELEASE_ORIGIN;
-const directory = "docs/evidence/phase-16/" + mode + "-" + randomUUID();
+const directory = "tmp/phase-16/" + mode + "-" + randomUUID();
 const save = (file, data) =>
   writeFileSync(
     directory + "/" + file,
@@ -73,6 +73,7 @@ async function main() {
     );
   }
   assert(env.PGSERVICE && env.PGSERVICEFILE, "read-only PostgreSQL service required");
+  assert(/^[a-f0-9]{40}$/.test(env.APP_SHA), "candidate SHA required");
   const reconnect = mode.endsWith("reconnect");
   const profiles = {
     smoke: [10, 120],
@@ -84,17 +85,38 @@ async function main() {
     assert(Object.hasOwn(profiles, env.PROFILE) && env.CAPACITY_APPROVED === env.CONTROL_PROJECT);
   const [count, seconds] =
     mode === "extended"
-      ? profiles[env.PROFILE]
+      ? [
+          Number(env.CLIENTS ?? profiles[env.PROFILE][0]),
+          Number(env.SECONDS_TO_RUN ?? profiles[env.PROFILE][1]),
+        ]
       : mode === "preflight" || reconnect
         ? [1, 8]
         : [50, 600];
+  assert(
+    Number.isInteger(count) &&
+      count >= 1 &&
+      count <= 500 &&
+      Number.isInteger(seconds) &&
+      seconds >= 8 &&
+      seconds <= 3600,
+  );
   const ppm = Number(env.CLOCK_DRIFT_PPM);
   assert(ppm > 0 && ppm <= 1000);
   mkdirSync(directory, { recursive: true });
   process.stdout.write(directory + "\n");
   const started = new Date();
   const deployment = local ? null : identity();
-  save("start.json", { mode, origin, count, seconds, ppm, started, deployment });
+  save("start.json", {
+    appSha: env.APP_SHA,
+    project: env.CONTROL_PROJECT,
+    mode,
+    origin,
+    count,
+    seconds,
+    ppm,
+    started,
+    deployment,
+  });
   const output = createWriteStream(directory + "/frames.jsonl", { flags: "wx" });
   const lag = monitorEventLoopDelay();
   lag.enable();
@@ -145,6 +167,7 @@ async function main() {
       }
       if (f?.type === "ball") {
         row.ball = f;
+        row.wire = data.toString();
         c.last = f.seq;
         if (!c.sync) c.replayed = (c.replayed || 0) + 1;
       }
@@ -191,24 +214,45 @@ async function main() {
     lag.reset();
     return p;
   };
-  let result;
+  let result, first, other;
   try {
     assert.deepEqual(await get("health"), { status: "ok" });
     const snap = await get("matches/demo");
     assert(snap.simulated === true && Number.isSafeInteger(snap.lastSeq));
     await probe();
-    await Promise.all(Array.from({ length: count }, () => connect(snap.lastSeq)));
+    // Keep mismatched sockets open briefly so least_conn can route to the other hub.
+    async function selectHub(cursor, desired) {
+      const extra = [];
+      for (let attempt = 0; attempt < 6; attempt++) {
+        const c = await connect(cursor);
+        if (!desired || c.hub === desired) {
+          for (const x of extra) {
+            x.intentional = true;
+            const ws = sockets[x.id - 1];
+            ws.close();
+            await once(ws, "close");
+          }
+          return c;
+        }
+        extra.push(c);
+      }
+      throw new Error("requested hub unavailable");
+    }
+    if (reconnect) first = await selectHub(snap.lastSeq, env.FROM_HUB);
+    else await Promise.all(Array.from({ length: count }, () => connect(snap.lastSeq)));
     if (count > 1) assert.equal(new Set(clients.map((c) => c.hub)).size, 2);
     await wait(5500);
     if (reconnect) {
-      const first = clients[0];
       assert(first.last > first.watermark);
       first.intentional = true;
-      sockets[0].close();
-      await once(sockets[0], "close");
-      await wait(13000);
-      const other = await connect(first.last);
-      assert(other.hub !== first.hub && other.watermark > first.last, "opposite hub required");
+      sockets[first.id - 1].close();
+      await once(sockets[first.id - 1], "close");
+      await wait(30000);
+      other = await selectHub(first.last, first.hub === "api-a" ? "api-b" : "api-a");
+      assert(
+        other.hub !== first.hub && other.watermark >= first.last + 3 && other.last > first.last,
+        "opposite hub required",
+      );
     }
     const begin = await probe(),
       start = begin.mono,
@@ -221,7 +265,7 @@ async function main() {
     const finish = await probe(),
       end = finish.mono,
       E = finish.seq;
-    await wait(15000);
+    await wait(15010);
     const stop = performance.now();
     closing = true;
     await Promise.all(
@@ -234,7 +278,8 @@ async function main() {
     );
     await probe();
     assert(!failure && clients.every((c) => c.close), "incomplete lifecycle");
-    const low = reconnect ? clients[0].last : S;
+    const low = reconnect ? first.last : S;
+    if (reconnect) assert(E > other.watermark, "no live continuation");
     const ledger = await history(low, E);
     const rest = (await get("matches/demo/balls?since=" + low)).balls.filter((b) => b.seq <= E);
     if (!local) assert.deepEqual(identity(), deployment);
@@ -251,6 +296,9 @@ async function main() {
       probes,
       resources,
       complete: true,
+      appSha: env.APP_SHA,
+      cohort: count,
+      seconds,
       origin,
       mode,
     };
@@ -265,14 +313,20 @@ async function main() {
   }
   const data = readFileSync(directory + "/frames.jsonl", "utf8");
   save("manifest.json", { ...result, count: countRows, digest: hash(data) });
-  if (count !== 50 || reconnect) {
+  if (count === 1) {
     const rows = data
       .trim()
       .split("\n")
       .map((x) => JSON.parse(x));
-    for (const c of reconnect ? clients.slice(1) : clients) {
+    for (const c of reconnect ? [other] : clients) {
       const got = rows
-        .filter((x) => x.id === c.id && x.ball && x.ball.seq > result.S && x.ball.seq <= result.E)
+        .filter(
+          (x) =>
+            x.id === c.id &&
+            x.ball &&
+            (reconnect || x.ball.seq > result.S) &&
+            x.ball.seq <= result.E,
+        )
         .map((x) => x.ball);
       assert(
         got.length > 0 &&
@@ -281,7 +335,16 @@ async function main() {
         "recovery or profile mismatch",
       );
     }
-    save("diagnostic.json", { clients: count, matched: result.rest.length });
+    save("diagnostic.json", {
+      clients: count,
+      matched: result.rest.length,
+      S: result.S,
+      E: result.E,
+      from: first?.hub,
+      to: other?.hub,
+      replayed: other?.replayed,
+      live: other ? result.E - other.watermark : undefined,
+    });
     return;
   }
   const { verdict, metrics, receipts } = report(directory);
@@ -289,9 +352,9 @@ async function main() {
   save("verdict.json", { verdict, metrics });
   save(
     "report.md",
-    `# ${mode} · ${verdict}\n\n${metrics.unique} of ${metrics.expected} unique pairs. Maximum generation gap ${metrics.maxGap} ms. See verdict.json for anomalies and clock bounds.\n`,
+    `# ${mode} · measurement ${metrics.measurement} · public release ${verdict}\n\n${metrics.unique} of ${metrics.expected} unique pairs. Maximum generation gap ${metrics.maxGap} ms. See verdict.json for anomalies and clock bounds.\n`,
   );
-  process.exitCode = verdict === "FAIL" ? 1 : 2;
+  process.exitCode = verdict === "FAIL" ? 1 : local ? 0 : 2;
 }
 main().catch((error) => {
   process.stderr.write(

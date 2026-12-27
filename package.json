@@ -179,8 +179,8 @@
     "db:backup": "node scripts/deployment/backup-cli.mjs backup",
     "db:backup:verify": "node scripts/deployment/backup-cli.mjs verify",
     "db:restore:check": "node scripts/deployment/backup-cli.mjs restore-check",
-    "test:ws:public": "node tests/load/websocket-fanout.mjs",
-    "test:ws:public:reconnect": "node tests/load/websocket-fanout.mjs",
+    "test:ws:public": "node tests/load/release/runner.mjs public",
+    "test:ws:public:reconnect": "node tests/load/release/runner.mjs reconnect",
     "prepare": "husky"
   },
   "devDependencies": {
