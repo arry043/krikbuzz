@@ -294,7 +294,7 @@ export function ChatView({ matchId }: { matchId: string }) {
                       type="submit"
                       variant="primary"
                       disabled={sending || cooldownSec > 0 || text.trim().length === 0}
-                      className="min-h-[44px] shrink-0 px-4 text-sm"
+                      className="min-h-[44px] shrink-0 px-4 text-sm transition-none"
                     >
                       <Send className="h-4 w-4" aria-hidden="true" />
                       <span>{sending ? "Sending…" : "Send"}</span>

@@ -22,7 +22,7 @@ const ADMIN_ROUTES_GROUP_1 = ["/admin", "/admin/matches", "/admin/simulator"];
 const ADMIN_ROUTES_GROUP_2 = ["/admin/moderation", "/admin/users", "/admin/system"];
 
 test.describe("PHASE-14 All 23 Planned Routes & Authorization Matrix", () => {
-  test.describe.configure({ mode: "serial" });
+  test.describe.configure({ mode: "default" });
 
   test("core match & directory routes render cleanly", async ({ page }) => {
     test.setTimeout(180_000);
