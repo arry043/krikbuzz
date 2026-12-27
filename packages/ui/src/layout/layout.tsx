@@ -57,9 +57,9 @@ export function AppHeader({
 }) {
   return (
     <header className={cn("border-b border-[var(--kb-rule)] bg-[var(--kb-paper)]", className)}>
-      <div className="mx-auto flex h-[52px] max-w-[1440px] items-center justify-between gap-3 px-3 sm:px-4 md:px-6 lg:px-8">
-        <div className="flex min-w-0 items-center gap-3">{left}</div>
-        {right ? <div className="flex shrink-0 items-center gap-2">{right}</div> : null}
+      <div className="mx-auto flex h-[56px] max-w-[1440px] items-center justify-between gap-2 px-3 sm:h-[58px] sm:gap-3 sm:px-4 md:px-6 lg:px-8">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">{left}</div>
+        {right ? <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">{right}</div> : null}
       </div>
     </header>
   );

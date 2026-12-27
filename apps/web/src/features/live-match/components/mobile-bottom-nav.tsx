@@ -6,6 +6,7 @@ import { useState } from "react";
 import {
   BarChart3,
   ClipboardList,
+  Download,
   MessageCircle,
   MoreHorizontal,
   Radio,
@@ -16,6 +17,7 @@ import {
   Tv,
   FileText,
 } from "lucide-react";
+import { usePwa } from "@/features/pwa/use-pwa";
 import { MobileSheet } from "./mobile-sheet";
 
 export interface MobileBottomNavProps {
@@ -36,6 +38,7 @@ export function MobileBottomNav({
 }: MobileBottomNavProps) {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
+  const { canInstallPrompt, isStandalone, promptInstall } = usePwa();
   const base = `/matches/${encodeURIComponent(matchId)}`;
 
   const isLive = (pathname === "/" || pathname === base) && !activeSheet;
@@ -138,6 +141,19 @@ export function MobileBottomNav({
 
       <MobileSheet open={moreOpen} onClose={() => setMoreOpen(false)} title="Match Centre">
         <div className="grid grid-cols-1 gap-2">
+          {canInstallPrompt && !isStandalone ? (
+            <button
+              type="button"
+              onClick={() => {
+                setMoreOpen(false);
+                void promptInstall();
+              }}
+              className="flex min-h-[44px] items-center gap-3 rounded-[var(--kb-radius-sm)] border border-[var(--kb-pitch)]/30 bg-[var(--kb-paper)] px-3.5 py-2.5 text-left text-sm font-semibold text-[var(--kb-pitch)] hover:bg-[var(--kb-sheet)]"
+            >
+              <Download className="h-4 w-4 text-[var(--kb-pitch)]" aria-hidden="true" />
+              <span>Install Krikbuzz Live App</span>
+            </button>
+          ) : null}
           {moreLinks.map((item) => {
             const Icon = item.icon;
             return (

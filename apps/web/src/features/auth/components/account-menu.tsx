@@ -48,16 +48,25 @@ export function AccountMenu() {
 
   if (!isAuthenticated || !user) {
     return (
-      <div className="flex items-center gap-2">
-        <Button variant="secondary" asChild className="min-h-[40px] px-3 text-sm">
+      <div className="flex items-center gap-1.5 sm:gap-2">
+        <Button
+          variant="secondary"
+          asChild
+          className="min-h-[44px] px-2.5 text-xs sm:min-h-[40px] sm:px-3 sm:text-sm"
+        >
           <Link href="/login">Sign in</Link>
         </Button>
         <Button
           variant="primary"
           asChild
-          className="hidden min-h-[40px] px-3 text-sm sm:inline-flex"
+          className="min-h-[44px] px-2.5 text-xs sm:min-h-[40px] sm:px-3 sm:text-sm"
         >
-          <Link href="/signup">Create account</Link>
+          <Link href="/signup" aria-label="Create account">
+            <span aria-hidden="true" className="min-[375px]:hidden">
+              Join
+            </span>
+            <span className="hidden min-[375px]:inline">Create account</span>
+          </Link>
         </Button>
       </div>
     );
@@ -71,11 +80,19 @@ export function AccountMenu() {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={`Account menu for ${user.name}`}
-        className="inline-flex min-h-[44px] max-w-[200px] items-center gap-2 rounded-[6px] border border-[var(--kb-rule)] bg-[var(--kb-sheet)] px-2.5 py-1.5 text-sm font-semibold text-[var(--kb-ink)] hover:border-[var(--kb-control)] focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[var(--kb-focus-paper)]"
+        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border-0 bg-transparent p-0 text-sm font-semibold text-[var(--kb-ink)] hover:opacity-90 focus-visible:outline-[3px] focus-visible:outline-offset-[2px] focus-visible:outline-[var(--kb-focus-paper)] sm:min-w-0 sm:max-w-[200px] sm:rounded-[6px] sm:border sm:border-[var(--kb-rule)] sm:bg-[var(--kb-sheet)] sm:px-2.5 sm:py-1.5 sm:hover:border-[var(--kb-control)]"
       >
-        <UserAvatar name={user.name} avatar={user.avatar} size="sm" />
-        <span className="truncate">{user.name}</span>
-        <ChevronDown className="h-4 w-4 shrink-0 text-[var(--kb-secondary)]" aria-hidden="true" />
+        <UserAvatar
+          name={user.name}
+          avatar={user.avatar}
+          size="sm"
+          className="h-[36px] w-[36px] sm:h-7 sm:w-7"
+        />
+        <span className="hidden truncate sm:inline">{user.name}</span>
+        <ChevronDown
+          className="hidden h-4 w-4 shrink-0 text-[var(--kb-secondary)] sm:block"
+          aria-hidden="true"
+        />
       </button>
 
       {open ? (

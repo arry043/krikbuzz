@@ -276,7 +276,7 @@ function LiveMatchContent({
           <AppHeader
             left={<BrandLogo />}
             right={
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 {match ? (
                   <Badge tone="neutral" className="hidden md:inline-flex">
                     Cycle {match.cycleId} · Seq {match.lastSeq}

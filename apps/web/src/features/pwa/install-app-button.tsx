@@ -2,14 +2,20 @@
 
 import { Download, CheckCircle2 } from "lucide-react";
 import { Button } from "@krikbuzz/ui";
+import { useAuth } from "@/features/auth/hooks/use-auth";
 import { usePwa } from "./use-pwa";
 
 export function InstallAppButton() {
   const { isStandalone, canInstallPrompt, updateAvailable, promptInstall, applyUpdate } = usePwa();
+  const { isAuthenticated } = useAuth();
 
   if (updateAvailable) {
     return (
-      <Button variant="secondary" onClick={applyUpdate} className="min-h-[36px] px-3 text-xs">
+      <Button
+        variant="secondary"
+        onClick={applyUpdate}
+        className="min-h-[44px] px-2.5 text-xs sm:min-h-[38px] sm:px-3"
+      >
         Update app
       </Button>
     );
@@ -18,8 +24,8 @@ export function InstallAppButton() {
   if (isStandalone) {
     return (
       <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--kb-pitch)]">
-        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-        Installed
+        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+        <span className="hidden sm:inline">Installed</span>
       </span>
     );
   }
@@ -34,11 +40,16 @@ export function InstallAppButton() {
       onClick={() => {
         void promptInstall();
       }}
-      className="min-h-[36px] px-3 text-xs"
+      className={
+        isAuthenticated
+          ? "min-h-[44px] min-w-[44px] px-0 text-xs sm:min-h-[38px] sm:min-w-0 sm:px-3"
+          : "hidden min-h-[44px] min-w-[44px] px-0 text-xs min-[390px]:inline-flex sm:min-h-[38px] sm:min-w-0 sm:px-3"
+      }
       aria-label="Install Krikbuzz Live app"
+      title="Install Krikbuzz Live"
     >
-      <Download className="h-3.5 w-3.5" aria-hidden="true" />
-      <span>Install App</span>
+      <Download className="h-[18px] w-[18px] sm:h-4 sm:w-4" aria-hidden="true" />
+      <span className="hidden sm:inline">Install App</span>
     </Button>
   );
 }
