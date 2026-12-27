@@ -122,6 +122,7 @@ function LiveMatchContent({
   const [expandedOvers, setExpandedOvers] = useState<Record<string, boolean>>({});
   const [isDesktop, setIsDesktop] = useState(false);
   const animationStageRef = useRef<HTMLDivElement | null>(null);
+  const animationTypographyRef = useRef<HTMLSpanElement | null>(null);
   const scoreHeaderRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -150,6 +151,7 @@ function LiveMatchContent({
     animationsEnabled: !dataSaver,
     compact: !isDesktop,
     stageRef: animationStageRef,
+    typographyRef: animationTypographyRef,
     scoreboardRef: scoreHeaderRef,
   });
 
@@ -340,6 +342,7 @@ function LiveMatchContent({
             stageSlot={
               <CricketEventStage
                 stageRef={animationStageRef}
+                typographyRef={animationTypographyRef}
                 frame={animationFrame}
                 compact={!isDesktop}
               />

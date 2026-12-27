@@ -36,10 +36,12 @@ export function CricketAnimationsDevClient() {
   const [speed, setSpeed] = useState<1 | 0.5 | 0.25>(1);
   const [layoutMode, setLayoutMode] = useState<"desktop" | "mobile">("desktop");
   const [scrubMs, setScrubMs] = useState<number>(0);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const [frame, setFrame] = useState<CricketAnimationFrame | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const typographyRef = useRef<HTMLSpanElement | null>(null);
   const cancelRef = useRef<(() => void) | null>(null);
   const sequenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -70,10 +72,11 @@ export function CricketAnimationsDevClient() {
           stage,
           stageRect: rect,
           viewport,
+          reducedMotion,
         }),
       );
     },
-    [compact],
+    [compact, reducedMotion],
   );
 
   const play = useCallback(
@@ -96,6 +99,7 @@ export function CricketAnimationsDevClient() {
               stage,
               stageRect: rect,
               viewport,
+              reducedMotion,
             }),
           );
         },
@@ -107,7 +111,7 @@ export function CricketAnimationsDevClient() {
         },
       });
     },
-    [compact, speed, stop],
+    [compact, reducedMotion, speed, stop],
   );
 
   const playAll = useCallback(() => {
@@ -159,7 +163,14 @@ export function CricketAnimationsDevClient() {
             oppositionScore="India 233/3 (20.0)"
             simulated
             feedStatus="live"
-            stageSlot={<CricketEventStage stageRef={stageRef} frame={frame} compact={compact} />}
+            stageSlot={
+              <CricketEventStage
+                stageRef={stageRef}
+                typographyRef={typographyRef}
+                frame={frame}
+                compact={compact}
+              />
+            }
           />
         </div>
       </div>
@@ -191,6 +202,15 @@ export function CricketAnimationsDevClient() {
                 }}
               >
                 Mobile (375px)
+              </Button>
+              <Button
+                variant={reducedMotion ? "primary" : "secondary"}
+                onClick={() => {
+                  stop();
+                  setReducedMotion((v) => !v);
+                }}
+              >
+                {reducedMotion ? "Reduced Motion: ON" : "Reduced Motion: OFF"}
               </Button>
             </div>
           </div>
@@ -240,7 +260,9 @@ export function CricketAnimationsDevClient() {
 
             <div>
               <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-[var(--kb-ink-secondary)]">
-                <span>Timeline Scrubber ({selectedKind})</span>
+                <span>
+                  Timeline Scrubber ({selectedKind} · {frame?.phase ?? "IDLE"})
+                </span>
                 <span className="kb-tabular font-mono">
                   {scrubMs}ms / {maxDuration}ms {isPlaying ? "(playing)" : ""}
                 </span>

@@ -1,5 +1,18 @@
 export type CricketEventKind = "SIX" | "FOUR" | "WICKET";
 
+export type AnimationPhase =
+  | "IDLE"
+  | "OBJECT_ENTER"
+  | "OBJECT_ACTION"
+  | "OBJECT_IMPACT"
+  | "OBJECT_FOLLOW_THROUGH"
+  | "OBJECT_FADE_AND_TEXT_ENTER"
+  | "TEXT_OVERSHOOT"
+  | "TEXT_RECOIL"
+  | "TEXT_SETTLE"
+  | "TEXT_HOLD"
+  | "TEXT_EXIT";
+
 export interface StageDimensions {
   width: number;
   height: number;
@@ -18,11 +31,7 @@ export const MOBILE_STAGE_DIMENSIONS: StageDimensions = {
   compact: true,
 };
 
-export const ANIMATION_DURATIONS_MS: Record<CricketEventKind, number> = {
-  SIX: 1800,
-  FOUR: 1550,
-  WICKET: 1950,
-};
+export const TYPOGRAPHY_DURATION_MS = 1650;
 
 export const SIX_TIMELINE = {
   batAppearEnd: 120,
@@ -34,7 +43,8 @@ export const SIX_TIMELINE = {
   impactBurstEnd: 620,
   flightEnd: 1650,
   fadeOutStart: 1450,
-  totalMs: 1800,
+  objectEndMs: 1800,
+  totalMs: 1450 + TYPOGRAPHY_DURATION_MS, // 3100ms
 } as const;
 
 export const FOUR_TIMELINE = {
@@ -47,7 +57,8 @@ export const FOUR_TIMELINE = {
   impactBurstEnd: 540,
   flightEnd: 1350,
   fadeOutStart: 1250,
-  totalMs: 1550,
+  objectEndMs: 1550,
+  totalMs: 1250 + TYPOGRAPHY_DURATION_MS, // 2900ms
 } as const;
 
 export const WICKET_TIMELINE = {
@@ -62,8 +73,21 @@ export const WICKET_TIMELINE = {
   stumpsCollapseEnd: 1200,
   ballDeflectEnd: 1350,
   fadeOutStart: 1550,
-  totalMs: 1950,
+  objectEndMs: 1950,
+  totalMs: 1550 + TYPOGRAPHY_DURATION_MS, // 3200ms
 } as const;
+
+export const ANIMATION_DURATIONS_MS: Record<CricketEventKind, number> = {
+  SIX: SIX_TIMELINE.totalMs,
+  FOUR: FOUR_TIMELINE.totalMs,
+  WICKET: WICKET_TIMELINE.totalMs,
+};
+
+export const EVENT_FADE_START_MS: Record<CricketEventKind, number> = {
+  SIX: SIX_TIMELINE.fadeOutStart,
+  FOUR: FOUR_TIMELINE.fadeOutStart,
+  WICKET: WICKET_TIMELINE.fadeOutStart,
+};
 
 export const BAT_GEOMETRY = {
   pivotXRatio: 0.34,
@@ -83,5 +107,11 @@ export const BALL_COLORS = {
   WICKET_FILL: "#FFFFFF",
   WICKET_SEAM: "#073C32",
 } as const;
+
+export const TYPOGRAPHY_COLORS: Record<CricketEventKind, string> = {
+  SIX: "#FFAD42",
+  FOUR: "#FFFFFF",
+  WICKET: "#FF626B",
+};
 
 export const OVERLAY_Z_INDEX = 45;

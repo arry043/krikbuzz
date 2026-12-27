@@ -1,4 +1,4 @@
-import type { CricketEventKind, StageDimensions } from "./animation-constants";
+import type { AnimationPhase, CricketEventKind, StageDimensions } from "./animation-constants";
 import type { Point2D } from "./animation-geometry";
 
 export interface BatFrameState {
@@ -53,8 +53,17 @@ export interface WicketFrameState {
   rightBail: BailPieceState;
 }
 
+export interface TypographyFrameState {
+  visible: boolean;
+  text: CricketEventKind;
+  scale: number;
+  opacity: number;
+  relativeMs: number;
+}
+
 export interface CricketAnimationFrame {
   kind: CricketEventKind;
+  phase: AnimationPhase;
   elapsedMs: number;
   durationMs: number;
   done: boolean;
@@ -63,4 +72,5 @@ export interface CricketAnimationFrame {
   ball: BallFrameState;
   impact: ImpactBurstState;
   wicket: WicketFrameState;
+  typography: TypographyFrameState;
 }

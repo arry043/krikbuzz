@@ -17,6 +17,10 @@ import {
   classifyCricketBallEvent,
   shouldTriggerCricketAnimation,
 } from "../../src/features/cricket-animations/event-classifier";
+import {
+  computeTypographyFontSize,
+  evaluateKineticTypography,
+} from "../../src/features/cricket-animations/kinetic-typography";
 import { evaluateFourFrame } from "../../src/features/cricket-animations/four-animation";
 import { evaluateSixFrame } from "../../src/features/cricket-animations/six-animation";
 import { evaluateWicketFrame } from "../../src/features/cricket-animations/wicket-animation";
@@ -201,5 +205,87 @@ describe("cricket-animations 100-cycle cleanup", () => {
       stop();
     }
     expect(cancelSpy).toHaveBeenCalledTimes(100);
+  });
+});
+
+describe("cricket-animations kinetic typography", () => {
+  const desktopRect = { left: 260, top: 130, width: 240, height: 112 };
+  const desktopViewport = { width: 1280, height: 800 };
+
+  it("follows exact scale and opacity keyframes with spring overshoot and recoil", () => {
+    const check = (ms: number, scale: number, opacity: number) => {
+      const f = evaluateKineticTypography("SIX", ms, false);
+      expect(f.scale).toBeCloseTo(scale, 3);
+      expect(f.opacity).toBeCloseTo(opacity, 3);
+    };
+
+    check(0, 0, 0);
+    check(60, 0.2, 0.25);
+    check(130, 0.65, 0.72);
+    check(200, 1.03, 1.0);
+    check(250, 1.1, 1.0);
+    check(340, 0.97, 1.0);
+    check(420, 1.015, 1.0);
+    check(500, 1.0, 1.0);
+    check(850, 1.0, 1.0);
+    check(1200, 1.0, 1.0);
+    check(1350, 1.015, 0.85);
+    check(1500, 1.035, 0.4);
+    expect(evaluateKineticTypography("SIX", 1650, false).visible).toBe(false);
+  });
+
+  it("starts typography at the exact frame objects begin fading (zero gap)", () => {
+    const sixFade = evaluateSixFrame(
+      SIX_TIMELINE.fadeOutStart,
+      DESKTOP_STAGE_DIMENSIONS,
+      desktopRect,
+      desktopViewport,
+    );
+    expect(sixFade.bat.visible).toBe(true);
+    expect(sixFade.typography.visible).toBe(true);
+    expect(sixFade.typography.relativeMs).toBe(0);
+
+    const fourFade = evaluateFourFrame(
+      FOUR_TIMELINE.fadeOutStart,
+      DESKTOP_STAGE_DIMENSIONS,
+      desktopRect,
+      desktopViewport,
+    );
+    expect(fourFade.bat.visible).toBe(true);
+    expect(fourFade.typography.visible).toBe(true);
+    expect(fourFade.typography.relativeMs).toBe(0);
+
+    const wicketFade = evaluateWicketFrame(
+      WICKET_TIMELINE.fadeOutStart,
+      DESKTOP_STAGE_DIMENSIONS,
+      desktopRect,
+    );
+    expect(wicketFade.wicket.visible).toBe(true);
+    expect(wicketFade.typography.visible).toBe(true);
+    expect(wicketFade.typography.relativeMs).toBe(0);
+  });
+
+  it("disables scaling overshoot and renders static opacity fade under reducedMotion", () => {
+    const f = evaluateKineticTypography("WICKET", 250, true);
+    expect(f.scale).toBe(1);
+    expect(f.opacity).toBe(1);
+  });
+
+  it("sizes SIX > FOUR > WICKET responsively for desktop and mobile stages", () => {
+    const dSix = computeTypographyFontSize("SIX", 240, 112);
+    const dFour = computeTypographyFontSize("FOUR", 240, 112);
+    const dWicket = computeTypographyFontSize("WICKET", 240, 112);
+    expect(dSix).toBeGreaterThan(dFour);
+    expect(dFour).toBeGreaterThan(dWicket);
+    expect(dSix).toBeGreaterThanOrEqual(90);
+    expect(dWicket).toBeGreaterThanOrEqual(55);
+
+    const mSix = computeTypographyFontSize("SIX", 136, 68);
+    const mFour = computeTypographyFontSize("FOUR", 136, 68);
+    const mWicket = computeTypographyFontSize("WICKET", 136, 68);
+    expect(mSix).toBeGreaterThan(mFour);
+    expect(mFour).toBeGreaterThan(mWicket);
+    expect(mSix).toBeGreaterThanOrEqual(42);
+    expect(mWicket).toBeGreaterThanOrEqual(26);
   });
 });

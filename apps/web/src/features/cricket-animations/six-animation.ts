@@ -1,4 +1,4 @@
-import { SIX_TIMELINE, type StageDimensions } from "./animation-constants";
+import { SIX_TIMELINE, type AnimationPhase, type StageDimensions } from "./animation-constants";
 import {
   clamp,
   getBatPivotInStage,
@@ -15,6 +15,7 @@ import {
   lerp,
 } from "./animation-physics";
 import type { CricketAnimationFrame } from "./animation-types";
+import { evaluateKineticTypography } from "./kinetic-typography";
 
 const START_ANGLE = -14;
 const BACKLIFT_ANGLE = 46;
@@ -26,13 +27,57 @@ export function evaluateSixFrame(
   stage: StageDimensions,
   stageRect: ViewportRect,
   viewport: ViewportBounds,
+  reducedMotion = false,
 ): CricketAnimationFrame {
   const t = clamp(elapsedMs, 0, SIX_TIMELINE.totalMs);
   const pivot = getBatPivotInStage(stage);
+  const typography = evaluateKineticTypography("SIX", t - SIX_TIMELINE.fadeOutStart, reducedMotion);
+
+  // Reduced motion: skip bat/ball sweep and present restrained static label fade
+  if (reducedMotion) {
+    return {
+      kind: "SIX",
+      phase: typography.phase,
+      elapsedMs: t,
+      durationMs: SIX_TIMELINE.totalMs,
+      done: t >= SIX_TIMELINE.totalMs,
+      stage,
+      bat: { visible: false, opacity: 0, angleDeg: 0, pivot, scale: 1 },
+      ball: {
+        visible: false,
+        inOverlay: false,
+        position: { x: 0, y: 0 },
+        rotationDeg: 0,
+        scaleX: 1,
+        scaleY: 1,
+        opacity: 0,
+        shadowOpacity: 0,
+        shadowY: 0,
+        shadowScale: 1,
+      },
+      impact: { visible: false, position: { x: 0, y: 0 }, progress: 0, opacity: 0, radius: 0 },
+      wicket: {
+        visible: false,
+        opacity: 0,
+        leftStump: { angleDeg: 0, offsetX: 0, offsetY: 0 },
+        centreStump: { angleDeg: 0, offsetX: 0, offsetY: 0 },
+        rightStump: { angleDeg: 0, offsetX: 0, offsetY: 0 },
+        leftBail: { offsetX: 0, offsetY: 0, angleDeg: 0, opacity: 0 },
+        rightBail: { offsetX: 0, offsetY: 0, angleDeg: 0, opacity: 0 },
+      },
+      typography: {
+        visible: typography.visible,
+        text: "SIX",
+        scale: typography.scale,
+        opacity: typography.opacity,
+        relativeMs: typography.relativeMs,
+      },
+    };
+  }
 
   // 1. Bat kinematics (pivot at handle grip)
   let batAngle = START_ANGLE;
-  let batOpacity = 1;
+  let batOpacity = t < SIX_TIMELINE.objectEndMs ? 1 : 0;
   let batScale = 1;
 
   if (t <= SIX_TIMELINE.batAppearEnd) {
@@ -50,14 +95,15 @@ export function evaluateSixFrame(
       (t - SIX_TIMELINE.swingStart) / (SIX_TIMELINE.impactMs - SIX_TIMELINE.swingStart),
     );
     batAngle = lerp(BACKLIFT_ANGLE, IMPACT_ANGLE, p);
-  } else {
+  } else if (t <= SIX_TIMELINE.objectEndMs) {
     const p = easeOutCubic(
-      (t - SIX_TIMELINE.impactMs) / (SIX_TIMELINE.totalMs - SIX_TIMELINE.impactMs),
+      (t - SIX_TIMELINE.impactMs) / (SIX_TIMELINE.objectEndMs - SIX_TIMELINE.impactMs),
     );
     batAngle = lerp(IMPACT_ANGLE, FOLLOW_THROUGH_ANGLE, p);
     if (t >= SIX_TIMELINE.fadeOutStart) {
       batOpacity =
-        1 - (t - SIX_TIMELINE.fadeOutStart) / (SIX_TIMELINE.totalMs - SIX_TIMELINE.fadeOutStart);
+        1 -
+        (t - SIX_TIMELINE.fadeOutStart) / (SIX_TIMELINE.objectEndMs - SIX_TIMELINE.fadeOutStart);
     }
   }
 
@@ -83,7 +129,6 @@ export function evaluateSixFrame(
     ballVisible = true;
     const p =
       (t - SIX_TIMELINE.ballEnterStart) / (SIX_TIMELINE.impactMs - SIX_TIMELINE.ballEnterStart);
-    // Slight incoming arc into the exact sweet-spot collision point
     ballPos = {
       x: lerp(ballEntryStart.x, impactStagePoint.x, p),
       y: lerp(ballEntryStart.y, impactStagePoint.y, easeOutCubic(p)),
@@ -92,7 +137,7 @@ export function evaluateSixFrame(
     if (t <= SIX_TIMELINE.ballEnterStart + 60) {
       ballOpacity = (t - SIX_TIMELINE.ballEnterStart) / 60;
     }
-  } else if (t >= SIX_TIMELINE.impactMs) {
+  } else if (t >= SIX_TIMELINE.impactMs && t <= SIX_TIMELINE.flightEnd) {
     ballVisible = true;
     inOverlay = true;
     const flightElapsedSec = (t - SIX_TIMELINE.impactMs) / 1000;
@@ -109,7 +154,6 @@ export function evaluateSixFrame(
     ballPos = evaluateProjectile(projectile, flightElapsedSec);
     ballRotation = -320 + flightElapsedSec * 540;
 
-    // 5-8% squash-and-stretch right at impact (550..620ms)
     if (t <= SIX_TIMELINE.impactBurstEnd) {
       const burstP =
         (t - SIX_TIMELINE.impactMs) / (SIX_TIMELINE.impactBurstEnd - SIX_TIMELINE.impactMs);
@@ -117,12 +161,9 @@ export function evaluateSixFrame(
       scaleX = 1 - squash;
       scaleY = 1 + squash;
     }
-    if (t > SIX_TIMELINE.flightEnd) {
-      ballVisible = false;
-    }
   }
 
-  // 4. Impact burst (rim highlight + fine streaks)
+  // 4. Impact burst
   const impactVisible = t >= SIX_TIMELINE.impactMs && t <= SIX_TIMELINE.impactBurstEnd + 90;
   const impactProgress = impactVisible
     ? clamp(
@@ -132,14 +173,23 @@ export function evaluateSixFrame(
       )
     : 0;
 
+  let phase: AnimationPhase = typography.phase;
+  if (t < SIX_TIMELINE.fadeOutStart) {
+    if (t < SIX_TIMELINE.batAppearEnd) phase = "OBJECT_ENTER";
+    else if (t < SIX_TIMELINE.impactMs) phase = "OBJECT_ACTION";
+    else if (t <= SIX_TIMELINE.impactBurstEnd) phase = "OBJECT_IMPACT";
+    else phase = "OBJECT_FOLLOW_THROUGH";
+  }
+
   return {
     kind: "SIX",
+    phase,
     elapsedMs: t,
     durationMs: SIX_TIMELINE.totalMs,
     done: t >= SIX_TIMELINE.totalMs,
     stage,
     bat: {
-      visible: t < SIX_TIMELINE.totalMs,
+      visible: t < SIX_TIMELINE.objectEndMs,
       opacity: clamp(batOpacity, 0, 1),
       angleDeg: batAngle,
       pivot,
@@ -172,6 +222,13 @@ export function evaluateSixFrame(
       rightStump: { angleDeg: 0, offsetX: 0, offsetY: 0 },
       leftBail: { offsetX: 0, offsetY: 0, angleDeg: 0, opacity: 0 },
       rightBail: { offsetX: 0, offsetY: 0, angleDeg: 0, opacity: 0 },
+    },
+    typography: {
+      visible: typography.visible,
+      text: "SIX",
+      scale: typography.scale,
+      opacity: typography.opacity,
+      relativeMs: typography.relativeMs,
     },
   };
 }

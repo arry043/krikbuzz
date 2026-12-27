@@ -15,15 +15,16 @@ export function evaluateCricketAnimationFrame(options: {
   stage: StageDimensions;
   stageRect: ViewportRect;
   viewport: ViewportBounds;
+  reducedMotion?: boolean;
 }): CricketAnimationFrame {
-  const { kind, elapsedMs, stage, stageRect, viewport } = options;
+  const { kind, elapsedMs, stage, stageRect, viewport, reducedMotion = false } = options;
   switch (kind) {
     case "SIX":
-      return evaluateSixFrame(elapsedMs, stage, stageRect, viewport);
+      return evaluateSixFrame(elapsedMs, stage, stageRect, viewport, reducedMotion);
     case "FOUR":
-      return evaluateFourFrame(elapsedMs, stage, stageRect, viewport);
+      return evaluateFourFrame(elapsedMs, stage, stageRect, viewport, reducedMotion);
     case "WICKET":
-      return evaluateWicketFrame(elapsedMs, stage, stageRect);
+      return evaluateWicketFrame(elapsedMs, stage, stageRect, reducedMotion);
   }
 }
 

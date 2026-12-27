@@ -358,20 +358,25 @@ export function ScoreHeader({
         </div>
 
         <div className="mt-2.5 grid grid-cols-1 gap-3 lg:grid-cols-12 lg:items-end lg:gap-6">
-          {/* Left: Primary Team + Score + Opposition Summary + Animation Stage */}
-          <div className="flex items-center justify-between gap-3 lg:col-span-7 lg:gap-6">
-            <div className="min-w-0 flex-1 space-y-0.5">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
+          {/* Left-Center: Score -> Animation Stage -> First Innings Info (Desktop) */}
+          <div className="flex flex-col gap-1 lg:col-span-7">
+            <div className="flex items-center justify-between gap-3 lg:justify-start lg:gap-6">
+              <div className="min-w-0 shrink-0 space-y-0.5">
                 <TeamLabel team={battingTeam} onPitch />
-                {oppositionScore ? (
-                  <span className="kb-tabular text-xs font-semibold text-[var(--kb-on-pitch-muted)]">
-                    1st Inn: {oppositionScore}
-                  </span>
-                ) : null}
+                <TeamScore runs={runs} wickets={wickets} overs={overs} animate={animateScore} />
               </div>
-              <TeamScore runs={runs} wickets={wickets} overs={overs} animate={animateScore} />
+              {stageSlot ? <div className="shrink-0">{stageSlot}</div> : null}
+              {oppositionScore ? (
+                <span className="kb-tabular hidden whitespace-nowrap text-xs font-semibold text-[var(--kb-on-pitch-muted)] lg:inline-block">
+                  1st Inn: {oppositionScore}
+                </span>
+              ) : null}
             </div>
-            {stageSlot ? <div className="shrink-0">{stageSlot}</div> : null}
+            {oppositionScore ? (
+              <span className="kb-tabular text-xs font-semibold text-[var(--kb-on-pitch-muted)] lg:hidden">
+                1st Inn: {oppositionScore}
+              </span>
+            ) : null}
           </div>
 
           {/* Right: Match Situation, Chase Progress & Integrated Utility Actions */}
