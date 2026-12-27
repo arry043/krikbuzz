@@ -181,3 +181,49 @@ for about one evaluation week.
   decision, physical-device bonuses, root MFA/billing alerts.
 - Known limitations: `docs/KNOWN_LIMITATIONS.md`.
 - Submission receipt: none yet.
+
+## Post-redeploy verification (27 December 2026, about 15:02-15:08 IST)
+
+- Docs commit `b25873e` pushed; HEAD = origin/main verified. CI run
+  `52087807912` for the docs commit was still running at report time
+  (previous code CI `52085326159` success, both jobs). This report
+  update is a further docs-only delta; production code SHA is
+  `760b934` content deployed as `b25873e`.
+- Fresh pre-redeploy backup `pre-redeploy-20261227-145638` on server and
+  Mac, dump sha256
+  `9476e29f78f4902b8f29cc09b9aeeb5fada0e76f0c7dd9588781e1a3e333e938`.
+  Rollback tags `rollback-33f9b54-20261227` preserved. Server
+  `.env.production` preserved (chmod 600,
+  `MODERATION_ALLOW_LOCAL_RULES=true`, Gemini/Groq models and keys).
+- Redeploy: checkout `b25873e`, Compose build of migrate/api-a/api-b/
+  web/simulator/relay/worker, `up -d`, migrate exited with no pending
+  migrations, all containers healthy/running, public root 200,
+  `/api/health` ok, `/api/health/ready` ready, simulator advancing.
+- Session proof: fresh signup 201, chat 201, refresh 200, old token
+  `/me` 401 and chat 401, new token chat 201 (refresh-and-retry path).
+  Test account left in production for admin cleanup.
+- Moderation post-redeploy: clean chat 201. A mild-abuse probe
+  ("stupid idiot, shut up") was approved 201 and logged
+  approved/clean - FAIL, recorded honestly; earlier profanity probes
+  were rejected 422. Spam/link and repeat dedupe remain FAIL.
+- Ask post-redeploy: score PASS ("Australia are 159/5 after 18.3
+  overs"); last-6-balls now returns a generic refusal (PARTIAL);
+  future final-score question still answers with the current score
+  (FAIL).
+- AI post-redeploy: commentary latest rows fallback
+  (`deterministic:deterministic-v1`), 717 fallback / 0 AI in the last
+  30 minutes at check time; summaries latest rows fallback with
+  attempts=2. Direct provider checks from the worker container:
+  Gemini 429 quota exceeded; Groq 429 requests-per-day limit
+  (100/100 used, retry in about 14 minutes at check time). Internal AI
+  budget was not exhausted (1743 requests). Groq fallback commentary
+  therefore could not land during this window; this is provider-side
+  quota, not a scoring outage. Re-check after quota reset.
+- WebSocket short check on final SHA: connect since=4156 received
+  4157-4160 gapless; disconnect, reconnect since=4160 replayed
+  4161-4163 then live 4164-4166, gapless, no duplicates. The full
+  50-client 600-second run was on `33f9b54`; final SHA has short
+  checks only, stated plainly.
+- Screenshots/demo recording: BLOCKED (no live-browser agent in this
+  run); script, shot list and signed-out checklist are ready in
+  `docs/HACKATHON_SUBMISSION.md`. No fake assets were created.
