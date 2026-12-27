@@ -72,7 +72,11 @@ export default defineConfig({
         test: {
           name: "integration",
           environment: "node",
-          include: ["tests/integration/**/*.test.ts", "apps/api/tests/integration/**/*.test.ts"],
+          include: [
+            "tests/integration/**/*.test.ts",
+            "apps/api/tests/integration/**/*.test.ts",
+            "packages/database/tests/integration/**/*.test.ts",
+          ],
           fileParallelism: false,
         },
       },

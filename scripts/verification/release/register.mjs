@@ -23,7 +23,11 @@ const counts = {
 };
 const read = (file) => readFileSync(file, "utf8");
 const digest = (s) => createHash("sha256").update(s).digest("hex");
-const section = (s) => s.slice(s.indexOf("### AUTH ·")).trimEnd() + "\n";
+const section = (s) =>
+  s
+    .slice(s.indexOf("### AUTH ·"))
+    .split("\n## Phase-17 final-state addendum (27 December 2026)")[0]
+    .trimEnd() + "\n";
 export function catalogue(text, appendix) {
   const source = section(text.split("## 6. Case catalogue\n")[1]);
   if (appendix) assert.equal(source, section(appendix), "Appendix A drift");

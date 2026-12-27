@@ -16,6 +16,10 @@ export class CircuitBreaker {
     return true;
   }
 
+  coolDown(now = Date.now()): void {
+    this.failures = this.threshold;
+    this.openedUntil = now + 60000;
+  }
   recordSuccess(): void {
     this.failures = 0;
     this.openedUntil = 0;

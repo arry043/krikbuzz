@@ -185,7 +185,7 @@ describe("PHASE-10 AI Commentary & Innings Summary Validation", () => {
     expect(result.provider).toBe("groq");
     expect(result.validationFailures).toContain("false_six");
 
-    // Exhaust remaining budget (1 request left, then fallback)
+    expect((await budget.getSnapshot()).requests).toBe(3);
     await svc.generate(SAMPLE_FACTS);
     const exhaustedRes = await svc.generate(SAMPLE_FACTS);
     expect(exhaustedRes.status).toBe("fallback");

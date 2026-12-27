@@ -111,9 +111,6 @@ export class InningsSummaryGeneratorService {
       for (let correctionTry = 0; correctionTry < 2; correctionTry++) {
         let dateKey: string | null = null;
         try {
-          if (this.budget) {
-            dateKey = await this.budget.reserve(550, 140);
-          }
           attempts += 1;
 
           const correctionHint =
@@ -122,14 +119,18 @@ export class InningsSummaryGeneratorService {
               : "";
 
           const res = await withRetry(
-            () =>
-              provider.generateJson({
+            async () => {
+              if (this.budget) {
+                dateKey = await this.budget.reserve(550, 140);
+              }
+              return provider.generateJson({
                 systemPrompt: SUMMARY_SYSTEM_PROMPT,
                 userPrompt: `Innings evidence:\n${JSON.stringify(evidence)}${correctionHint}`,
                 temperature: 0.2,
                 maxOutputTokens: 320,
                 timeoutMs: this.timeoutMs,
-              }),
+              });
+            },
             {
               maxAttempts: 2,
               shouldRetry: (err) => err instanceof AiProviderError && err.retryable,
@@ -184,7 +185,8 @@ export class InningsSummaryGeneratorService {
               validationFailures: [...validationFailures, "budget_exhausted"],
             };
           }
-          breaker.recordFailure();
+          if (err instanceof AiProviderError && err.code === "RATE_LIMIT") breaker.coolDown();
+          else breaker.recordFailure();
           break;
         }
       }

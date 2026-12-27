@@ -56,3 +56,27 @@ describe("PHASE-11 Ask Intent Extraction, Security & Provider Fallback", () => {
     expect(chase.intent).toBe("REQUIRED_RUN_RATE");
   });
 });
+
+it.each([
+  ...[
+    "Who is batting?",
+    "Who is currently batting?",
+    "Who is on strike?",
+    "Who is the non-striker?",
+    "Current batsmen?",
+    "Who are the current batters?",
+    "Abhi batting kaun kar raha hai?",
+    "Strike par kaun hai?",
+    "Who is bowling?",
+    "How many wickets are remaining?",
+  ].map((q) => [q, "LIVE_PLAYERS"]),
+  ["What will the final score be?", "UNSUPPORTED"],
+  ["What will happen in the next over?", "UNSUPPORTED"],
+  ["What happened in the last six balls?", "RECENT_DELIVERIES"],
+  ["Pichli 6 balls mein kya hua?", "RECENT_DELIVERIES"],
+  ["Sabse jyada runs kisne banaye?", "TOP_SCORER"],
+  ["How many boundaries have been hit?", "BOUNDARY_COUNT"],
+  ["How many sixes have been hit?", "BOUNDARY_COUNT"],
+])("routes %s without a provider", (q, intent) => {
+  expect(resolveDeterministicIntent(q!).intent).toBe(intent);
+});

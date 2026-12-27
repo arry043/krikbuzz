@@ -152,4 +152,19 @@ describe("Distributed Chat, Moderation & 5-in-10s Rate Limit (CHAT & MOD)", () =
     expect(after.status).toBe(200);
     expect(after.body.messages.some((m: { id: string }) => m.id === createdMsgId)).toBe(false);
   });
+
+  it("MOD-028 commits just one concurrent normalized cheer on two hubs", async () => {
+    const post = (url: string, text: string) =>
+      request(url)
+        .post("/api/matches/demo/chat")
+        .set("Authorization", "Bearer " + adminToken)
+        .send({ text });
+    const replies = await Promise.all([
+      post(baseUrlA, "Great shot 🔥"),
+      post(baseUrlB, "Ｇreat   SHOT 🔥"),
+    ]);
+    expect(replies.map((r) => r.status).sort()).toEqual([201, 422]);
+    expect(replies.find((r) => r.status === 422)?.body.code).toBe("MESSAGE_BLOCKED");
+    expect((await post(baseUrlA, "Great shot for six 🔥")).status).toBe(201);
+  });
 });

@@ -13,6 +13,15 @@ export class ChatDomainError extends Error {
   }
 }
 
+function comparisonText(text: string) {
+  return text
+    .normalize("NFKC")
+    .replace(/[\u200B-\u200D\uFEFF\u00AD]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, " ");
+}
+
 export async function createApprovedChatMessage(
   prisma: PrismaClient,
   params: {
@@ -45,6 +54,22 @@ export async function createApprovedChatMessage(
       throw new ChatDomainError(401, "INVALID_TOKEN", "Authenticated user not found.");
     }
 
+    // Serialize only this fan's posts across hubs, after remote moderation.
+    await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${params.matchId + ":" + params.userId},0))`;
+    const recent = await tx.chatMessage.findMany({
+      where: {
+        user_id: params.userId,
+        match_id: params.matchId,
+        created_at: { gte: new Date(Date.now() - 10000) },
+      },
+      select: { text: true },
+    });
+    if (recent.some((row) => comparisonText(row.text) === comparisonText(params.text)))
+      throw new ChatDomainError(
+        422,
+        "MESSAGE_BLOCKED",
+        "Please wait before repeating the same message.",
+      );
     const created = await tx.chatMessage.create({
       data: {
         match_id: params.matchId,

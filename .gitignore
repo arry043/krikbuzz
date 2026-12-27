@@ -81,3 +81,4 @@ Thumbs.db
 *.webm
 !docs/assets/**/*.mp4
 !docs/assets/**/*.webm
+.env.production.bak-*

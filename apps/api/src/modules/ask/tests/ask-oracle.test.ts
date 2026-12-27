@@ -161,7 +161,13 @@ describe("PHASE-11 Ask the Match Statistical Oracle, Ties, Refusals & Privacy (A
         last_seq: 152n,
         next_due_at: new Date(),
         rng_position: 0n,
-        snapshot: demoState.snapshot as object,
+        snapshot: {
+          ...(demoState.snapshot as object),
+          innings: 2,
+          strikerId: teamBPlayers[0]!.id,
+          nonStrikerId: teamBPlayers[1]!.id,
+          bowlerId: teamAPlayers[0]!.id,
+        },
       },
     });
   });
@@ -214,5 +220,27 @@ describe("PHASE-11 Ask the Match Statistical Oracle, Ties, Refusals & Privacy (A
       .set("Authorization", `Bearer ${fanBToken}`);
     expect(histB.status).toBe(200);
     expect(histB.body.items.length).toBe(0);
+  });
+
+  it("ASK-057 through ASK-059 validate zero boundaries and request length", async () => {
+    const ask = (question: string) =>
+      request(baseUrl)
+        .post("/api/matches/" + oracleMatchId + "/ask")
+        .send({ question });
+    expect((await ask("How many boundaries have been hit?")).body.answer).toContain("0 boundaries");
+    for (const q of ["", "a".repeat(501)]) expect((await ask(q)).status).toBe(400);
+  });
+  it("answers live roles from the chase snapshot and refuses future scores", async () => {
+    const ask = (question: string) =>
+      request(baseUrl)
+        .post("/api/matches/" + oracleMatchId + "/ask")
+        .send({ question });
+    const live = await ask("Strike par kaun hai?");
+    expect(live.body.answer).toMatch(
+      /Innings 2: .+ is on strike, .+ is the non-striker and .+ is bowling. Wickets remaining: 7/,
+    );
+    expect((await ask("What will the final score be?")).headers["x-ask-intent"]).toBe(
+      "UNSUPPORTED",
+    );
   });
 });

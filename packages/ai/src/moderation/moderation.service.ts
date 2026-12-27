@@ -1,3 +1,4 @@
+import type { AiBudgetService } from "../budgets/budget.service";
 import { GeminiProvider } from "../providers/gemini.provider";
 import { GroqProvider } from "../providers/groq.provider";
 import { AiProviderError, type AiStructuredProvider } from "../providers/provider.interface";
@@ -61,6 +62,7 @@ Respond ONLY with JSON:
 export interface ModerationServiceOptions {
   providers?: AiStructuredProvider[];
   allowLocalRulesFallback?: boolean;
+  budget?: AiBudgetService;
   timeoutMs?: number;
   maxConcurrent?: number;
 }
@@ -72,7 +74,7 @@ export class ModerationService {
   private readonly allowLocalRulesFallback: boolean;
   private readonly timeoutMs: number;
 
-  constructor(options: ModerationServiceOptions = {}) {
+  constructor(private readonly options: ModerationServiceOptions = {}) {
     this.providers = options.providers ?? [new GeminiProvider(), new GroqProvider()];
     this.allowLocalRulesFallback =
       options.allowLocalRulesFallback ?? process.env.MODERATION_ALLOW_LOCAL_RULES === "true";
@@ -87,6 +89,26 @@ export class ModerationService {
   private checkDeterministicAbuse(text: string): ModerationDecision | null {
     const start = Date.now();
     const { cleaned, compact } = normalizeModerationText(text);
+    const plain = text
+      .normalize("NFKC")
+      .replace(/[\u200B-\u200D\uFEFF\u00AD]/g, "")
+      .toLowerCase();
+    if (
+      /(?:https?:\/\/|www\.|\b(?:t\.me|bit\.ly|wa\.me)\/)/.test(plain) &&
+      /\b(?:buy|join|bonus|promo|discount|casino|betting|earn|subscribe|free|offer|click|signup|karo)\b|खरीद|कमाए|ऑफर/.test(
+        plain,
+      )
+    ) {
+      return {
+        allowed: false,
+        severity: "medium",
+        category: "spam",
+        language: "und",
+        reason: "Promotional links are not allowed.",
+        provider: "local_rules",
+        latencyMs: Date.now() - start,
+      };
+    }
     const tokens = new Set(cleaned.split(/[^a-z0-9]+/).filter(Boolean));
 
     for (const word of ENGLISH_ABUSE_WORDS) {
@@ -167,14 +189,16 @@ export class ModerationService {
         }
         try {
           const response = await withRetry(
-            () =>
-              provider.generateJson({
+            async () => {
+              await this.options.budget?.reserve(300, 160);
+              return provider.generateJson({
                 systemPrompt: MODERATION_SYSTEM_PROMPT,
                 userPrompt: `Moderate this fan chat message:\n"""${text}"""`,
                 temperature: 0,
                 maxOutputTokens: 160,
                 timeoutMs: this.timeoutMs,
-              }),
+              });
+            },
             {
               maxAttempts: 2,
               shouldRetry: (err) => err instanceof AiProviderError && err.retryable,
@@ -194,7 +218,8 @@ export class ModerationService {
           return parsed;
         } catch (err) {
           lastError = err;
-          breaker.recordFailure();
+          if (err instanceof AiProviderError && err.code === "RATE_LIMIT") breaker.coolDown();
+          else breaker.recordFailure();
         }
       }
 

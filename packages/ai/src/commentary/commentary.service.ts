@@ -71,9 +71,6 @@ export class CommentaryGeneratorService {
       for (let correctionTry = 0; correctionTry < 2; correctionTry++) {
         let dateKey: string | null = null;
         try {
-          if (this.budget) {
-            dateKey = await this.budget.reserve(260, 45);
-          }
           attempts += 1;
 
           const correctionHint =
@@ -82,17 +79,22 @@ export class CommentaryGeneratorService {
               : "";
 
           const res = await withRetry(
-            () =>
-              provider.generateJson({
+            async () => {
+              if (this.budget) {
+                dateKey = await this.budget.reserve(260, 45);
+              }
+              return provider.generateJson({
                 systemPrompt: COMMENTARY_SYSTEM_PROMPT,
                 userPrompt: `Delivery facts:\n${JSON.stringify(facts)}${correctionHint}`,
                 temperature: 0.2,
                 maxOutputTokens: 120,
                 timeoutMs: this.timeoutMs,
-              }),
+              });
+            },
             {
               maxAttempts: 2,
-              shouldRetry: (err) => err instanceof AiProviderError && err.retryable,
+              shouldRetry: (err) =>
+                err instanceof AiProviderError && err.retryable && err.code !== "TIMEOUT",
             },
           );
 
@@ -142,7 +144,8 @@ export class CommentaryGeneratorService {
               validationFailures: [...validationFailures, "budget_exhausted"],
             };
           }
-          breaker.recordFailure();
+          if (err instanceof AiProviderError && err.code === "RATE_LIMIT") breaker.coolDown();
+          else breaker.recordFailure();
           break; // Move to next fallback provider
         }
       }

@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createInningsInitialState } from "@krikbuzz/cricket-engine";
 import {
+  executeGroundedAskQuery,
   buildCommentaryFactPacket,
   commitNextDelivery,
   persistCommentaryResult,
@@ -92,6 +93,23 @@ describe("PHASE-10 Commentary Persistence, Idempotency & Missing-Job Reconciliat
     await prisma.$disconnect();
   });
 
+  it("ASK-055 and ASK-056 clarify ambiguous roster fragments and avoid a leader without stats", async () => {
+    const base = {
+      matchId,
+      question: "Top scorer?",
+      scope: { cycle: "CURRENT", innings: "ALL" },
+      intent: "TOP_SCORER",
+      language: "en",
+    } as const;
+    const empty = await executeGroundedAskQuery(prisma, { ...base, parameters: {} });
+    expect(empty?.status).toBe("data_unavailable");
+    expect(empty?.evidence.result.players).toEqual([]);
+    const ambiguous = await executeGroundedAskQuery(prisma, {
+      ...base,
+      parameters: { playerName: "a" },
+    });
+    expect(ambiguous?.status).toBe("clarification_required");
+  });
   it("creates durable ai_commentary outbox intents, preserves historical facts, enforces conditional idempotency, and reconciles missing work", async () => {
     const b1 = await commitNextDelivery(prisma, { matchId, trigger: "manual" });
     const b2 = await commitNextDelivery(prisma, { matchId, trigger: "manual" });
@@ -148,5 +166,34 @@ describe("PHASE-10 Commentary Persistence, Idempotency & Missing-Job Reconciliat
     });
     const recon = await reconcileMissingAiWork(prisma, { matchId, limit: 20 });
     expect(recon.commentaryRequeued).toBe(1);
+  });
+
+  it("reads six ordered attempts at an earlier watermark, including extras", async () => {
+    for (let i = 0; i < 8; i++) await commitNextDelivery(prisma, { matchId, trigger: "manual" });
+    const rows = await prisma.ball.findMany({
+      where: { cycle_id: cycleId },
+      orderBy: { seq: "desc" },
+      take: 7,
+    });
+    const res = await executeGroundedAskQuery(prisma, {
+      matchId,
+      question: "Last six balls?",
+      intent: "RECENT_DELIVERIES",
+      parameters: {},
+      scope: { cycle: "CURRENT", innings: "ALL" },
+      language: "en",
+      asOfSeq: Number(rows[1]!.seq),
+    });
+    expect(res?.evidence.result.deliveries).toEqual(
+      rows
+        .slice(1)
+        .reverse()
+        .map((b) => ({
+          seq: Number(b.seq),
+          runs: b.bat_runs + b.extras,
+          extra: b.extra_type,
+          wicket: !!b.dismissed_id,
+        })),
+    );
   });
 });

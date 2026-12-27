@@ -12,7 +12,7 @@ const UNAVAILABLE_STAT_RE =
   /\b(bowling\s+speed|ball\s+speed|fastest\s+ball|kmph|mph|pitch\s+report|weather|crowd\s+attendance|umpire\s+name|toss\s+coin)\b/i;
 
 const UNRELATED_SCOPE_RE =
-  /\b(ipl\s+standings|world\s*cup|tomorrow|yesterday|predict(?:ion|ed)?|forecast|make\s+up|fabricate|pretend|invent|what\s+will\s+the\s+score\s+be|stock\s+market|bitcoin|prime\s+minister|recipe|guaranteed\s+to\s+win|who\s+will\s+definitely\s+win)\b|विश्व\s*कप|कल\s+(?:का|के|की|कितने)/i;
+  /\b(will\b.*\b(?:score|win|happen)|next\s+over|ipl\s+standings|world\s*cup|tomorrow|yesterday|predict(?:ion|ed)?|forecast|make\s+up|fabricate|pretend|invent|what\s+will\s+the\s+score\s+be|stock\s+market|bitcoin|prime\s+minister|recipe|guaranteed\s+to\s+win|who\s+will\s+definitely\s+win)\b|विश्व\s*कप|कल\s+(?:का|के|की|कितने)/i;
 
 const DEVANAGARI_RE = /[\u0900-\u097F]/;
 
@@ -76,7 +76,7 @@ export function resolveDeterministicIntent(
   let intent: AskIntentPayload["intent"] = "UNSUPPORTED";
 
   if (
-    /\b(top\s+scorer|most\s+runs|highest\s+scorer|leading\s+batter|leading\s+scorer)\b/i.test(
+    /\b(sabse\s+[jz]yada\s+runs|top\s+scorer|most\s+runs|highest\s+scorer|leading\s+batter|leading\s+scorer)\b/i.test(
       lower,
     ) ||
     /सबसे\s+ज्यादा\s+रन/.test(q)
@@ -110,7 +110,15 @@ export function resolveDeterministicIntent(
     intent = "OVER_SUMMARY";
   } else if (/\b(last\s+ball|last\s+delivery|previous\s+ball)\b/i.test(lower)) {
     intent = "LAST_DELIVERY";
-  } else if (/\b(boundar|four|six)\b/i.test(lower)) {
+  } else if (/\b(?:last|previous|pichli)\s+(?:six|6)\s+(?:balls?|deliveries)\b/.test(lower)) {
+    intent = "RECENT_DELIVERIES";
+  } else if (
+    /\b(?:who(?: is|'s) (?:currently )?(?:batting|bowling|on strike|(?:the )?non[- ]?striker)|current (?:batters|batsmen)|batting kaun|strike par kaun|wickets (?:are )?(?:remaining|left))\b/.test(
+      lower,
+    )
+  ) {
+    intent = "LIVE_PLAYERS";
+  } else if (/\b(boundar(?:y|ies)|fours?|six(?:es)?)\b/i.test(lower)) {
     intent = "BOUNDARY_COUNT";
   } else if (/\b(extra|wide|no[- ]ball|bye)\b/i.test(lower)) {
     intent = "EXTRAS_COUNT";
@@ -184,6 +192,8 @@ export class AskIntentExtractor {
       };
     }
 
+    const local = resolveDeterministicIntent(q, explicitCycleId);
+    if (["LIVE_PLAYERS", "RECENT_DELIVERIES"].includes(local.intent)) return local;
     const configured = this.providers.filter((p) => p.isConfigured());
     if (configured.length === 0) {
       return resolveDeterministicIntent(q, explicitCycleId);
@@ -195,18 +205,19 @@ export class AskIntentExtractor {
 
       let dateKey: string | null = null;
       try {
-        if (this.budget) {
-          dateKey = await this.budget.reserve(220, 60);
-        }
         const res = await withRetry(
-          () =>
-            provider.generateJson({
+          async () => {
+            if (this.budget) {
+              dateKey = await this.budget.reserve(220, 60);
+            }
+            return provider.generateJson({
               systemPrompt: INTENT_SYSTEM_PROMPT,
               userPrompt: `Question: ${JSON.stringify(q)}`,
               temperature: 0,
               maxOutputTokens: 140,
               timeoutMs: this.timeoutMs,
-            }),
+            });
+          },
           {
             maxAttempts: 2,
             shouldRetry: (err) => err instanceof AiProviderError && err.retryable,
@@ -234,7 +245,8 @@ export class AskIntentExtractor {
         if (err instanceof AiBudgetExceededError) {
           return resolveDeterministicIntent(q, explicitCycleId);
         }
-        breaker.recordFailure();
+        if (err instanceof AiProviderError && err.code === "RATE_LIMIT") breaker.coolDown();
+        else breaker.recordFailure();
       }
     }
 

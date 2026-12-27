@@ -237,6 +237,7 @@ jobs:
         run: |
           set -e
           NODE_ENV=development \
+          MODERATION_ALLOW_LOCAL_RULES=true \
           API_PORT=4000 \
           WEB_PORT=3000 \
           APP_URL=http://127.0.0.1:3000 \

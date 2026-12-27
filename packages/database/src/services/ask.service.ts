@@ -387,6 +387,93 @@ export async function executeGroundedAskQuery(
         };
       }
 
+      if (input.intent === "LIVE_PLAYERS") {
+        const snap = state.snapshot as {
+          innings?: number;
+          strikerId?: string;
+          nonStrikerId?: string;
+          bowlerId?: string;
+        } | null;
+        const striker = playerMap.get(snap?.strikerId ?? "")?.name;
+        const nonStriker = playerMap.get(snap?.nonStrikerId ?? "")?.name;
+        const bowler = playerMap.get(snap?.bowlerId ?? "")?.name;
+        if (
+          !activeInnings ||
+          activeInnings.status === "completed" ||
+          cycle.id !== state.cycle_id ||
+          snap?.innings !== activeInnings.innings_no ||
+          sourceSeq !== currentSeq ||
+          !striker ||
+          !nonStriker ||
+          !bowler
+        )
+          return {
+            status: "data_unavailable",
+            intent: input.intent,
+            answer: "No live batting pair is available for this innings.",
+            evidence: baseEvidence("getLivePlayers", {}),
+          };
+        const wicketsLeft = 10 - activeInnings.wickets;
+        return {
+          status: "answered",
+          intent: input.intent,
+          answer:
+            "Innings " +
+            activeInnings.innings_no +
+            ": " +
+            striker +
+            " is on strike, " +
+            nonStriker +
+            " is the non-striker and " +
+            bowler +
+            " is bowling. Wickets remaining: " +
+            wicketsLeft +
+            ".",
+          evidence: baseEvidence("getLivePlayers", {
+            striker,
+            nonStriker,
+            bowler,
+            wicketsLeft,
+            innings: activeInnings.innings_no,
+          }),
+        };
+      }
+      if (input.intent === "RECENT_DELIVERIES") {
+        const rows = await tx.ball.findMany({
+          where: {
+            cycle_id: cycle.id,
+            seq: { lte: BigInt(sourceSeq) },
+            ...(input.scope.innings === "ALL" ? {} : { innings: input.scope.innings }),
+          },
+          orderBy: { seq: "desc" },
+          take: 6,
+        });
+        const deliveries = rows.reverse().map((b) => ({
+          seq: toSafeNumber(b.seq, "seq"),
+          runs: b.bat_runs + b.extras,
+          extra: b.extra_type,
+          wicket: !!b.dismissed_id,
+        }));
+        return {
+          status: deliveries.length ? "answered" : "data_unavailable",
+          intent: input.intent,
+          answer: deliveries.length
+            ? deliveries
+                .map(
+                  (d) =>
+                    "#" +
+                    d.seq +
+                    ": " +
+                    d.runs +
+                    " run(s)" +
+                    (d.extra ? " " + d.extra : "") +
+                    (d.wicket ? " wicket" : ""),
+                )
+                .join(", ")
+            : "No deliveries recorded.",
+          evidence: baseEvidence("getRecentDeliveries", { deliveries }),
+        };
+      }
       if (input.intent === "LAST_DELIVERY") {
         const lastBall = await tx.ball.findFirst({
           where: { cycle_id: cycle.id, seq: { lte: BigInt(sourceSeq) } },
@@ -428,8 +515,14 @@ export async function executeGroundedAskQuery(
               orderBy: { over_no: "desc" },
               select: { over_no: true },
             })
-          )?.over_no ??
-          1;
+          )?.over_no;
+        if (!targetOver)
+          return {
+            status: "data_unavailable",
+            intent: input.intent,
+            answer: "No completed over yet.",
+            evidence: baseEvidence("getOverSummary", {}),
+          };
         const overBalls = await tx.ball.findMany({
           where: {
             cycle_id: cycle.id,

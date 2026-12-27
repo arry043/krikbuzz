@@ -130,3 +130,31 @@ describe("AI Moderation & Multilingual Normalization (MOD-01..MOD-15)", () => {
     );
   });
 });
+
+it.each([
+  "Buy now https://spam.example",
+  "ＦＲＥＥ bonus t.me/deals",
+  "अभी खरीदें www.spam.example",
+  "Join karo https://spam.example",
+])("MOD-028 rejects promotion %s", async (text) => {
+  const service = new ModerationService({ providers: [] });
+  expect(await service.moderateMessage(text)).toMatchObject({ allowed: false, category: "spam" });
+});
+it("fails closed without repeated fetches during 429 cooldown", async () => {
+  const fetcher = vi.fn(async () => new Response("", { status: 429 }));
+  vi.stubGlobal("fetch", fetcher);
+  try {
+    const provider = new GroqProvider("fixture");
+    const service = new ModerationService({
+      providers: [provider],
+      allowLocalRulesFallback: false,
+    });
+    for (const text of ["Nice shot", "What a catch"])
+      await expect(service.moderateMessage(text)).rejects.toBeInstanceOf(
+        ModerationUnavailableError,
+      );
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

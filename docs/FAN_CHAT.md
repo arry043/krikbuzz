@@ -11,3 +11,5 @@
 
 - `chat` — emitted via transactional outbox + Redis to both `api-a` and `api-b` only after PostgreSQL commit; deduplicated by `message.id`.
 - `chat_removed` — removes deleted message from connected clients immediately.
+
+Promotional language combined with a link is blocked before generation. Other links remain subject to moderation. After approval, the API serializes posts per match and author with a PostgreSQL transaction advisory lock. A case, whitespace, zero-width or Unicode compatibility variant of a post within ten seconds returns 422 MESSAGE_BLOCKED and logs a spam rejection. Failed attempts still consume rate capacity. Production requires MODERATION_ALLOW_LOCAL_RULES=false. During provider outages clean chat may return 503. Isolated tests may explicitly enable the less capable local rules.

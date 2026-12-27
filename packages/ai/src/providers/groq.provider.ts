@@ -52,7 +52,7 @@ export class GroqProvider implements AiStructuredProvider {
       });
 
       if (res.status === 429) {
-        throw new AiProviderError("groq", "RATE_LIMIT", "Groq rate limit exceeded.", true);
+        throw new AiProviderError("groq", "RATE_LIMIT", "Groq rate limit exceeded.", false);
       }
       if (!res.ok) {
         throw new AiProviderError(

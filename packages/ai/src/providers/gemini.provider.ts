@@ -50,7 +50,7 @@ export class GeminiProvider implements AiStructuredProvider {
       });
 
       if (res.status === 429) {
-        throw new AiProviderError("gemini", "RATE_LIMIT", "Gemini rate limit exceeded.", true);
+        throw new AiProviderError("gemini", "RATE_LIMIT", "Gemini rate limit exceeded.", false);
       }
       if (!res.ok) {
         throw new AiProviderError(

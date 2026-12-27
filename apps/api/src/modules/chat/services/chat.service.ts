@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { HttpStatus, Inject, Injectable } from "@nestjs/common";
 import type { Response } from "express";
 
-import { ModerationService, ModerationUnavailableError } from "@krikbuzz/ai";
+import { AiBudgetService, ModerationService, ModerationUnavailableError } from "@krikbuzz/ai";
 import type {
   ChatHistoryResponse,
   ChatMessage,
@@ -37,6 +37,7 @@ export class ChatService {
     @Inject(API_ENV_TOKEN) env: ApiEnv,
   ) {
     this.moderation = new ModerationService({
+      budget: new AiBudgetService(rateLimit.getRedisClient()),
       allowLocalRulesFallback: env.MODERATION_ALLOW_LOCAL_RULES,
     });
   }
@@ -116,6 +117,14 @@ export class ChatService {
       });
     } catch (err) {
       if (err instanceof ChatDomainError) {
+        if (err.code === "MESSAGE_BLOCKED")
+          await recordModerationOutcomeLog(this.db.prisma, {
+            matchId,
+            userId,
+            decision: "rejected",
+            category: "spam",
+            requestId,
+          });
         throw new AppApiException(err.statusCode, err.code as ErrorCode, err.message);
       }
       throw err;

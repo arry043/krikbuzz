@@ -1,4 +1,6 @@
 export type AskIntentType =
+  | "LIVE_PLAYERS"
+  | "RECENT_DELIVERIES"
   | "MATCH_SCORE"
   | "TOP_SCORER"
   | "TOP_WICKET_TAKER"

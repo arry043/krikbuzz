@@ -43,6 +43,9 @@ return { 1, count + 1, window }
 @Injectable()
 export class ChatRateLimitService implements OnModuleDestroy {
   private readonly redis: Redis;
+  getRedisClient(): Redis {
+    return this.redis;
+  }
   private readonly maxAttempts = 5;
   private readonly windowMs = 10_000;
 
