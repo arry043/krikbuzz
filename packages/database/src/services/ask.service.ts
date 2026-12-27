@@ -237,14 +237,15 @@ export async function executeGroundedAskQuery(
         const maxWickets = rows[0]!.wickets;
         const leaders = rows.filter((r) => r.wickets === maxWickets);
         const names = leaders.map((l) => playerMap.get(l.player_id)?.name ?? "Bowler");
+        const wicketUnit = maxWickets === 1 ? "wicket" : "wickets";
         const answer =
           leaders.length > 1
             ? input.language === "hi"
               ? `${names.join(" और ")} संयुक्त रूप से ${maxWickets} विकेटों के साथ शीर्ष पर हैं।`
-              : `${names.join(" and ")} share the lead with ${maxWickets} wickets each.`
+              : `${names.join(" and ")} share the lead with ${maxWickets} ${wicketUnit} each.`
             : input.language === "hi"
               ? `${names[0]} ${maxWickets} विकेटों (${leaders[0]!.conceded} रन) के साथ शीर्ष गेंदबाज़ हैं।`
-              : `${names[0]} leads the bowling with ${maxWickets} wickets for ${leaders[0]!.conceded} runs.`;
+              : `${names[0]} leads the bowling with ${maxWickets} ${wicketUnit} for ${leaders[0]!.conceded} runs.`;
         return {
           status: "answered",
           answer,

@@ -46,12 +46,16 @@ test.describe("PHASE-06 Complete Match Centre Journeys", () => {
     }
 
     await page.screenshot({ path: "docs/assets/phase-06/desktop-scorecard.png" });
+    const desktopAxe = await new AxeBuilder({ page }).analyze();
+    expect(desktopAxe.violations).toEqual([]);
 
     await page.setViewportSize({ width: 375, height: 812 });
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
     );
     expect(overflow).toBe(false);
+    const mobileAxe = await new AxeBuilder({ page }).analyze();
+    expect(mobileAxe.violations).toEqual([]);
     await page.screenshot({ path: "docs/assets/phase-06/mobile-scorecard.png" });
   });
 
