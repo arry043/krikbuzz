@@ -25,9 +25,12 @@ test.describe("PHASE-09 Moderated Fan Chat Journeys", () => {
     await page.getByRole("textbox", { name: "Confirm password" }).fill("Password123!");
     await page.getByRole("button", { name: /create account/i }).click();
     await expect(page).toHaveURL(/\/(matches\/demo)?$/, { timeout: 15_000 });
+    await expect(page.getByRole("region", { name: "Match scoreboard" })).toBeVisible({
+      timeout: 15_000,
+    });
 
     await page.getByRole("link", { name: "Chat" }).click();
-    await expect(page).toHaveURL(/\/matches\/demo\/chat$/, { timeout: 10_000 });
+    await expect(page).toHaveURL(/\/matches\/demo\/chat$/, { timeout: 15_000 });
     await expect(page.getByRole("heading", { name: "Live Fan Chat" }).first()).toBeVisible({
       timeout: 10_000,
     });

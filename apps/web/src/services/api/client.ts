@@ -60,7 +60,7 @@ function buildUrl(
 
 export function createApiClient(options: ApiClientOptions = {}) {
   const baseUrl = options.baseUrl ?? "";
-  const defaultTimeoutMs = options.timeoutMs ?? 8000;
+  const defaultTimeoutMs = options.timeoutMs ?? 15000;
   const fetchFn = options.fetchImpl ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
 
   async function request<TResponse = void>(config: RequestConfig<TResponse>): Promise<TResponse> {

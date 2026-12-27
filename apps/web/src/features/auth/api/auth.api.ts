@@ -16,7 +16,7 @@ import { useAuthStore } from "../stores/auth.store";
 let inflightRefresh: Promise<string | null> | null = null;
 
 const refreshOnlyClient = createApiClient({
-  timeoutMs: 8000,
+  timeoutMs: 15000,
 });
 
 export async function performSingleFlightRefresh(): Promise<string | null> {
@@ -70,7 +70,7 @@ export async function performSingleFlightRefresh(): Promise<string | null> {
 }
 
 export const authApiClient = createApiClient({
-  timeoutMs: 8000,
+  timeoutMs: 15000,
   getAccessToken: () => useAuthStore.getState().accessToken,
   onUnauthorizedRefresh: performSingleFlightRefresh,
 });
