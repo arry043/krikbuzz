@@ -278,3 +278,18 @@ Built as a TypeScript monorepo (Next.js, NestJS, Prisma/PostgreSQL, Redis, Docke
   public IPv4 (about USD 4.20), 80 GiB gp3 EBS, transfer and snapshots -
   estimated within the USD 100 credits with a thin margin. Actual
   balance must be read in Billing; keep alerts on and do not upgrade.
+
+## Independent QA update (27 December 2026, 16:02-16:15 IST)
+
+- QA report: `~/Desktop/ARRRY/Krikbuzz-QA/FINAL-QA-REPORT.md` on the Mac
+  (production `c55e4ae`/`c592978`, Chromium/Playwright, 14 viewports,
+  56 checks, zero overflow/console errors; cricket math reconciled).
+- Verdict: READY WITH KNOWN LIMITATIONS. Open defects QA-DEF-01 to 05:
+  Ask direct current-batter/bowler refusal, last-six-balls
+  misclassification, future final-score not refused, scorecard axe-core
+  landmark/heading violations, "1 wickets" grammar.
+- Evidence now exists: 32 screenshots (16 desktop + 16 mobile) and a
+  67-second 1080p demo recording under `~/Desktop/ARRRY/Krikbuzz-QA/`;
+  earlier "not captured" lines in this report are superseded by this
+  section. Physical-device push/PWA/voice and manual screen-reader
+  checks remain NOT RUN.

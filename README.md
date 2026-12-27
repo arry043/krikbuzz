@@ -173,7 +173,7 @@ Administrator accounts are provisioned privately via `npm run admin:create` (nev
   Gemini/Groq free-tier quota exhaustion on 27 Dec made AI commentary
   fallback-heavy (deterministic factual lines, scoring never blocked);
   moderation does not yet block spam/link or identical-repeat messages;
-  Ask last-6-balls returns only a generic refusal and a future final-score question is not refused; push/PWA/voice are
+  Ask direct current-batter/bowler and last-6-balls questions still fail and a future final-score question is not refused; push/PWA/voice are
   implemented but physical-device proof is BLOCKED pending a real device;
   both WebSocket hubs share one AWS host, so cross-host availability is
   not proven; 100,000-fan figures are estimates, not a tested claim.

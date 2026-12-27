@@ -200,8 +200,8 @@ separately.
 - Repo: https://github.com/arry043/krikbuzz
 - API: https://krikbuzz.arrry.in/api/health
 - WebSocket: wss://krikbuzz.arrry.in/ws?matchId=demo&since=0
-- Demo video: NOT recorded yet (script in item 16/18; Arif to record/host)
-- Screenshots: NOT captured yet (shot list in item 17)
+- Demo video: recorded in independent QA (`~/Desktop/ARRRY/Krikbuzz-QA/demo/Demo-Recording.mp4`, 1920x1080, 67s); Arif to host/upload if the portal asks
+- Screenshots: 32 captured in independent QA (16 desktop + 16 mobile, `~/Desktop/ARRRY/Krikbuzz-QA/screenshots/`)
 
 ## 14. Installation / run locally
 
@@ -242,8 +242,9 @@ per portal rules (Arif to confirm). Appendix below.
 
 ## 19. Known limitations
 
-Simulated data only; Ask last-6-balls returns only a generic refusal
-and a future final-score question is not refused; moderation spam/link
+Simulated data only; Ask direct current-batter/bowler questions and
+last-6-balls still fail (QA-DEF-01/02) and a future final-score
+question is not refused (QA-DEF-03); moderation spam/link
 and repeat messages not blocked; Gemini quota exhaustion made
 commentary fallback-heavy; push/PWA/voice device proof BLOCKED pending
 Arif; signed-out browser evidence and human release decision pending;
@@ -263,7 +264,7 @@ cost-optimized AI batching with quota dashboards.
 
 # Appendix: Demo Script, Screenshots, and Recording Plan
 
-Status: NOT recorded yet - Arif to record and host. Portal
+Status: recorded in independent QA (67s, 1080p) with 32 screenshots; Arif to host/upload if the portal asks. Portal
 video/screenshot rules are unknown; confirm length, hosting, count and
 format first. Default: one about-3-minute main recording, one
 60-second cut, 8-10 screenshots. No external upload has been made. Do
