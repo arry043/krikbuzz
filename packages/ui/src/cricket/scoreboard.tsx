@@ -379,8 +379,12 @@ export function ScoreHeader({
             />
             {chaseProgressPct !== null && !resultText ? (
               <div
-                className="w-full max-w-sm lg:ml-auto"
+                role="progressbar"
+                aria-valuenow={chaseProgressPct}
+                aria-valuemin={0}
+                aria-valuemax={100}
                 aria-label={`Chase progress ${chaseProgressPct}%`}
+                className="w-full max-w-sm lg:ml-auto"
               >
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--kb-pitch-hover)]">
                   <div
