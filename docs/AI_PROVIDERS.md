@@ -4,8 +4,9 @@
 
 `@krikbuzz/ai` provides a shared structured-JSON client abstraction (`AiStructuredProvider`) for:
 
-- **Primary**: `GeminiProvider` (`gemini-2.5-flash` via Google Gemini REST API)
-- **Secondary**: `GroqProvider` (`llama-3.1-8b-instant` via Groq OpenAI-compatible API)
+- **Primary**: `GeminiProvider` (`gemini-3.5-flash-lite` by default, override with `GEMINI_MODEL`, via Google Gemini REST API)
+- **Secondary**: `GroqProvider` (`openai/gpt-oss-20b` by default, override with `GROQ_MODEL`, via Groq OpenAI-compatible API)
+- **Moderation fallback**: local deterministic rules only when `MODERATION_ALLOW_LOCAL_RULES=true`; the default is `false` (fail closed)
 
 ## Resilience Controls
 

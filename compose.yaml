@@ -12,6 +12,7 @@ x-common-env: &common-env
   REDIS_URL: redis://redis:6379
 
 x-api-env: &api-env
+  MODERATION_ALLOW_LOCAL_RULES: ${MODERATION_ALLOW_LOCAL_RULES:-false}
   <<: *common-env
   API_PORT: 4000
   WEB_PORT: 3000
@@ -24,7 +25,9 @@ x-api-env: &api-env
   AUTH_RATE_LIMIT_MAX: ${AUTH_RATE_LIMIT_MAX:-10}
   AUTH_RATE_LIMIT_WINDOW_MS: ${AUTH_RATE_LIMIT_WINDOW_MS:-60000}
   GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
   GROQ_API_KEY: ${GROQ_API_KEY:-}
+  GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-20b}
   VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
   VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
   VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:notifications@krikbuzz.arrry.in}
@@ -221,10 +224,12 @@ services:
       <<: *common-env
       INSTANCE_ID: worker-1
       AI_PROVIDER: ${AI_PROVIDER:-gemini}
-      AI_MODEL: ${AI_MODEL:-gemini-2.5-flash}
+      AI_MODEL: ${AI_MODEL:-gemini-3.5-flash-lite}
       AI_TIMEOUT_MS: ${AI_TIMEOUT_MS:-8000}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-20b}
       VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
       VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:notifications@krikbuzz.arrry.in}
