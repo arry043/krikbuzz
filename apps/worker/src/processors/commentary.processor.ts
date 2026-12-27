@@ -16,6 +16,11 @@ export async function processCommentaryJob(
     return { status: "missing_ball", ballSeq: payload.ballSeq };
   }
 
+  const saved = await prisma.commentary.findUnique({
+    where: { ball_id: facts.ballId },
+    select: { status: true },
+  });
+  if (saved?.status === "ready") return { status: "ready", ballSeq: payload.ballSeq };
   const generated = await generator.generate(facts);
 
   await persistCommentaryResult(prisma, {

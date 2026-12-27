@@ -229,3 +229,36 @@ describe("PHASE-10 AI Commentary & Innings Summary Validation", () => {
     expect(fallbackSummary.highlights[0]?.ballSeqs).toEqual([42, 88, 104]);
   });
 });
+
+it("AI-023 retries a two-highlight response and resolves three original evidence links", async () => {
+  let attempts = 0;
+  const provider: AiStructuredProvider = {
+    name: "gemini",
+    isConfigured: () => true,
+    generateJson: async () => {
+      attempts++;
+      const parsedJson = {
+        schemaVersion: 1,
+        paragraph: "India posted 184/5 in 20 overs.",
+        highlights: SAMPLE_EVIDENCE.candidates
+          .slice(0, attempts === 1 ? 2 : 3)
+          .map((c) => ({ candidateId: c.candidateId, text: c.factText })),
+      };
+      return {
+        provider: "gemini",
+        model: "fixture",
+        latencyMs: 1,
+        parsedJson,
+        rawText: JSON.stringify(parsedJson),
+      };
+    },
+  };
+  const result = await new InningsSummaryGeneratorService(undefined, {
+    providers: [provider],
+  }).generate(SAMPLE_EVIDENCE);
+  expect(attempts).toBe(2);
+  expect(result.status).toBe("ready");
+  expect(result.highlights.map((h) => h.ballSeqs)).toEqual(
+    SAMPLE_EVIDENCE.candidates.map((c) => c.ballSeqs),
+  );
+});

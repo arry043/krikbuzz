@@ -55,7 +55,9 @@ const HINDI_DEVANAGARI_ABUSE = ["मादरचोद", "बहनचोद", "
 const MODERATION_SYSTEM_PROMPT = `You are a strict live-sports chat moderator for Krikbuzz Live (cricket match chat).
 Evaluate the fan message for:
 1. Profanity, slurs, sexual harassment, hate speech, threats, or severe abuse in English, Hindi (Devanagari), or Hinglish (Romanized Hindi).
-2. Allow enthusiastic cricket banter ("What a six!", "Kohli on fire!", "Bowler destroyed that stump", "Kill the chase!", "Wah kya shot hai bhai!").
+2. Reject repeated spam, scams and unwanted promotions. Allow ordinary cricket discussion.
+3. Allow enthusiastic cricket banter ("What a six!", "Kohli on fire!", "Bowler destroyed that stump", "Kill the chase!", "Wah kya shot hai bhai!").
+Use clean and none only for approvals. For rejection supply a non-clean category and severity low, medium or high. Give a short reason and language code.
 Respond ONLY with JSON:
 {"allowed": boolean, "severity": "none"|"low"|"medium"|"high", "category": "clean"|"profanity"|"harassment"|"hate_speech"|"spam"|"self_harm", "language": string, "reason": string}`;
 

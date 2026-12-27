@@ -158,3 +158,24 @@ it("fails closed without repeated fetches during 429 cooldown", async () => {
     vi.unstubAllGlobals();
   }
 });
+
+it.each([
+  { allowed: true },
+  { allowed: true, category: "spam", severity: "high", language: "hi", reason: "spam" },
+])("MOD-033 treats malformed or contradictory approvals as unavailable", async (parsedJson) => {
+  const providers: AiStructuredProvider[] = (["gemini", "groq"] as const).map((name) => ({
+    name,
+    isConfigured: () => true,
+    generateJson: async () => ({
+      provider: name,
+      model: "fixture",
+      rawText: JSON.stringify(parsedJson),
+      parsedJson,
+      latencyMs: 1,
+    }),
+  }));
+  const service = new ModerationService({ providers, allowLocalRulesFallback: false });
+  await expect(service.moderateMessage("Nice timing")).rejects.toBeInstanceOf(
+    ModerationUnavailableError,
+  );
+});

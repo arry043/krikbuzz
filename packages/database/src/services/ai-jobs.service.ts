@@ -195,13 +195,19 @@ export async function persistCommentaryResult(
   },
 ): Promise<{ updated: boolean }> {
   return prisma.$transaction(async (tx) => {
+    // Lock only during persistence. Generation has already finished outside this transaction.
+    await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${"commentary:" + params.ballId},0))`;
     const existing = await tx.commentary.findUnique({
       where: { ball_id: params.ballId },
       select: { id: true, status: true },
     });
 
     // Conditional persistence: never overwrite an already-accepted "ready" canonical line
-    if (existing && existing.status === "ready") {
+    if (
+      existing &&
+      (existing.status === "ready" ||
+        (existing.status === "fallback" && params.status === "fallback"))
+    ) {
       return { updated: false };
     }
 
@@ -466,11 +472,17 @@ export async function persistInningsSummaryResult(
   },
 ): Promise<{ updated: boolean }> {
   return prisma.$transaction(async (tx) => {
+    // Lock only during persistence. Generation has already finished outside this transaction.
+    await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${"inningsSummary:" + params.inningsId},0))`;
     const existing = await tx.inningsSummary.findUnique({
       where: { innings_id: params.inningsId },
       select: { id: true, status: true },
     });
-    if (existing && existing.status === "ready") {
+    if (
+      existing &&
+      (existing.status === "ready" ||
+        (existing.status === "fallback" && params.status === "fallback"))
+    ) {
       return { updated: false };
     }
 
@@ -504,7 +516,7 @@ export async function persistInningsSummaryResult(
     }
 
     await enqueueOutboxEvent(tx, {
-      eventKey: `innings_summary:${params.cycleUuid}:${params.innings}`,
+      eventKey: `innings_summary:${params.cycleUuid}:${params.innings}${existing?.status === "fallback" ? ":upgrade" : ""}`,
       destination: "realtime",
       matchId: params.matchId,
       cycleId: params.cycleUuid,

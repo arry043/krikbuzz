@@ -16,6 +16,11 @@ export async function processSummaryJob(
     return { status: "missing_innings", inningsId: payload.inningsId };
   }
 
+  const saved = await prisma.inningsSummary.findUnique({
+    where: { innings_id: payload.inningsId },
+    select: { status: true },
+  });
+  if (saved?.status === "ready") return { status: "ready", inningsId: payload.inningsId };
   const generated = await generator.generate(evidence);
 
   await persistInningsSummaryResult(prisma, {

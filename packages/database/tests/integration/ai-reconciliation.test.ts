@@ -4,6 +4,8 @@ import { createInningsInitialState } from "@krikbuzz/cricket-engine";
 import {
   executeGroundedAskQuery,
   buildCommentaryFactPacket,
+  buildInningsEvidenceFromDb,
+  persistInningsSummaryResult,
   commitNextDelivery,
   persistCommentaryResult,
   reconcileMissingAiWork,
@@ -196,4 +198,43 @@ describe("PHASE-10 Commentary Persistence, Idempotency & Missing-Job Reconciliat
         })),
     );
   });
+
+  it("AI-024 concurrent duplicate jobs publish one final innings summary", async () => {
+    const key = { cycle_id_innings_no: { cycle_id: cycleId, innings_no: 1 } };
+    let innings = await prisma.innings.findUniqueOrThrow({ where: key });
+    for (let i = 0; i < 200 && !innings.final_seq; i++) {
+      await commitNextDelivery(prisma, { matchId, trigger: "manual" });
+      innings = await prisma.innings.findUniqueOrThrow({ where: key });
+    }
+    expect(innings.final_seq).not.toBeNull();
+    const packet = await buildInningsEvidenceFromDb(prisma, innings.id);
+    const highlights = packet!.candidates
+      .slice(0, 3)
+      .map((c) => ({ text: c.factText, ballSeqs: c.ballSeqs }));
+    expect(highlights).toHaveLength(3);
+    const job = () =>
+      persistInningsSummaryResult(prisma, {
+        inningsId: innings.id,
+        matchId,
+        cycleUuid: cycleId,
+        cycleNo: 1,
+        innings: 1,
+        finalSeq: Number(innings.final_seq),
+        paragraph: "Recorded total " + innings.runs,
+        highlights,
+        evidence: { fixture: true },
+        status: "ready",
+        model: "fixture",
+        validator: "test",
+        attempts: 1,
+      });
+    const results = await Promise.all([job(), job(), job()]);
+    expect(results.filter((r) => r.updated)).toHaveLength(1);
+    expect(
+      await prisma.inningsSummary.count({ where: { innings_id: innings.id, status: "ready" } }),
+    ).toBe(1);
+    expect(
+      await prisma.outboxEvent.count({ where: { match_id: matchId, kind: "innings_summary" } }),
+    ).toBe(1);
+  }, 30000);
 });

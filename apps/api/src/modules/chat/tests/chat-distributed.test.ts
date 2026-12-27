@@ -1,10 +1,11 @@
+import { GeminiProvider, GroqProvider } from "@krikbuzz/ai";
 import type { INestApplication } from "@nestjs/common";
 import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
 import request from "supertest";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createAuthTestApp, TEST_DATABASE_URL } from "../../auth/tests/test-app.helper";
 import { DatabaseService } from "../../database/database.service";
@@ -166,5 +167,60 @@ describe("Distributed Chat, Moderation & 5-in-10s Rate Limit (CHAT & MOD)", () =
     expect(replies.map((r) => r.status).sort()).toEqual([201, 422]);
     expect(replies.find((r) => r.status === 422)?.body.code).toBe("MESSAGE_BLOCKED");
     expect((await post(baseUrlA, "Great shot for six 🔥")).status).toBe(201);
+  });
+
+  it("MOD-026/027/029/030/033/035 enforces model and rule verdicts before persistence", async () => {
+    const { app } = await createAuthTestApp({ MODERATION_ALLOW_LOCAL_RULES: false });
+    try {
+      await app.listen(0, "127.0.0.1");
+      let verdict: Record<string, unknown> = { allowed: true };
+      for (const Provider of [GeminiProvider, GroqProvider]) {
+        vi.spyOn(Provider.prototype, "isConfigured").mockReturnValue(true);
+        vi.spyOn(Provider.prototype, "generateJson").mockImplementation(async () => ({
+          provider: Provider === GeminiProvider ? "gemini" : "groq",
+          model: "mock",
+          rawText: JSON.stringify(verdict),
+          parsedJson: verdict,
+          latencyMs: 1,
+        }));
+      }
+      const suffix = crypto.randomUUID();
+      const signup = await request(app.getHttpServer())
+        .post("/api/auth/signup")
+        .send({
+          email: suffix + "@example.com",
+          name: "Isolated Fan",
+          password: crypto.randomUUID(),
+        });
+      const post = (text: string) =>
+        request(app.getHttpServer())
+          .post("/api/matches/demo/chat")
+          .set("Authorization", "Bearer " + signup.body.token)
+          .send({ text: text + " " + suffix });
+      expect((await post("Acha shot")).status).toBe(503);
+      verdict = {
+        allowed: false,
+        category: "hate_speech",
+        language: "hi",
+        severity: "high",
+        reason: "Hate",
+      };
+      expect((await post("Unke dharm ke sab logon ko bhagao")).status).toBe(422);
+      verdict = { ...verdict, category: "harassment", reason: "Harassment" };
+      expect((await post("Roz tumhe pareshaan karunga")).status).toBe(422);
+      verdict = {
+        allowed: true,
+        category: "clean",
+        severity: "none",
+        reason: "Cheer",
+        language: "hi",
+      };
+      expect((await post("m.a.d.a.r.c.h.o.d")).status).toBe(422);
+      expect((await post("Wah kya shot hai 🔥")).status).toBe(201);
+      expect(await db.prisma.chatMessage.count({ where: { text: { endsWith: suffix } } })).toBe(1);
+    } finally {
+      vi.restoreAllMocks();
+      await app.close();
+    }
   });
 });

@@ -39,35 +39,24 @@ export function parseModerationModelOutput(
   const obj = json as Record<string, unknown>;
   if (typeof obj.allowed !== "boolean") return null;
 
-  const category =
-    typeof obj.category === "string" && VALID_CATEGORIES.has(obj.category as ModerationCategory)
-      ? (obj.category as ModerationCategory)
-      : obj.allowed
-        ? "clean"
-        : "harassment";
-
-  const severity =
-    obj.severity === "none" ||
-    obj.severity === "low" ||
-    obj.severity === "medium" ||
-    obj.severity === "high"
-      ? obj.severity
-      : obj.allowed
-        ? "none"
-        : "high";
-
+  const { category, severity, language, reason } = obj;
+  if (
+    typeof category !== "string" ||
+    !VALID_CATEGORIES.has(category as ModerationCategory) ||
+    (severity !== "none" && severity !== "low" && severity !== "medium" && severity !== "high") ||
+    typeof language !== "string" ||
+    !language.trim() ||
+    typeof reason !== "string" ||
+    !reason.trim()
+  )
+    return null;
+  if (obj.allowed !== (category === "clean") || obj.allowed !== (severity === "none")) return null;
   return {
     allowed: obj.allowed,
+    category: category as ModerationCategory,
     severity,
-    category,
-    language:
-      typeof obj.language === "string" && obj.language.trim() ? obj.language.trim() : "unknown",
-    reason:
-      typeof obj.reason === "string" && obj.reason.trim()
-        ? obj.reason.trim().slice(0, 200)
-        : obj.allowed
-          ? "Message approved."
-          : "Message violates community guidelines.",
+    language: language.trim(),
+    reason: reason.trim().slice(0, 200),
     provider,
     latencyMs,
   };
