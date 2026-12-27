@@ -2,8 +2,17 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Ball } from "@krikbuzz/contracts";
+import {
+  ChevronDown,
+  ChevronRight,
+  MessageCircle,
+  Sparkles,
+  Target,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import {
   AppHeader,
   Badge,
@@ -19,6 +28,8 @@ import {
 } from "@krikbuzz/ui";
 
 import { AccountMenu } from "@/features/auth";
+import { MatchAskWidget } from "@/features/ask/components/match-ask-widget";
+import { MatchChatWidget } from "@/features/chat/components/match-chat-widget";
 import {
   fetchHistoricalSnapshot,
   type HistoricalSnapshotPayload,
@@ -31,6 +42,8 @@ import { useLiveMatch } from "../hooks/use-live-match";
 import { useLiveMatchStore } from "../stores/live-match.store";
 import { ConnectionBanner } from "./connection-banner";
 import { MatchNav } from "./match-nav";
+import { MobileBottomNav } from "./mobile-bottom-nav";
+import { MobileSheet } from "./mobile-sheet";
 import { StickyCompactBar } from "./sticky-compact-bar";
 
 function describeFactualDelivery(ball: Ball): string {
@@ -102,7 +115,19 @@ function LiveMatchContent({
   const reducedMotion = usePreferencesStore((s) => s.reducedMotion);
   const dataSaver = usePreferencesStore((s) => s.dataSaver);
   const [announcementsEnabled, setAnnouncementsEnabled] = useState(true);
+  const [mobileSheet, setMobileSheet] = useState<"ask" | "chat" | null>(null);
+  const [expandedOvers, setExpandedOvers] = useState<Record<string, boolean>>({});
+  const [isDesktop, setIsDesktop] = useState(false);
   const scoreHeaderRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia("(min-width: 1024px)");
+    setIsDesktop(mq.matches);
+    const handler = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, []);
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -170,8 +195,65 @@ function LiveMatchContent({
       ? `${match.battingTeam}, ${match.score.runs} for ${match.score.wickets} after ${match.score.overs} overs. ${describeFactualDelivery(latestBall)}`
       : "";
 
+  const firstInningsCard =
+    match?.innings === 2 ? scorecard?.innings.find((i) => i.innings === 1) : undefined;
+  const oppositionScore = firstInningsCard
+    ? `${firstInningsCard.team} ${firstInningsCard.score.runs}/${firstInningsCard.score.wickets} (${firstInningsCard.score.overs})`
+    : null;
+
+  const groupedOvers = useMemo(() => {
+    const groups: Array<{ key: string; innings: number; over: number; balls: Ball[] }> = [];
+    const byKey = new Map<string, { key: string; innings: number; over: number; balls: Ball[] }>();
+    for (const ball of recentBalls.slice(0, 24)) {
+      const key = `${ball.cycleId}-${ball.innings}-${ball.over}`;
+      let g = byKey.get(key);
+      if (!g) {
+        g = { key, innings: ball.innings, over: ball.over, balls: [] };
+        byKey.set(key, g);
+        groups.push(g);
+      }
+      g.balls.push(ball);
+    }
+    return groups;
+  }, [recentBalls]);
+
+  const headerActions = match ? (
+    <>
+      <button
+        type="button"
+        onClick={() => setAnnouncementsEnabled((v) => !v)}
+        aria-pressed={!announcementsEnabled}
+        aria-label={
+          announcementsEnabled
+            ? "Audio: pause live score announcements"
+            : "Muted: resume live score announcements"
+        }
+        title={
+          announcementsEnabled
+            ? "Pause live score announcements"
+            : "Resume live score announcements"
+        }
+        className="inline-flex min-h-[34px] items-center gap-1.5 rounded-[var(--kb-radius-sm)] border border-white/25 bg-white/10 px-2.5 text-xs font-semibold text-white hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-[var(--kb-marker)]"
+      >
+        {announcementsEnabled ? (
+          <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+        ) : (
+          <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
+        )}
+        <span className="hidden sm:inline">{announcementsEnabled ? "Audio" : "Muted"}</span>
+      </button>
+      <ShareSnapshotButton
+        matchId={matchId}
+        cycleId={match.cycleId}
+        seq={match.lastSeq}
+        title={match.title}
+        scoreLabel={`${match.score.runs}/${match.score.wickets} (${match.score.overs})`}
+      />
+    </>
+  ) : null;
+
   return (
-    <div className="min-h-screen bg-[var(--kb-paper)] text-[var(--kb-ink)]">
+    <div className="min-h-screen bg-[var(--kb-paper)] pb-16 text-[var(--kb-ink)] md:pb-0">
       {showMasthead ? (
         <>
           <AppHeader
@@ -230,12 +312,14 @@ function LiveMatchContent({
             runsNeeded={runsNeeded}
             ballsRemaining={ballsRemaining}
             requiredRunRate={match.requiredRunRate}
+            oppositionScore={oppositionScore}
             resultText={resultBanner}
             simulated={match.simulated}
             feedStatus={feedStatus}
             reducedMotion={reducedMotion}
             dataSaver={dataSaver}
             animateScore={!reducedMotion && !dataSaver}
+            actions={headerActions}
           />
         ) : (
           <section
@@ -251,7 +335,7 @@ function LiveMatchContent({
       </div>
 
       <PageContainer>
-        <main id="main-content" tabIndex={-1} className="space-y-6 py-6 focus:outline-none">
+        <main id="main-content" tabIndex={-1} className="space-y-5 py-4 sm:py-5 focus:outline-none">
           <h1 className="sr-only">Krikbuzz Live Match Centre</h1>
           {isHistoricalQuery ? (
             <div
@@ -291,16 +375,6 @@ function LiveMatchContent({
                 </Button>
               </div>
             </div>
-          ) : match ? (
-            <div className="flex justify-end">
-              <ShareSnapshotButton
-                matchId={matchId}
-                cycleId={match.cycleId}
-                seq={match.lastSeq}
-                title={match.title}
-                scoreLabel={`${match.score.runs}/${match.score.wickets} (${match.score.overs})`}
-              />
-            </div>
           ) : null}
           <ConnectionBanner
             feedStatus={feedStatus}
@@ -308,7 +382,6 @@ function LiveMatchContent({
             errorMessage={errorMessage}
             onRetry={onRetry}
             announcementsEnabled={announcementsEnabled}
-            onToggleAnnouncements={() => setAnnouncementsEnabled((v) => !v)}
             announcementText={announcementText}
           />
 
@@ -327,6 +400,39 @@ function LiveMatchContent({
                   Free Hit Next Delivery
                 </div>
               ) : null}
+
+              {/* Mobile 1-Tap Shortcut Row */}
+              <div aria-label="Quick match actions" className="grid grid-cols-3 gap-2 lg:hidden">
+                <button
+                  type="button"
+                  onClick={() => setMobileSheet("ask")}
+                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-[var(--kb-radius-sm)] border border-[var(--kb-rule)] bg-[var(--kb-sheet)] px-2 text-xs font-semibold text-[var(--kb-ink)] active:scale-[0.98] hover:border-[var(--kb-pitch)]"
+                >
+                  <Sparkles className="h-4 w-4 text-[var(--kb-pitch)]" aria-hidden="true" />
+                  <span>Ask AI</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileSheet("chat")}
+                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-[var(--kb-radius-sm)] border border-[var(--kb-rule)] bg-[var(--kb-sheet)] px-2 text-xs font-semibold text-[var(--kb-ink)] active:scale-[0.98] hover:border-[var(--kb-pitch)]"
+                >
+                  <MessageCircle className="h-4 w-4 text-[var(--kb-pitch)]" aria-hidden="true" />
+                  <span>Fan Chat</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    document.getElementById("predict-card")?.scrollIntoView({
+                      behavior: reducedMotion ? "auto" : "smooth",
+                      block: "center",
+                    });
+                  }}
+                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-[var(--kb-radius-sm)] border border-[var(--kb-rule)] bg-[var(--kb-sheet)] px-2 text-xs font-semibold text-[var(--kb-ink)] active:scale-[0.98] hover:border-[var(--kb-pitch)]"
+                >
+                  <Target className="h-4 w-4 text-[var(--kb-marker)]" aria-hidden="true" />
+                  <span>Predict</span>
+                </button>
+              </div>
 
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 {/* Main Column: Crease + Current Over + Recent Deliveries */}
@@ -404,8 +510,8 @@ function LiveMatchContent({
                   <section aria-label="Recent deliveries" className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <SectionHeader
-                        title="Live Ball Ledger"
-                        subtitle="Factual delivery sequence from PostgreSQL"
+                        title="Ball-by-Ball Updates"
+                        subtitle="Follow every delivery as it happens."
                       />
                       <Link
                         href={`/matches/${encodeURIComponent(matchId)}/commentary`}
@@ -414,45 +520,101 @@ function LiveMatchContent({
                         Full commentary →
                       </Link>
                     </div>
-                    {recentBalls.length > 0 ? (
-                      <ul className="divide-y divide-[var(--kb-rule)] border-y border-[var(--kb-rule)] bg-[var(--kb-sheet)]">
-                        {recentBalls.slice(0, 12).map((ball, idx) => (
-                          <li
-                            key={ball.seq}
-                            className={`flex items-start gap-3 px-3.5 py-2.5 ${
-                              idx === 0 ? "border-l-[3px] border-l-[var(--kb-marker)]" : ""
-                            }`}
-                          >
-                            <div className="shrink-0 pt-0.5">
-                              <span className="kb-tabular font-mono text-xs font-bold text-[var(--kb-ink-secondary)]">
-                                {ball.over - 1}.{ball.ball}
-                              </span>
+                    {groupedOvers.length > 0 ? (
+                      <div className="space-y-3">
+                        {groupedOvers.map((group, groupIdx) => {
+                          const isExpanded = groupIdx === 0 || Boolean(expandedOvers[group.key]);
+                          const overRuns = group.balls.reduce((sum, b) => sum + b.runs, 0);
+                          return (
+                            <div
+                              key={group.key}
+                              className="overflow-hidden rounded-[var(--kb-radius-md)] border border-[var(--kb-rule)] bg-[var(--kb-sheet)]"
+                            >
+                              {groupIdx === 0 ? (
+                                <div className="flex items-center justify-between border-b border-[var(--kb-rule)] bg-[var(--kb-paper)] px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-[var(--kb-ink)]">
+                                  <span>
+                                    Innings {group.innings} · Over {group.over}
+                                  </span>
+                                  <span className="kb-tabular text-[var(--kb-secondary)]">
+                                    {overRuns} run{overRuns === 1 ? "" : "s"}
+                                  </span>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setExpandedOvers((prev) => ({
+                                      ...prev,
+                                      [group.key]: !isExpanded,
+                                    }))
+                                  }
+                                  aria-expanded={isExpanded}
+                                  className="flex min-h-[40px] w-full items-center justify-between bg-[var(--kb-paper)] px-3.5 py-2 text-left text-xs font-bold uppercase tracking-wider text-[var(--kb-ink)] hover:bg-[var(--kb-wash)]/40"
+                                >
+                                  <span className="flex items-center gap-1.5">
+                                    {isExpanded ? (
+                                      <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                                    ) : (
+                                      <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                                    )}
+                                    Innings {group.innings} · Over {group.over}
+                                  </span>
+                                  <span className="kb-tabular text-[var(--kb-secondary)]">
+                                    {overRuns} run{overRuns === 1 ? "" : "s"} · {group.balls.length}{" "}
+                                    balls
+                                  </span>
+                                </button>
+                              )}
+
+                              {isExpanded ? (
+                                <ul className="divide-y divide-[var(--kb-rule)]">
+                                  {group.balls.map((ball, idx) => (
+                                    <li
+                                      key={ball.seq}
+                                      className={`flex items-start gap-3 px-3.5 py-2.5 ${
+                                        groupIdx === 0 && idx === 0
+                                          ? "border-l-[3px] border-l-[var(--kb-marker)]"
+                                          : ""
+                                      }`}
+                                    >
+                                      <div className="shrink-0 pt-0.5">
+                                        <span className="kb-tabular font-mono text-xs font-bold text-[var(--kb-ink-secondary)]">
+                                          {ball.over - 1}.{ball.ball}
+                                        </span>
+                                      </div>
+                                      <BallChip
+                                        ball={{
+                                          seq: ball.seq,
+                                          runs: ball.runs,
+                                          batRuns: ball.batRuns,
+                                          extras: ball.extras,
+                                          extraType: ball.extraType,
+                                          isLegal: ball.isLegal,
+                                          isWicket: ball.isWicket,
+                                          dismissalKind: ball.dismissal?.kind ?? null,
+                                        }}
+                                        highlightLatest={groupIdx === 0 && idx === 0}
+                                      />
+                                      <div className="min-w-0 flex-1">
+                                        <p className="text-sm font-medium text-[var(--kb-ink)]">
+                                          {describeFactualDelivery(ball)}
+                                        </p>
+                                        <p className="kb-tabular mt-0.5 text-xs text-[var(--kb-ink-secondary)]">
+                                          {ball.score.runs}/{ball.score.wickets} ({ball.score.overs}
+                                          )
+                                          <span className="ml-2 font-mono text-[11px] opacity-75">
+                                            · Ball #{ball.seq}
+                                          </span>
+                                        </p>
+                                      </div>
+                                    </li>
+                                  ))}
+                                </ul>
+                              ) : null}
                             </div>
-                            <BallChip
-                              ball={{
-                                seq: ball.seq,
-                                runs: ball.runs,
-                                batRuns: ball.batRuns,
-                                extras: ball.extras,
-                                extraType: ball.extraType,
-                                isLegal: ball.isLegal,
-                                isWicket: ball.isWicket,
-                                dismissalKind: ball.dismissal?.kind ?? null,
-                              }}
-                              highlightLatest={idx === 0}
-                            />
-                            <div className="min-w-0 flex-1">
-                              <p className="text-sm font-medium text-[var(--kb-ink)]">
-                                {describeFactualDelivery(ball)}
-                              </p>
-                              <p className="kb-tabular mt-0.5 font-mono text-xs text-[var(--kb-ink-secondary)]">
-                                Seq #{ball.seq} · {ball.score.runs}/{ball.score.wickets} (
-                                {ball.score.overs})
-                              </p>
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
+                          );
+                        })}
+                      </div>
                     ) : (
                       <EmptyState
                         title="No deliveries committed yet"
@@ -462,43 +624,52 @@ function LiveMatchContent({
                   </section>
                 </div>
 
-                {/* Right Contextual Rail: Prediction Widget, Partnership, Latest Wicket, Match Context */}
+                {/* Right Interactive Rail (~35%): Predictions, Ask AI, Fan Chat, Innings Summary, Latest Wicket, Links */}
                 <aside aria-label="Match context" className="space-y-4 lg:col-span-4">
-                  {isHistoricalQuery ? (
-                    <div className="rounded-[var(--kb-radius-md)] border border-[var(--kb-rule)] bg-[var(--kb-sheet)] p-4">
-                      <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[var(--kb-ink-secondary)]">
-                        Over Prediction
-                      </h2>
-                      <p className="mt-2 text-xs text-[var(--kb-secondary)]">
-                        Predictions are unavailable while viewing a historical snapshot. Return to
-                        live play to submit picks.
-                      </p>
-                    </div>
-                  ) : (
-                    <PredictionWidget matchId={matchId} />
-                  )}
+                  <div id="predict-card">
+                    {isHistoricalQuery ? (
+                      <div className="rounded-[var(--kb-radius-md)] border border-[var(--kb-rule)] bg-[var(--kb-sheet)] p-4">
+                        <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[var(--kb-ink-secondary)]">
+                          Over Prediction
+                        </h2>
+                        <p className="mt-2 text-xs text-[var(--kb-secondary)]">
+                          Predictions are unavailable while viewing a historical snapshot. Return to
+                          live play to submit picks.
+                        </p>
+                      </div>
+                    ) : (
+                      <PredictionWidget matchId={matchId} />
+                    )}
+                  </div>
+
+                  {isDesktop ? <MatchAskWidget matchId={matchId} /> : null}
+                  {isDesktop ? <MatchChatWidget matchId={matchId} /> : null}
+
                   <div className="rounded-[var(--kb-radius-md)] border border-[var(--kb-rule)] bg-[var(--kb-sheet)] p-4">
                     <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[var(--kb-ink-secondary)]">
                       Innings Summary
                     </h2>
-                    {currentInningsCard ? (
-                      <div className="mt-2 space-y-1 text-sm">
-                        <p className="font-semibold text-[var(--kb-ink)]">
-                          {currentInningsCard.team} · {currentInningsCard.score.runs}/
-                          {currentInningsCard.score.wickets} ({currentInningsCard.score.overs} ov)
-                        </p>
+                    <div className="mt-2 space-y-1 text-sm">
+                      <p className="kb-tabular font-semibold text-[var(--kb-ink)]">
+                        {match.battingTeam} · {match.score.runs}/{match.score.wickets} (
+                        {match.score.overs} ov)
+                      </p>
+                      {currentInningsCard ? (
                         <p className="text-xs text-[var(--kb-ink-secondary)]">
                           Extras: {currentInningsCard.extras.total} (b{" "}
                           {currentInningsCard.extras.byes}, lb {currentInningsCard.extras.legByes},
                           w {currentInningsCard.extras.wides}, nb{" "}
                           {currentInningsCard.extras.noBalls})
+                          {currentInningsCard.score.legalBalls !== match.score.legalBalls
+                            ? ` · Through ${currentInningsCard.score.overs} ov`
+                            : ""}
                         </p>
-                      </div>
-                    ) : (
-                      <p className="mt-2 text-sm text-[var(--kb-ink-secondary)]">
-                        Innings summary updates as deliveries arrive.
-                      </p>
-                    )}
+                      ) : (
+                        <p className="text-xs text-[var(--kb-ink-secondary)]">
+                          Extras update as deliveries are recorded.
+                        </p>
+                      )}
+                    </div>
                   </div>
 
                   <div className="rounded-[var(--kb-radius-md)] border border-[var(--kb-rule)] bg-[var(--kb-sheet)] p-4">
@@ -550,7 +721,7 @@ function LiveMatchContent({
                         href="/matches"
                         className="inline-flex min-h-[40px] items-center justify-between rounded-[var(--kb-radius-sm)] border border-[var(--kb-rule)] px-3 text-sm font-semibold text-[var(--kb-ink)] hover:bg-[var(--kb-paper)]"
                       >
-                        <span>All Matches &amp; Completed Cycles</span>
+                        <span>All Matches &amp; Recent Matches</span>
                         <span aria-hidden="true">→</span>
                       </Link>
                     </div>
@@ -561,6 +732,43 @@ function LiveMatchContent({
           ) : null}
         </main>
       </PageContainer>
+
+      <MobileBottomNav
+        matchId={matchId}
+        activeSheet={mobileSheet}
+        onOpenAsk={() => setMobileSheet((s) => (s === "ask" ? null : "ask"))}
+        onOpenChat={() => setMobileSheet((s) => (s === "chat" ? null : "chat"))}
+      />
+
+      {!isDesktop ? (
+        <>
+          <MobileSheet
+            open={mobileSheet === "ask"}
+            onClose={() => setMobileSheet(null)}
+            title="Ask AI"
+            subtitle={
+              match
+                ? `${match.battingTeam} ${match.score.runs}/${match.score.wickets} (${match.score.overs} ov)`
+                : undefined
+            }
+          >
+            <MatchAskWidget matchId={matchId} compact onExpandClick={() => setMobileSheet(null)} />
+          </MobileSheet>
+
+          <MobileSheet
+            open={mobileSheet === "chat"}
+            onClose={() => setMobileSheet(null)}
+            title="Fan Chat"
+            subtitle={
+              match
+                ? `${match.battingTeam} ${match.score.runs}/${match.score.wickets} (${match.score.overs} ov)`
+                : undefined
+            }
+          >
+            <MatchChatWidget matchId={matchId} compact onExpandClick={() => setMobileSheet(null)} />
+          </MobileSheet>
+        </>
+      ) : null}
     </div>
   );
 }

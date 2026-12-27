@@ -164,18 +164,45 @@ export function LeaderboardView({ matchId }: { matchId: string }) {
               <tbody className="divide-y divide-[var(--kb-rule)]">
                 {data.leaderboard.map((row) => {
                   const isMe = user?.id === row.userId;
+                  const initials = row.name
+                    .trim()
+                    .split(/\s+/)
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .map((p) => p[0]?.toUpperCase() ?? "")
+                    .join("");
+                  const rankBadgeClass =
+                    row.rank === 1
+                      ? "border-[#D4AF37]/50 bg-[#FFF8DC] text-[#7A5C00]"
+                      : row.rank === 2
+                        ? "border-[#94A3B8]/50 bg-[#F1F5F9] text-[#334155]"
+                        : row.rank === 3
+                          ? "border-[#CD7F32]/50 bg-[#FDF2E9] text-[#7C3F0E]"
+                          : "border-[var(--kb-rule)] bg-[var(--kb-paper)] text-[var(--kb-pitch)]";
                   return (
                     <tr key={row.userId} className={isMe ? "bg-[var(--kb-wash)]" : ""}>
-                      <td className="px-4 py-3 font-display text-lg font-bold tabular-nums text-[var(--kb-pitch)]">
-                        #{row.rank}
+                      <td className="px-4 py-3">
+                        <span
+                          className={`inline-flex min-w-[34px] items-center justify-center rounded border px-2 py-0.5 font-display text-sm font-bold tabular-nums ${rankBadgeClass}`}
+                        >
+                          #{row.rank}
+                        </span>
                       </td>
                       <td className="px-4 py-3 font-semibold text-[var(--kb-ink)]">
-                        {row.name}
-                        {isMe ? (
-                          <Badge tone="neutral" className="ml-2">
-                            You
-                          </Badge>
-                        ) : null}
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            aria-hidden="true"
+                            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--kb-pitch)] text-[11px] font-bold text-white"
+                          >
+                            {initials || "?"}
+                          </span>
+                          <span>{row.name}</span>
+                          {isMe ? (
+                            <Badge tone="neutral" className="ml-1">
+                              You
+                            </Badge>
+                          ) : null}
+                        </div>
                       </td>
                       <td className="px-3 py-3 text-right font-bold tabular-nums">{row.points}</td>
                       <td className="px-3 py-3 text-right tabular-nums">{row.exact}</td>

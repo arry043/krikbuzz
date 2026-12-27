@@ -283,6 +283,7 @@ export interface ScoreHeaderProps {
   runsNeeded?: number | null;
   ballsRemaining?: number | null;
   requiredRunRate?: number | null;
+  oppositionScore?: string | null;
   resultText?: string | null;
   simulated?: boolean;
   feedStatus: LiveFeedStatus;
@@ -291,11 +292,13 @@ export interface ScoreHeaderProps {
   reducedMotion?: boolean;
   dataSaver?: boolean;
   animateScore?: boolean;
+  actions?: React.ReactNode;
   className?: string;
 }
 
 /**
  * Uninterrupted Pitch Green scoreboard band (DESIGN.md V2.0).
+ * Responsive high-density two-zone desktop layout + compact mobile header.
  */
 export function ScoreHeader({
   fixtureTitle,
@@ -308,6 +311,7 @@ export function ScoreHeader({
   runsNeeded,
   ballsRemaining,
   requiredRunRate,
+  oppositionScore,
   resultText,
   simulated = true,
   feedStatus,
@@ -316,47 +320,87 @@ export function ScoreHeader({
   reducedMotion,
   dataSaver,
   animateScore = false,
+  actions,
   className,
 }: ScoreHeaderProps) {
+  const chaseProgressPct =
+    target !== null && target !== undefined && target > 0
+      ? Math.min(100, Math.max(0, Math.round((runs / target) * 100)))
+      : null;
+
   return (
     <section
       aria-label="Match scoreboard"
       className={cn(
-        "rounded-none bg-[var(--kb-pitch)] px-4 py-4 text-[var(--kb-on-pitch)] sm:px-6 sm:py-5",
+        "rounded-none bg-[var(--kb-pitch)] px-4 py-3 text-[var(--kb-on-pitch)] sm:px-6 sm:py-4",
         className,
       )}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--kb-on-pitch-muted)]">
-          <span>{fixtureTitle}</span>
-          <span aria-hidden="true">·</span>
-          <MatchStatus simulated={simulated} />
+      <div className="mx-auto max-w-[1440px]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--kb-on-pitch-muted)]">
+            <span>{fixtureTitle}</span>
+            <span aria-hidden="true">·</span>
+            <MatchStatus simulated={simulated} />
+          </div>
+          <ConnectionIndicator
+            status={feedStatus}
+            savedAtLabel={savedAtLabel}
+            replayLabel={replayLabel}
+            reducedMotion={reducedMotion}
+            dataSaver={dataSaver}
+            onPitch
+          />
         </div>
-        <ConnectionIndicator
-          status={feedStatus}
-          savedAtLabel={savedAtLabel}
-          replayLabel={replayLabel}
-          reducedMotion={reducedMotion}
-          dataSaver={dataSaver}
-          onPitch
-        />
-      </div>
 
-      <div className="mt-3 space-y-1">
-        <TeamLabel team={battingTeam} onPitch />
-        <TeamScore runs={runs} wickets={wickets} overs={overs} animate={animateScore} />
-      </div>
+        <div className="mt-2.5 grid grid-cols-1 gap-3 lg:grid-cols-12 lg:items-end lg:gap-6">
+          {/* Left: Primary Team + Score + Opposition Summary */}
+          <div className="space-y-0.5 lg:col-span-7">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <TeamLabel team={battingTeam} onPitch />
+              {oppositionScore ? (
+                <span className="kb-tabular text-xs font-semibold text-[var(--kb-on-pitch-muted)]">
+                  1st Inn: {oppositionScore}
+                </span>
+              ) : null}
+            </div>
+            <TeamScore runs={runs} wickets={wickets} overs={overs} animate={animateScore} />
+          </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--kb-pitch-hover)] pt-2.5">
-        <RunRateDisplay rate={runRate} onPitch />
-        {target !== null && target !== undefined ? <TargetDisplay target={target} onPitch /> : null}
-        <ChaseEquation
-          battingTeam={battingTeam}
-          runsNeeded={runsNeeded}
-          ballsRemaining={ballsRemaining}
-          requiredRunRate={requiredRunRate}
-          resultText={resultText}
-        />
+          {/* Right: Match Situation, Chase Progress & Integrated Utility Actions */}
+          <div className="flex flex-col gap-2 border-t border-[var(--kb-pitch-hover)] pt-2 lg:col-span-5 lg:items-end lg:border-t-0 lg:pt-0">
+            <ChaseEquation
+              battingTeam={battingTeam}
+              runsNeeded={runsNeeded}
+              ballsRemaining={ballsRemaining}
+              requiredRunRate={requiredRunRate}
+              resultText={resultText}
+              className="lg:text-right"
+            />
+            {chaseProgressPct !== null && !resultText ? (
+              <div
+                className="w-full max-w-sm lg:ml-auto"
+                aria-label={`Chase progress ${chaseProgressPct}%`}
+              >
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--kb-pitch-hover)]">
+                  <div
+                    className="h-full rounded-full bg-[var(--kb-marker)] transition-[width] duration-200"
+                    style={{ width: `${chaseProgressPct}%` }}
+                  />
+                </div>
+              </div>
+            ) : null}
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 lg:justify-end">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <RunRateDisplay rate={runRate} onPitch />
+                {target !== null && target !== undefined ? (
+                  <TargetDisplay target={target} onPitch />
+                ) : null}
+              </div>
+              {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

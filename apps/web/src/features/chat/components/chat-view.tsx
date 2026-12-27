@@ -11,15 +11,12 @@ import {
   removeChatMessageAdminApi,
   reportChatMessageApi,
 } from "@/features/live-match/api/chat.api";
-import { useLiveMatch } from "@/features/live-match/hooks/use-live-match";
 import { useLiveMatchStore } from "@/features/live-match/stores/live-match.store";
 import { ApiClientError } from "@/services/api/errors";
 
 const QUICK_EMOJIS = ["🏏", "🔥", "👏", "🎯", "😮", "🎉"];
 
 export function ChatView({ matchId }: { matchId: string }) {
-  useLiveMatch(matchId);
-
   const { user, isAuthenticated, accessToken } = useAuth();
   const chatMessages = useLiveMatchStore((s) => s.chatMessages);
   const setChatMessages = useLiveMatchStore((s) => s.setChatMessages);
@@ -188,7 +185,7 @@ export function ChatView({ matchId }: { matchId: string }) {
         <div className="mx-auto max-w-3xl space-y-4">
           <SectionHeader
             title="Live Fan Chat"
-            subtitle="Moderated match-day discussion synced across all connected hubs."
+            subtitle="Join the live conversation."
             action={
               <Badge tone={feedStatus === "live" ? "live" : "neutral"}>
                 {feedStatus === "live" ? "Live" : feedStatus}

@@ -32,7 +32,7 @@ export function InsightsView({ matchId }: { matchId: string }) {
   const [insights, setInsights] = useState<MatchInsightsPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [showTables, setShowTables] = useState(true);
+  const [showTables, setShowTables] = useState(false);
 
   const reqGenRef = useRef(0);
 
@@ -124,13 +124,9 @@ export function InsightsView({ matchId }: { matchId: string }) {
       {/* Header & Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--kb-rule)] pb-4">
         <div>
-          <p className="kb-type-label text-[var(--kb-secondary)]">
-            Match Insights · Deterministic Ledger Analytics
-          </p>
+          <p className="kb-type-label text-[var(--kb-secondary)]">Match Insights</p>
           <h1 className="font-[family-name:var(--kb-font-display)] text-2xl font-bold tracking-tight text-[var(--kb-ink)]">
-            {isHistoricalMode
-              ? `Historical Replay · Ball #${selectedSeq}`
-              : "Analytics, Replay & Turning Points"}
+            {isHistoricalMode ? `Match Replay · Ball #${selectedSeq}` : "Match Insights & Replay"}
           </h1>
         </div>
 
