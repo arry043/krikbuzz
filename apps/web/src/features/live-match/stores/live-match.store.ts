@@ -42,6 +42,11 @@ export interface LiveMatchStoreState {
   leaderboardRevision: number;
   predictionVersion: number;
   chatMessages: ChatMessage[];
+  chatMatchId: string | null;
+  chatNextCursor: string | null;
+  chatHasMore: boolean;
+  setChatPage: (matchId: string, messages: ChatMessage[], nextCursor: string | null) => void;
+  prependChatMessages: (messages: ChatMessage[], nextCursor: string | null) => void;
   commentaryOverrides: Record<number, { line: string; status: "pending" | "ready" }>;
   inningsSummaries: Record<string, InningsSummaryResponse>;
   errorMessage: string | null;
@@ -91,6 +96,9 @@ export const useLiveMatchStore = create<LiveMatchStoreState>((set) => ({
   leaderboardRevision: 0,
   predictionVersion: 0,
   chatMessages: [],
+  chatMatchId: null,
+  chatNextCursor: null,
+  chatHasMore: false,
   commentaryOverrides: {},
   inningsSummaries: {},
   errorMessage: null,
@@ -226,13 +234,32 @@ export const useLiveMatchStore = create<LiveMatchStoreState>((set) => ({
 
   setChatMessages: (chatMessages) => set({ chatMessages }),
 
+  setChatPage: (chatMatchId, chatMessages, chatNextCursor) =>
+    set({
+      chatMatchId,
+      chatMessages,
+      chatNextCursor,
+      chatHasMore: chatNextCursor !== null,
+    }),
+
+  prependChatMessages: (older, chatNextCursor) =>
+    set((state) => {
+      const existingIds = new Set(state.chatMessages.map((m) => m.id));
+      const uniqueOlder = older.filter((m) => !existingIds.has(m.id));
+      return {
+        chatMessages: [...uniqueOlder, ...state.chatMessages].slice(-300),
+        chatNextCursor,
+        chatHasMore: chatNextCursor !== null,
+      };
+    }),
+
   applyChatEvent: (message) =>
     set((state) => {
       if (state.chatMessages.some((m) => m.id === message.id)) {
         return state;
       }
       return {
-        chatMessages: [...state.chatMessages, message].slice(-200),
+        chatMessages: [...state.chatMessages, message].slice(-300),
       };
     }),
 

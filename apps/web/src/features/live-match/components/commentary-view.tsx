@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, Loader2 } from "lucide-react";
 import { Badge, BallChip, Button, EmptyState, PageContainer, SectionHeader } from "@krikbuzz/ui";
 
 import {
@@ -48,6 +49,8 @@ export function CommentaryView({ matchId }: { matchId: string }) {
 
   const isNearTopRef = useRef(true);
   const lastLoadedSeqRef = useRef(0);
+  const loadMoreSentinelRef = useRef<HTMLDivElement | null>(null);
+  const inFlightCursorRef = useRef<number | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -80,7 +83,7 @@ export function CommentaryView({ matchId }: { matchId: string }) {
             cycleId: selectedCycleId,
             innings: selectedInnings,
             filter,
-            limit: 40,
+            limit: 25,
           },
           signal,
         );
@@ -176,8 +179,9 @@ export function CommentaryView({ matchId }: { matchId: string }) {
     }
   }, [appliedSeq, recentBalls, selectedCycleId, selectedInnings, filter, liveMatch]);
 
-  const loadOlder = async () => {
-    if (!nextCursor || loadingMore) return;
+  const loadOlder = useCallback(async () => {
+    if (!nextCursor || loadingMore || inFlightCursorRef.current === nextCursor) return;
+    inFlightCursorRef.current = nextCursor;
     setLoadingMore(true);
     try {
       const res = await fetchMatchCommentaryApi(matchId, {
@@ -185,7 +189,7 @@ export function CommentaryView({ matchId }: { matchId: string }) {
         innings: selectedInnings,
         filter,
         cursor: nextCursor,
-        limit: 40,
+        limit: 25,
       });
       setItems((prev) => {
         const seen = new Set(prev.map((p) => p.seq));
@@ -194,9 +198,25 @@ export function CommentaryView({ matchId }: { matchId: string }) {
       setNextCursor(res.nextCursor);
       setHasMore(res.hasMore);
     } finally {
+      inFlightCursorRef.current = null;
       setLoadingMore(false);
     }
-  };
+  }, [filter, loadingMore, matchId, nextCursor, selectedCycleId, selectedInnings]);
+
+  useEffect(() => {
+    const el = loadMoreSentinelRef.current;
+    if (!el || !hasMore || loading || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          void loadOlder();
+        }
+      },
+      { rootMargin: "240px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasMore, loading, loadOlder]);
 
   // Group deliveries by (innings, over)
   const overGroups = useMemo(() => {
@@ -417,9 +437,19 @@ export function CommentaryView({ matchId }: { matchId: string }) {
           })}
 
           {hasMore ? (
-            <div className="flex justify-center">
-              <Button variant="secondary" onClick={loadOlder} disabled={loadingMore}>
-                {loadingMore ? "Loading older deliveries…" : "Load older deliveries"}
+            <div ref={loadMoreSentinelRef} className="flex justify-center pt-1">
+              <Button
+                variant="secondary"
+                onClick={() => void loadOlder()}
+                disabled={loadingMore}
+                className="min-h-[40px] px-4 text-sm"
+              >
+                {loadingMore ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                )}
+                <span>{loadingMore ? "Loading older deliveries…" : "Load older deliveries"}</span>
               </Button>
             </div>
           ) : null}

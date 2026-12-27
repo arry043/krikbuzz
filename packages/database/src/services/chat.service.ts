@@ -156,18 +156,32 @@ export async function listChatMessages(
   });
   if (!match) return null;
 
-  const take = Math.min(Math.max(params.limit ?? 50, 1), 100);
+  const take = Math.min(Math.max(params.limit ?? 30, 1), 100);
   let cursorDate: Date | undefined;
+  let cursorId: string | undefined;
   if (params.before) {
-    const parsed = new Date(params.before);
-    if (!Number.isNaN(parsed.getTime())) {
-      cursorDate = parsed;
+    const pipeIdx = params.before.indexOf("|");
+    if (pipeIdx > 0) {
+      const parsed = new Date(params.before.slice(0, pipeIdx));
+      const maybeId = params.before.slice(pipeIdx + 1);
+      if (!Number.isNaN(parsed.getTime()) && maybeId) {
+        cursorDate = parsed;
+        cursorId = maybeId;
+      }
     } else {
-      const refMsg = await prisma.chatMessage.findUnique({
-        where: { id: params.before },
-        select: { created_at: true },
-      });
-      if (refMsg) cursorDate = refMsg.created_at;
+      const parsed = new Date(params.before);
+      if (!Number.isNaN(parsed.getTime())) {
+        cursorDate = parsed;
+      } else {
+        const refMsg = await prisma.chatMessage.findUnique({
+          where: { id: params.before },
+          select: { id: true, created_at: true },
+        });
+        if (refMsg) {
+          cursorDate = refMsg.created_at;
+          cursorId = refMsg.id;
+        }
+      }
     }
   }
 
@@ -175,7 +189,16 @@ export async function listChatMessages(
     where: {
       match_id: params.matchId,
       removed_at: null,
-      ...(cursorDate ? { created_at: { lt: cursorDate } } : {}),
+      ...(cursorDate
+        ? cursorId
+          ? {
+              OR: [
+                { created_at: { lt: cursorDate } },
+                { created_at: cursorDate, id: { lt: cursorId } },
+              ],
+            }
+          : { created_at: { lt: cursorDate } }
+        : {}),
     },
     orderBy: [{ created_at: "desc" }, { id: "desc" }],
     take: take + 1,
@@ -202,7 +225,7 @@ export async function listChatMessages(
       text: r.text,
       createdAt: r.created_at.toISOString(),
     })),
-    nextCursor: hasMore && oldest ? oldest.created_at.toISOString() : null,
+    nextCursor: hasMore && oldest ? `${oldest.created_at.toISOString()}|${oldest.id}` : null,
   };
 }
 

@@ -1,28 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDown, Expand, Flag, MessageCircle, Send, Smile } from "lucide-react";
-import { Button } from "@krikbuzz/ui";
+import { useState } from "react";
+import { ArrowDown, Expand, Flag, Loader2, MessageCircle, Send, Smile } from "lucide-react";
+import { Button, LiveLamp } from "@krikbuzz/ui";
 
 import { useAuth } from "@/features/auth";
-import {
-  fetchChatHistoryApi,
-  postChatMessageApi,
-  reportChatMessageApi,
-} from "@/features/live-match/api/chat.api";
-import { useLiveMatchStore } from "@/features/live-match/stores/live-match.store";
-import { ApiClientError } from "@/services/api/errors";
+import { usePaginatedChat } from "../hooks/use-paginated-chat";
+import { extractInitials, getAvatarColor, shouldGroupWithPrevious } from "../utils/chat-ui";
 
 const QUICK_EMOJIS = ["🏏", "🔥", "👏", "🎯", "😮", "🎉"];
-const draftByMatch = new Map<string, string>();
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
-  return `${parts[0]![0]}${parts[parts.length - 1]![0]}`.toUpperCase();
-}
 
 export interface MatchChatWidgetProps {
   matchId: string;
@@ -35,134 +22,31 @@ export interface MatchChatWidgetProps {
  */
 export function MatchChatWidget({ matchId, compact = false, onExpandClick }: MatchChatWidgetProps) {
   const { user, isAuthenticated, accessToken } = useAuth();
-  const chatMessages = useLiveMatchStore((s) => s.chatMessages);
-  const setChatMessages = useLiveMatchStore((s) => s.setChatMessages);
-  const applyChatEvent = useLiveMatchStore((s) => s.applyChatEvent);
-  const feedStatus = useLiveMatchStore((s) => s.feedStatus);
-
-  const [loading, setLoading] = useState(chatMessages.length === 0);
-  const [text, setText] = useState(() => draftByMatch.get(matchId) ?? "");
-  const [sending, setSending] = useState(false);
-  const [banner, setBanner] = useState<string | null>(null);
-  const [cooldownSec, setCooldownSec] = useState(0);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
-  const [atBottom, setAtBottom] = useState(true);
+  const [isComposing, setIsComposing] = useState(false);
 
-  const listRef = useRef<HTMLDivElement | null>(null);
-  const prevLenRef = useRef(chatMessages.length);
-
-  useEffect(() => {
-    draftByMatch.set(matchId, text);
-  }, [matchId, text]);
-
-  const loadHistory = useCallback(
-    async (signal?: AbortSignal) => {
-      if (useLiveMatchStore.getState().chatMessages.length > 0) {
-        setLoading(false);
-        return;
-      }
-      setLoading(true);
-      try {
-        const res = await fetchChatHistoryApi(matchId, { limit: 40 }, signal);
-        setChatMessages(res.messages);
-        prevLenRef.current = res.messages.length;
-      } catch (err) {
-        if (!signal?.aborted) {
-          setBanner(err instanceof Error ? err.message : "Unable to load fan chat.");
-        }
-      } finally {
-        if (!signal?.aborted) setLoading(false);
-      }
-    },
-    [matchId, setChatMessages],
-  );
-
-  useEffect(() => {
-    const controller = new AbortController();
-    void loadHistory(controller.signal);
-    return () => controller.abort();
-  }, [loadHistory]);
-
-  useEffect(() => {
-    if (cooldownSec <= 0) return;
-    const t = setTimeout(() => setCooldownSec((s) => Math.max(0, s - 1)), 1000);
-    return () => clearTimeout(t);
-  }, [cooldownSec]);
-
-  useEffect(() => {
-    const el = listRef.current;
-    if (!el) return;
-    if (chatMessages.length > prevLenRef.current) {
-      if (atBottom) {
-        el.scrollTop = el.scrollHeight;
-      } else {
-        setUnreadCount((c) => c + (chatMessages.length - prevLenRef.current));
-      }
-    }
-    prevLenRef.current = chatMessages.length;
-  }, [chatMessages.length, atBottom]);
-
-  function handleScroll() {
-    const el = listRef.current;
-    if (!el) return;
-    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
-    setAtBottom(nearBottom);
-    if (nearBottom) setUnreadCount(0);
-  }
-
-  function jumpToLatest() {
-    const el = listRef.current;
-    if (!el) return;
-    el.scrollTop = el.scrollHeight;
-    setAtBottom(true);
-    setUnreadCount(0);
-  }
-
-  async function handleSend() {
-    const trimmed = text.trim();
-    if (!trimmed || sending || cooldownSec > 0 || !isAuthenticated || !accessToken) return;
-    setSending(true);
-    setBanner(null);
-    try {
-      const msg = await postChatMessageApi(matchId, trimmed, accessToken);
-      applyChatEvent(msg);
-      setText("");
-      draftByMatch.set(matchId, "");
-      setShowEmojiPicker(false);
-      setTimeout(jumpToLatest, 30);
-    } catch (err) {
-      if (err instanceof ApiClientError) {
-        if (err.statusCode === 429 && err.retryAfterSeconds) {
-          setCooldownSec(err.retryAfterSeconds);
-          setBanner(`Slow down — try again in ${err.retryAfterSeconds}s.`);
-        } else if (err.statusCode === 422) {
-          setBanner("Message blocked by moderation.");
-        } else {
-          setBanner(err.message);
-        }
-      } else {
-        setBanner(err instanceof Error ? err.message : "Failed to send message.");
-      }
-    } finally {
-      setSending(false);
-    }
-  }
-
-  async function handleReport(messageId: string) {
-    if (!accessToken) {
-      setBanner("Sign in to report a message.");
-      return;
-    }
-    try {
-      await reportChatMessageApi(matchId, messageId, "Inappropriate content", accessToken);
-      setBanner("Message reported for review.");
-    } catch (err) {
-      setBanner(err instanceof Error ? err.message : "Unable to report message.");
-    }
-  }
-
-  const recentMessages = chatMessages.slice(-30);
+  const {
+    chatMessages,
+    chatHasMore,
+    feedStatus,
+    loading,
+    loadingOlder,
+    olderError,
+    text,
+    setText,
+    sending,
+    banner,
+    cooldownSec,
+    unreadCount,
+    latestAnimatedId,
+    listRef,
+    topSentinelRef,
+    handleScroll,
+    jumpToLatest,
+    loadOlder,
+    handleSend,
+    handleReport,
+  } = usePaginatedChat(matchId, accessToken, isAuthenticated);
 
   return (
     <section
@@ -175,9 +59,9 @@ export function MatchChatWidget({ matchId, compact = false, onExpandClick }: Mat
           <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[var(--kb-ink)]">
             Fan Chat
           </h2>
-          <span className="inline-flex items-center gap-1 rounded bg-[var(--kb-alert-wash)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[var(--kb-live)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--kb-live)]" aria-hidden="true" />
-            {feedStatus === "live" ? "Live" : feedStatus}
+          <span className="inline-flex items-center gap-1.5 rounded bg-[var(--kb-alert-wash)] px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--kb-live)]">
+            <LiveLamp state={feedStatus} />
+            <span>{feedStatus === "live" ? "Live" : feedStatus}</span>
           </span>
         </div>
         <Link
@@ -196,63 +80,128 @@ export function MatchChatWidget({ matchId, compact = false, onExpandClick }: Mat
         <div
           ref={listRef}
           onScroll={handleScroll}
-          className={`${compact ? "h-56" : "h-60"} space-y-2 overflow-y-auto rounded-[var(--kb-radius-sm)] border border-[var(--kb-rule)] bg-[var(--kb-paper)] p-2.5`}
+          role="log"
+          aria-label="Fan chat messages"
+          className={`${compact ? "h-60" : "h-64"} overflow-y-auto rounded-[var(--kb-radius-sm)] border border-[var(--kb-rule)] bg-[var(--kb-paper)] px-2.5 py-2`}
         >
+          {/* Top sentinel for upward infinite scroll */}
+          <div ref={topSentinelRef} className="pb-1 text-center">
+            {loadingOlder ? (
+              <p className="inline-flex items-center gap-1.5 py-1 text-[11px] text-[var(--kb-secondary)]">
+                <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                <span>Loading earlier messages…</span>
+              </p>
+            ) : olderError ? (
+              <div className="flex items-center justify-center gap-2 py-1 text-[11px] text-[var(--kb-live)]">
+                <span>{olderError}</span>
+                <button
+                  type="button"
+                  onClick={() => void loadOlder()}
+                  className="font-semibold underline"
+                >
+                  Retry
+                </button>
+              </div>
+            ) : chatHasMore ? (
+              <button
+                type="button"
+                onClick={() => void loadOlder()}
+                className="py-1 text-[11px] font-semibold text-[var(--kb-link)] hover:underline"
+              >
+                Load previous messages
+              </button>
+            ) : chatMessages.length > 0 ? (
+              <p className="py-1 text-[11px] text-[var(--kb-secondary)]">
+                Beginning of conversation
+              </p>
+            ) : null}
+          </div>
+
           {loading ? (
-            <p className="text-xs text-[var(--kb-secondary)]">Loading conversation…</p>
-          ) : recentMessages.length === 0 ? (
-            <p className="text-xs text-[var(--kb-secondary)]">
+            <p className="py-4 text-center text-xs text-[var(--kb-secondary)]">
+              Loading conversation…
+            </p>
+          ) : chatMessages.length === 0 ? (
+            <p className="py-4 text-center text-xs text-[var(--kb-secondary)]">
               No messages yet. Say hello to start the conversation.
             </p>
           ) : (
-            recentMessages.map((msg) => {
-              const isOwn = user?.id === msg.author.id;
-              return (
-                <div
-                  key={msg.id}
-                  className={`flex items-start gap-2 rounded-[var(--kb-radius-sm)] p-2 text-xs ${
-                    isOwn
-                      ? "border border-[var(--kb-pitch)]/25 bg-[var(--kb-wash)]/55"
-                      : "border border-[var(--kb-rule)] bg-[var(--kb-sheet)]"
-                  }`}
-                >
+            <div className="space-y-1">
+              {chatMessages.map((msg, idx) => {
+                const isOwn = user?.id === msg.author.id;
+                const grouped = shouldGroupWithPrevious(chatMessages[idx - 1], msg);
+                const isNewAnimated = msg.id === latestAnimatedId;
+
+                return (
                   <div
-                    aria-hidden="true"
-                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--kb-pitch)] text-[10px] font-bold text-white"
+                    key={msg.id}
+                    className={`flex items-start gap-2 rounded-[var(--kb-radius-sm)] px-2 ${
+                      grouped ? "py-0.5" : "mt-1.5 py-1.5"
+                    } ${isOwn ? "bg-[var(--kb-wash)]/55" : "hover:bg-black/[0.025]"} ${
+                      isNewAnimated ? "kb-animate-chat-msg" : ""
+                    }`}
                   >
-                    {getInitials(msg.author.name)}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="truncate font-semibold text-[var(--kb-ink)]">
-                        {msg.author.name}
-                      </span>
-                      <div className="flex shrink-0 items-center gap-1.5 text-[10px] text-[var(--kb-secondary)]">
-                        <span>
-                          {new Date(msg.createdAt).toLocaleTimeString([], {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </span>
-                        {!isOwn ? (
-                          <button
-                            type="button"
-                            onClick={() => void handleReport(msg.id)}
-                            aria-label={`Report message from ${msg.author.name}`}
-                            className="hover:text-[var(--kb-live)]"
+                    <div className="w-7 shrink-0 sm:w-8">
+                      {!grouped ? (
+                        msg.author.avatar ? (
+                          <img
+                            src={msg.author.avatar}
+                            alt=""
+                            className="h-7 w-7 rounded-full object-cover sm:h-8 sm:w-8"
+                          />
+                        ) : (
+                          <div
+                            aria-hidden="true"
+                            style={{ backgroundColor: getAvatarColor(msg.author.id) }}
+                            className="flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold text-white sm:h-8 sm:w-8"
                           >
-                            <Flag className="h-3 w-3" aria-hidden="true" />
-                          </button>
-                        ) : null}
-                      </div>
+                            {extractInitials(msg.author.name)}
+                          </div>
+                        )
+                      ) : null}
                     </div>
-                    <p className="mt-0.5 break-words text-[13px] leading-snug text-[var(--kb-ink)]">
-                      {msg.text}
-                    </p>
+
+                    <div className="min-w-0 flex-1">
+                      {!grouped ? (
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex min-w-0 items-center gap-1.5">
+                            <span className="truncate text-[14px] font-semibold text-[var(--kb-ink)]">
+                              {msg.author.name}
+                            </span>
+                            {isOwn ? (
+                              <span className="rounded bg-[var(--kb-pitch)]/10 px-1.5 py-0.2 text-[10px] font-bold text-[var(--kb-pitch)]">
+                                You
+                              </span>
+                            ) : null}
+                          </div>
+                          <div className="flex shrink-0 items-center gap-1.5 text-[12px] text-[var(--kb-secondary)]">
+                            <span>
+                              {new Date(msg.createdAt).toLocaleTimeString([], {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })}
+                            </span>
+                            {!isOwn ? (
+                              <button
+                                type="button"
+                                onClick={() => void handleReport(msg.id)}
+                                aria-label={`Report message from ${msg.author.name}`}
+                                className="opacity-65 hover:text-[var(--kb-live)] hover:opacity-100"
+                              >
+                                <Flag className="h-3 w-3" aria-hidden="true" />
+                              </button>
+                            ) : null}
+                          </div>
+                        </div>
+                      ) : null}
+                      <p className="text-[14px] leading-[1.45] text-[var(--kb-ink)] [overflow-wrap:anywhere]">
+                        {msg.text}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              );
-            })
+                );
+              })}
+            </div>
           )}
         </div>
 
@@ -263,14 +212,16 @@ export function MatchChatWidget({ matchId, compact = false, onExpandClick }: Mat
             className="absolute bottom-2 left-1/2 inline-flex -translate-x-1/2 items-center gap-1 rounded-full bg-[var(--kb-pitch)] px-3 py-1 text-[11px] font-semibold text-white shadow-sm"
           >
             <ArrowDown className="h-3 w-3" aria-hidden="true" />
-            {unreadCount} new
+            <span>
+              {unreadCount} new message{unreadCount === 1 ? "" : "s"}
+            </span>
           </button>
         ) : null}
       </div>
 
       {banner ? (
         <p className="mt-2 text-xs font-medium text-[var(--kb-live)]" role="alert">
-          {banner}
+          {banner.text}
         </p>
       ) : null}
 
@@ -294,36 +245,44 @@ export function MatchChatWidget({ matchId, compact = false, onExpandClick }: Mat
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              void handleSend();
+              if (!isComposing) void handleSend();
             }}
-            className="flex items-center gap-1.5"
+            className="flex items-end gap-1.5"
           >
             <button
               type="button"
               onClick={() => setShowEmojiPicker((v) => !v)}
               aria-label="Toggle emoji reactions"
-              className="inline-flex min-h-[40px] min-w-[38px] shrink-0 items-center justify-center rounded-[var(--kb-radius-sm)] border border-[var(--kb-rule)] bg-[var(--kb-paper)] text-[var(--kb-secondary)] hover:text-[var(--kb-ink)]"
+              className="inline-flex min-h-[44px] min-w-[40px] shrink-0 items-center justify-center rounded-[var(--kb-radius-sm)] border border-[var(--kb-rule)] bg-[var(--kb-paper)] text-[var(--kb-secondary)] hover:text-[var(--kb-ink)]"
             >
               <Smile className="h-4 w-4" aria-hidden="true" />
             </button>
             <label htmlFor={`chat-widget-input-${compact ? "m" : "d"}`} className="sr-only">
               Chat message
             </label>
-            <input
+            <textarea
               id={`chat-widget-input-${compact ? "m" : "d"}`}
-              type="text"
+              rows={1}
               value={text}
               onChange={(e) => setText(e.target.value)}
+              onCompositionStart={() => setIsComposing(true)}
+              onCompositionEnd={() => setIsComposing(false)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey && !isComposing) {
+                  e.preventDefault();
+                  void handleSend();
+                }
+              }}
               maxLength={280}
               placeholder={cooldownSec > 0 ? `Wait ${cooldownSec}s…` : "Say something…"}
-              className="min-h-[40px] min-w-0 flex-1 rounded-[var(--kb-radius-sm)] border border-[var(--kb-rule)] bg-[var(--kb-paper)] px-3 text-sm text-[var(--kb-ink)] placeholder:text-[var(--kb-secondary)] focus:border-[var(--kb-pitch)] focus:outline-none"
+              className="max-h-24 min-h-[44px] min-w-0 flex-1 resize-none rounded-[var(--kb-radius-sm)] border border-[var(--kb-rule)] bg-[var(--kb-paper)] px-3 py-2.5 text-base leading-[1.3] text-[var(--kb-ink)] placeholder:text-[var(--kb-secondary)] focus:border-[var(--kb-pitch)] focus:outline-none sm:text-sm"
             />
             <Button
               type="submit"
               variant="primary"
               disabled={sending || cooldownSec > 0 || !text.trim()}
               aria-label="Send chat message"
-              className="min-h-[40px] min-w-[40px] shrink-0 px-3"
+              className="min-h-[44px] min-w-[44px] shrink-0 px-3"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
             </Button>

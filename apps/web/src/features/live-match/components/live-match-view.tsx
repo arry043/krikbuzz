@@ -568,47 +568,60 @@ function LiveMatchContent({
 
                               {isExpanded ? (
                                 <ul className="divide-y divide-[var(--kb-rule)]">
-                                  {group.balls.map((ball, idx) => (
-                                    <li
-                                      key={ball.seq}
-                                      className={`flex items-start gap-3 px-3.5 py-2.5 ${
-                                        groupIdx === 0 && idx === 0
-                                          ? "border-l-[3px] border-l-[var(--kb-marker)]"
-                                          : ""
-                                      }`}
-                                    >
-                                      <div className="shrink-0 pt-0.5">
-                                        <span className="kb-tabular font-mono text-xs font-bold text-[var(--kb-ink-secondary)]">
-                                          {ball.over - 1}.{ball.ball}
-                                        </span>
-                                      </div>
-                                      <BallChip
-                                        ball={{
-                                          seq: ball.seq,
-                                          runs: ball.runs,
-                                          batRuns: ball.batRuns,
-                                          extras: ball.extras,
-                                          extraType: ball.extraType,
-                                          isLegal: ball.isLegal,
-                                          isWicket: ball.isWicket,
-                                          dismissalKind: ball.dismissal?.kind ?? null,
-                                        }}
-                                        highlightLatest={groupIdx === 0 && idx === 0}
-                                      />
-                                      <div className="min-w-0 flex-1">
-                                        <p className="text-sm font-medium text-[var(--kb-ink)]">
-                                          {describeFactualDelivery(ball)}
-                                        </p>
-                                        <p className="kb-tabular mt-0.5 text-xs text-[var(--kb-ink-secondary)]">
-                                          {ball.score.runs}/{ball.score.wickets} ({ball.score.overs}
-                                          )
-                                          <span className="ml-2 font-mono text-[11px] opacity-75">
-                                            · Ball #{ball.seq}
+                                  {group.balls.map((ball, idx) => {
+                                    const isLatest = groupIdx === 0 && idx === 0;
+                                    const animClass =
+                                      isLatest && !isHistoricalQuery && !reducedMotion && !dataSaver
+                                        ? ball.isWicket
+                                          ? "kb-animate-wicket"
+                                          : ball.batRuns === 6
+                                            ? "kb-animate-six"
+                                            : ball.batRuns === 4
+                                              ? "kb-animate-four"
+                                              : "kb-animate-delivery"
+                                        : "";
+                                    return (
+                                      <li
+                                        key={ball.seq}
+                                        className={`flex items-start gap-3 px-3.5 py-2.5 ${
+                                          isLatest
+                                            ? "border-l-[3px] border-l-[var(--kb-marker)]"
+                                            : ""
+                                        } ${animClass}`}
+                                      >
+                                        <div className="shrink-0 pt-0.5">
+                                          <span className="kb-tabular font-mono text-xs font-bold text-[var(--kb-ink-secondary)]">
+                                            {ball.over - 1}.{ball.ball}
                                           </span>
-                                        </p>
-                                      </div>
-                                    </li>
-                                  ))}
+                                        </div>
+                                        <BallChip
+                                          ball={{
+                                            seq: ball.seq,
+                                            runs: ball.runs,
+                                            batRuns: ball.batRuns,
+                                            extras: ball.extras,
+                                            extraType: ball.extraType,
+                                            isLegal: ball.isLegal,
+                                            isWicket: ball.isWicket,
+                                            dismissalKind: ball.dismissal?.kind ?? null,
+                                          }}
+                                          highlightLatest={groupIdx === 0 && idx === 0}
+                                        />
+                                        <div className="min-w-0 flex-1">
+                                          <p className="text-sm font-medium text-[var(--kb-ink)]">
+                                            {describeFactualDelivery(ball)}
+                                          </p>
+                                          <p className="kb-tabular mt-0.5 text-xs text-[var(--kb-ink-secondary)]">
+                                            {ball.score.runs}/{ball.score.wickets} (
+                                            {ball.score.overs})
+                                            <span className="ml-2 font-mono text-[11px] opacity-75">
+                                              · Ball #{ball.seq}
+                                            </span>
+                                          </p>
+                                        </div>
+                                      </li>
+                                    );
+                                  })}
                                 </ul>
                               ) : null}
                             </div>

@@ -1,182 +1,44 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Badge, Button, EmptyState, PageContainer, SectionHeader } from "@krikbuzz/ui";
+import { useState } from "react";
+import { ArrowDown, Flag, Loader2, Send, Smile, Trash2 } from "lucide-react";
+import { Badge, Button, EmptyState, LiveLamp, PageContainer, SectionHeader } from "@krikbuzz/ui";
 
 import { useAuth } from "@/features/auth";
-import {
-  fetchChatHistoryApi,
-  postChatMessageApi,
-  removeChatMessageAdminApi,
-  reportChatMessageApi,
-} from "@/features/live-match/api/chat.api";
-import { useLiveMatchStore } from "@/features/live-match/stores/live-match.store";
-import { ApiClientError } from "@/services/api/errors";
+import { usePaginatedChat } from "../hooks/use-paginated-chat";
+import { extractInitials, getAvatarColor, shouldGroupWithPrevious } from "../utils/chat-ui";
 
 const QUICK_EMOJIS = ["🏏", "🔥", "👏", "🎯", "😮", "🎉"];
 
 export function ChatView({ matchId }: { matchId: string }) {
   const { user, isAuthenticated, accessToken } = useAuth();
-  const chatMessages = useLiveMatchStore((s) => s.chatMessages);
-  const setChatMessages = useLiveMatchStore((s) => s.setChatMessages);
-  const applyChatEvent = useLiveMatchStore((s) => s.applyChatEvent);
-  const removeChatMessage = useLiveMatchStore((s) => s.removeChatMessage);
-  const feedStatus = useLiveMatchStore((s) => s.feedStatus);
-
-  const [loading, setLoading] = useState(true);
-  const [text, setText] = useState("");
-  const [sending, setSending] = useState(false);
-  const [banner, setBanner] = useState<{
-    tone: "error" | "warn" | "info";
-    text: string;
-  } | null>(null);
-  const [cooldownSec, setCooldownSec] = useState(0);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [isComposing, setIsComposing] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
-  const [atBottom, setAtBottom] = useState(true);
 
-  const listRef = useRef<HTMLDivElement | null>(null);
-  const prevLenRef = useRef(0);
-
-  const loadHistory = useCallback(
-    async (signal?: AbortSignal) => {
-      setLoading(true);
-      try {
-        const res = await fetchChatHistoryApi(matchId, { limit: 60 }, signal);
-        setChatMessages(res.messages);
-        prevLenRef.current = res.messages.length;
-      } catch (err) {
-        if (!signal?.aborted) {
-          setBanner({
-            tone: "error",
-            text: err instanceof Error ? err.message : "Unable to load fan chat.",
-          });
-        }
-      } finally {
-        if (!signal?.aborted) setLoading(false);
-      }
-    },
-    [matchId, setChatMessages],
-  );
-
-  useEffect(() => {
-    const controller = new AbortController();
-    void loadHistory(controller.signal);
-    return () => controller.abort();
-  }, [loadHistory]);
-
-  useEffect(() => {
-    if (cooldownSec <= 0) return;
-    const t = setTimeout(() => setCooldownSec((s) => Math.max(0, s - 1)), 1000);
-    return () => clearTimeout(t);
-  }, [cooldownSec]);
-
-  useEffect(() => {
-    const el = listRef.current;
-    if (!el) return;
-    if (chatMessages.length > prevLenRef.current) {
-      if (atBottom) {
-        el.scrollTop = el.scrollHeight;
-      } else {
-        setUnreadCount((c) => c + (chatMessages.length - prevLenRef.current));
-      }
-    }
-    prevLenRef.current = chatMessages.length;
-  }, [chatMessages.length, atBottom]);
-
-  function handleScroll() {
-    const el = listRef.current;
-    if (!el) return;
-    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
-    setAtBottom(nearBottom);
-    if (nearBottom) setUnreadCount(0);
-  }
-
-  function jumpToLatest() {
-    const el = listRef.current;
-    if (!el) return;
-    el.scrollTop = el.scrollHeight;
-    setAtBottom(true);
-    setUnreadCount(0);
-  }
-
-  async function handleSend() {
-    const trimmed = text.trim();
-    if (!trimmed || sending || cooldownSec > 0) return;
-    if (!isAuthenticated || !accessToken) {
-      setBanner({ tone: "warn", text: "Sign in to join the live fan chat." });
-      return;
-    }
-
-    setSending(true);
-    setBanner(null);
-    try {
-      const created = await postChatMessageApi(matchId, trimmed, accessToken);
-      applyChatEvent(created);
-      setText((cur) => (cur.trim() === trimmed ? "" : cur));
-      setAtBottom(true);
-      requestAnimationFrame(jumpToLatest);
-    } catch (err) {
-      if (err instanceof ApiClientError) {
-        if (err.statusCode === 422) {
-          setBanner({
-            tone: "error",
-            text: `Blocked by moderation: ${err.message}`,
-          });
-        } else if (err.statusCode === 429) {
-          const retry =
-            typeof err.details?.retryAfterSeconds === "number" ? err.details.retryAfterSeconds : 10;
-          setCooldownSec(retry);
-          setBanner({
-            tone: "warn",
-            text: `Slow down — you can send again in ${retry}s (max 5 messages / 10s).`,
-          });
-        } else if (err.statusCode === 503) {
-          setBanner({
-            tone: "warn",
-            text: "Moderation service temporarily unavailable. Please retry shortly.",
-          });
-        } else {
-          setBanner({ tone: "error", text: err.message });
-        }
-      } else {
-        setBanner({
-          tone: "error",
-          text: err instanceof Error ? err.message : "Failed to send message.",
-        });
-      }
-    } finally {
-      setSending(false);
-    }
-  }
-
-  async function handleReport(messageId: string) {
-    if (!accessToken) return;
-    try {
-      await reportChatMessageApi(matchId, messageId, "Inappropriate message", accessToken);
-      setBanner({ tone: "info", text: "Message reported for moderator review." });
-    } catch (err) {
-      setBanner({
-        tone: "error",
-        text: err instanceof Error ? err.message : "Could not report message.",
-      });
-    }
-  }
-
-  async function handleAdminRemove(messageId: string) {
-    if (!accessToken) return;
-    try {
-      await removeChatMessageAdminApi(matchId, messageId, accessToken);
-      removeChatMessage(messageId);
-    } catch (err) {
-      setBanner({
-        tone: "error",
-        text: err instanceof Error ? err.message : "Could not remove message.",
-      });
-    }
-  }
+  const {
+    chatMessages,
+    chatHasMore,
+    feedStatus,
+    loading,
+    loadingOlder,
+    olderError,
+    text,
+    setText,
+    sending,
+    banner,
+    cooldownSec,
+    unreadCount,
+    latestAnimatedId,
+    listRef,
+    topSentinelRef,
+    handleScroll,
+    jumpToLatest,
+    loadOlder,
+    handleSend,
+    handleReport,
+    handleAdminRemove,
+  } = usePaginatedChat(matchId, accessToken, isAuthenticated);
 
   return (
     <main id="main-content">
@@ -188,162 +50,272 @@ export function ChatView({ matchId }: { matchId: string }) {
             subtitle="Join the live conversation."
             action={
               <Badge tone={feedStatus === "live" ? "live" : "neutral"}>
-                {feedStatus === "live" ? "Live" : feedStatus}
+                <span className="inline-flex items-center gap-1.5">
+                  <LiveLamp state={feedStatus} />
+                  <span>{feedStatus === "live" ? "Live" : feedStatus}</span>
+                </span>
               </Badge>
             }
           />
 
-          <div className="relative flex h-[480px] flex-col rounded-[var(--kb-radius-md)] border border-[var(--kb-rule)] bg-[var(--kb-sheet)]">
+          <div className="relative flex h-[520px] flex-col rounded-[var(--kb-radius-md)] border border-[var(--kb-rule)] bg-[var(--kb-sheet)]">
             <div
               ref={listRef}
               onScroll={handleScroll}
               role="log"
               aria-label="Fan chat messages"
               aria-live="polite"
-              className="flex-1 space-y-3 overflow-y-auto p-4"
+              className="flex-1 overflow-y-auto px-3 py-3 sm:px-4"
             >
+              {/* Upward infinite scroll sentinel */}
+              <div ref={topSentinelRef} className="pb-2 text-center">
+                {loadingOlder ? (
+                  <p className="inline-flex items-center gap-1.5 py-1 text-xs text-[var(--kb-secondary)]">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                    <span>Loading earlier messages…</span>
+                  </p>
+                ) : olderError ? (
+                  <div className="flex items-center justify-center gap-2 py-1 text-xs text-[var(--kb-live)]">
+                    <span>{olderError}</span>
+                    <button
+                      type="button"
+                      onClick={() => void loadOlder()}
+                      className="font-semibold underline"
+                    >
+                      Retry
+                    </button>
+                  </div>
+                ) : chatHasMore ? (
+                  <button
+                    type="button"
+                    onClick={() => void loadOlder()}
+                    className="min-h-[32px] text-xs font-semibold text-[var(--kb-link)] hover:underline"
+                  >
+                    Load previous messages
+                  </button>
+                ) : chatMessages.length > 0 ? (
+                  <p className="py-1 text-xs text-[var(--kb-secondary)]">
+                    Beginning of conversation
+                  </p>
+                ) : null}
+              </div>
+
               {loading ? (
-                <p className="text-sm text-[var(--kb-ink-muted)]">Loading chat history…</p>
+                <p className="py-8 text-center text-sm text-[var(--kb-secondary)]">
+                  Loading chat history…
+                </p>
               ) : chatMessages.length === 0 ? (
                 <EmptyState
                   title="No messages yet"
                   description="Start the match conversation with fellow fans."
                 />
               ) : (
-                chatMessages.map((msg) => (
-                  <div
-                    key={msg.id}
-                    className="flex items-start justify-between gap-3 rounded-[var(--kb-radius-sm)] border border-[var(--kb-rule-subtle)] bg-[var(--kb-canvas)] px-3 py-2"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline gap-2">
-                        <span className="text-xs font-semibold text-[var(--kb-ink)]">
-                          {msg.author.name}
-                        </span>
-                        <span className="font-mono text-[11px] text-[var(--kb-ink-muted)]">
-                          {new Date(msg.createdAt).toLocaleTimeString([], {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </span>
-                      </div>
-                      <p className="mt-1 break-words text-sm text-[var(--kb-ink)]">{msg.text}</p>
-                    </div>
+                <div className="space-y-1">
+                  {chatMessages.map((msg, idx) => {
+                    const isMine = user?.id === msg.author.id;
+                    const grouped = shouldGroupWithPrevious(chatMessages[idx - 1], msg);
+                    const isNewAnimated = msg.id === latestAnimatedId;
 
-                    {isAuthenticated ? (
-                      <div className="flex shrink-0 items-center gap-1">
-                        {user?.id !== msg.author.id ? (
-                          <button
-                            type="button"
-                            onClick={() => void handleReport(msg.id)}
-                            className="rounded px-2 py-1 text-[11px] font-medium text-[var(--kb-ink-muted)] hover:bg-[var(--kb-surface-2)] hover:text-[var(--kb-ink)]"
-                          >
-                            Report
-                          </button>
-                        ) : null}
-                        {user?.role === "admin" ? (
-                          <button
-                            type="button"
-                            onClick={() => void handleAdminRemove(msg.id)}
-                            className="rounded px-2 py-1 text-[11px] font-semibold text-[var(--kb-wicket)] hover:bg-[var(--kb-surface-2)]"
-                          >
-                            Remove
-                          </button>
-                        ) : null}
-                      </div>
-                    ) : null}
-                  </div>
-                ))
+                    return (
+                      <article
+                        key={msg.id}
+                        className={`flex items-start gap-2.5 rounded-[var(--kb-radius-sm)] px-2.5 ${
+                          grouped ? "py-0.5" : "mt-2 py-1.5"
+                        } ${isMine ? "bg-[var(--kb-wash)]/55" : "hover:bg-black/[0.025]"} ${
+                          isNewAnimated ? "kb-animate-chat-msg" : ""
+                        }`}
+                      >
+                        <div className="w-8 shrink-0 sm:w-9">
+                          {!grouped ? (
+                            msg.author.avatar ? (
+                              <img
+                                src={msg.author.avatar}
+                                alt=""
+                                className="h-8 w-8 rounded-full object-cover sm:h-9 sm:w-9"
+                              />
+                            ) : (
+                              <div
+                                aria-hidden="true"
+                                style={{ backgroundColor: getAvatarColor(msg.author.id) }}
+                                className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white sm:h-9 sm:w-9"
+                              >
+                                {extractInitials(msg.author.name)}
+                              </div>
+                            )
+                          ) : null}
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          {!grouped ? (
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-[14px] font-semibold text-[var(--kb-ink)] sm:text-[15px]">
+                                  {msg.author.name}
+                                </span>
+                                {isMine ? (
+                                  <span className="rounded bg-[var(--kb-pitch)]/10 px-1.5 py-0.5 text-[10px] font-bold text-[var(--kb-pitch)]">
+                                    You
+                                  </span>
+                                ) : null}
+                              </div>
+                              <div className="flex items-center gap-2 text-[12px] text-[var(--kb-secondary)]">
+                                <span>
+                                  {new Date(msg.createdAt).toLocaleTimeString([], {
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  })}
+                                </span>
+                                {!isMine && isAuthenticated ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => void handleReport(msg.id)}
+                                    aria-label={`Report message from ${msg.author.name}`}
+                                    className="inline-flex min-h-[24px] items-center gap-1 text-xs text-[var(--kb-secondary)] hover:text-[var(--kb-live)]"
+                                  >
+                                    <Flag className="h-3 w-3" aria-hidden="true" />
+                                    <span className="sr-only sm:not-sr-only">Report</span>
+                                  </button>
+                                ) : null}
+                                {user?.role === "admin" ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => void handleAdminRemove(msg.id)}
+                                    className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--kb-live)] hover:underline"
+                                  >
+                                    <Trash2 className="h-3 w-3" aria-hidden="true" />
+                                    <span>Remove</span>
+                                  </button>
+                                ) : null}
+                              </div>
+                            </div>
+                          ) : null}
+
+                          <p className="text-[14px] leading-[1.45] text-[var(--kb-ink)] [overflow-wrap:anywhere] sm:text-[15px]">
+                            {msg.text}
+                          </p>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
               )}
             </div>
 
             {unreadCount > 0 ? (
-              <div className="absolute bottom-24 left-1/2 -translate-x-1/2">
-                <Button variant="primary" onClick={jumpToLatest}>
-                  {unreadCount} new {unreadCount === 1 ? "message" : "messages"} ↓
-                </Button>
+              <div className="pointer-events-none absolute inset-x-0 bottom-[76px] flex justify-center">
+                <button
+                  type="button"
+                  onClick={jumpToLatest}
+                  className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-[var(--kb-pitch)] px-3.5 py-1.5 text-xs font-semibold text-white shadow-md"
+                >
+                  <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    {unreadCount} new message{unreadCount === 1 ? "" : "s"}
+                  </span>
+                </button>
               </div>
             ) : null}
 
-            <div className="border-t border-[var(--kb-rule)] p-3">
-              {banner ? (
-                <div
-                  role="alert"
-                  className={`mb-2 rounded-[var(--kb-radius-sm)] px-3 py-1.5 text-xs font-medium ${
-                    banner.tone === "error"
-                      ? "bg-red-50 text-[var(--kb-wicket)]"
-                      : banner.tone === "warn"
-                        ? "bg-amber-50 text-amber-900"
-                        : "bg-[var(--kb-surface-2)] text-[var(--kb-ink)]"
-                  }`}
-                >
-                  {banner.text}
-                </div>
-              ) : null}
+            {banner ? (
+              <div
+                role="status"
+                className={`border-t px-4 py-2 text-xs font-medium ${
+                  banner.tone === "error"
+                    ? "border-[var(--kb-live)]/30 bg-[var(--kb-alert-wash)] text-[var(--kb-live)]"
+                    : banner.tone === "warn"
+                      ? "border-[var(--kb-marker)]/40 bg-[#FFF8F0] text-[var(--kb-amber-ink)]"
+                      : "border-[var(--kb-rule)] bg-[var(--kb-wash)] text-[var(--kb-pitch)]"
+                }`}
+              >
+                {banner.text}
+              </div>
+            ) : null}
 
-              {showEmojiPicker ? (
-                <div className="mb-2 flex flex-wrap gap-1.5">
-                  {QUICK_EMOJIS.map((emoji) => (
-                    <button
-                      key={emoji}
-                      type="button"
-                      onClick={() => setText((prev) => `${prev}${emoji}`)}
-                      className="rounded border border-[var(--kb-rule)] bg-[var(--kb-canvas)] px-2 py-1 text-sm hover:bg-[var(--kb-surface-2)]"
-                    >
-                      {emoji}
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-
+            <div className="sticky bottom-0 border-t border-[var(--kb-rule)] bg-[var(--kb-sheet)] p-3">
               {isAuthenticated ? (
-                <div className="flex items-end gap-2">
-                  <button
-                    type="button"
-                    aria-label="Toggle emoji picker"
-                    onClick={() => setShowEmojiPicker((v) => !v)}
-                    className="rounded-[var(--kb-radius-sm)] border border-[var(--kb-rule)] bg-[var(--kb-canvas)] px-2.5 py-2 text-sm hover:bg-[var(--kb-surface-2)]"
-                  >
-                    🏏
-                  </button>
-                  <textarea
-                    rows={1}
-                    maxLength={280}
-                    value={text}
-                    onChange={(e) => setText(e.target.value)}
-                    onCompositionStart={() => setIsComposing(true)}
-                    onCompositionEnd={() => setIsComposing(false)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && !e.shiftKey && !isComposing) {
-                        e.preventDefault();
-                        void handleSend();
-                      }
+                <div className="space-y-2">
+                  {showEmojiPicker ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {QUICK_EMOJIS.map((em) => (
+                        <button
+                          key={em}
+                          type="button"
+                          onClick={() => setText((prev) => `${prev}${em}`)}
+                          className="min-h-[34px] min-w-[34px] rounded border border-[var(--kb-rule)] bg-[var(--kb-paper)] text-base hover:bg-[var(--kb-wash)]"
+                        >
+                          {em}
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!isComposing) void handleSend();
                     }}
-                    placeholder={
-                      cooldownSec > 0
-                        ? `Rate limited (${cooldownSec}s)…`
-                        : "Share your reaction (Enter to send)…"
-                    }
-                    aria-label="Chat message"
-                    className="flex-1 resize-none rounded-[var(--kb-radius-sm)] border border-[var(--kb-rule)] bg-[var(--kb-canvas)] px-3 py-2 text-sm text-[var(--kb-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--kb-accent)]"
-                  />
-                  <Button
-                    variant="primary"
-                    className="transition-none"
-                    disabled={sending || cooldownSec > 0 || text.trim().length === 0}
-                    onClick={() => void handleSend()}
+                    className="flex items-end gap-2"
                   >
-                    {cooldownSec > 0 ? `${cooldownSec}s` : sending ? "Sending…" : "Send"}
-                  </Button>
+                    <button
+                      type="button"
+                      onClick={() => setShowEmojiPicker((v) => !v)}
+                      aria-label="Toggle emoji reactions"
+                      className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-[var(--kb-radius-sm)] border border-[var(--kb-rule)] bg-[var(--kb-paper)] text-[var(--kb-ink)] hover:bg-[var(--kb-wash)]"
+                    >
+                      <Smile className="h-4 w-4" aria-hidden="true" />
+                    </button>
+
+                    <label htmlFor="chat-message-input" className="sr-only">
+                      Chat message
+                    </label>
+                    <textarea
+                      id="chat-message-input"
+                      rows={1}
+                      value={text}
+                      maxLength={280}
+                      onChange={(e) => setText(e.target.value)}
+                      onCompositionStart={() => setIsComposing(true)}
+                      onCompositionEnd={() => setIsComposing(false)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && !e.shiftKey && !isComposing) {
+                          e.preventDefault();
+                          void handleSend();
+                        }
+                      }}
+                      placeholder={
+                        cooldownSec > 0
+                          ? `Slow down (${cooldownSec}s)…`
+                          : "Share your reaction (Enter to send)…"
+                      }
+                      className="max-h-28 min-h-[44px] flex-1 resize-none rounded-[var(--kb-radius-sm)] border border-[var(--kb-rule)] bg-[var(--kb-paper)] px-3 py-2.5 text-base leading-[1.3] text-[var(--kb-ink)] focus:border-[var(--kb-pitch)] focus:outline-none sm:text-sm"
+                    />
+
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      disabled={sending || cooldownSec > 0 || text.trim().length === 0}
+                      className="min-h-[44px] shrink-0 px-4 text-sm"
+                    >
+                      <Send className="h-4 w-4" aria-hidden="true" />
+                      <span>{sending ? "Sending…" : "Send"}</span>
+                    </Button>
+                  </form>
+                  {text.length > 180 ? (
+                    <p className="text-right text-[11px] text-[var(--kb-secondary)]">
+                      {280 - text.length} characters remaining
+                    </p>
+                  ) : null}
                 </div>
               ) : (
-                <div className="flex items-center justify-between text-xs text-[var(--kb-ink-muted)]">
-                  <span>Sign in to post in live fan chat.</span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm text-[var(--kb-ink-secondary)]">
+                    Sign in to join the live fan chat.
+                  </p>
                   <Link
-                    href={`/login?next=/matches/${encodeURIComponent(matchId)}/chat`}
-                    className="font-semibold text-[var(--kb-accent)] underline underline-offset-4"
+                    href={`/login?returnTo=${encodeURIComponent(`/matches/${matchId}/chat`)}`}
+                    className="inline-flex min-h-[40px] items-center rounded-[var(--kb-radius-sm)] bg-[var(--kb-pitch)] px-4 text-sm font-semibold text-white hover:bg-[var(--kb-pitch-hover)]"
                   >
-                    Sign in
+                    Sign in to Chat
                   </Link>
                 </div>
               )}

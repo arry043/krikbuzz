@@ -34,9 +34,11 @@ export function LiveLamp({
   const lampState =
     state === "live" && !reducedMotion && !dataSaver
       ? "live"
-      : state === "offline"
-        ? "offline"
-        : "inactive";
+      : state === "reconnecting" || state === "connecting" || state === "catching_up"
+        ? "reconnecting"
+        : state === "offline"
+          ? "offline"
+          : "inactive";
 
   return (
     <span
